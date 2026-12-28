@@ -1,6 +1,0 @@
-<resources>
-    <color name="night">#10201E</color>
-    <style name="Theme.Talk" parent="android:Theme.Material.NoActionBar">
-        <item name="android:windowBackground">@color/night</item>
-    </style>
-</resources>
