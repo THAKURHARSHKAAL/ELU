@@ -1,0 +1,29 @@
+{
+  "name": "elu-web",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^8.7.2",
+    "@vitejs/plugin-react": "^6.4.0",
+    "vite": "^8.4.6"
+  },
+  "dependencies": {
+    "@capacitor-firebase/authentication": "^8.7.0",
+    "@capacitor/android": "^8.7.2",
+    "@capacitor/app": "^8.1.3",
+    "@capacitor/core": "^8.7.2",
+    "@fontsource-variable/baloo-2": "^6.0.1",
+    "@fontsource-variable/figtree": "^6.0.0",
+    "firebase": "^12.19.0",
+    "livekit-client": "^2.26.3",
+    "lucide-react": "^1.96.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "react-router-dom": "^7.18.8",
+    "socket.io-client": "^4.8.4"
+  }
+}

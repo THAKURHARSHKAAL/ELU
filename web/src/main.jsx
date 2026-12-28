@@ -1,0 +1,82 @@
+import { createRoot } from 'react-dom/client';
+import { BrowserRouter, Link, Navigate, NavLink, Route, Routes, useLocation, useNavigate } from 'react-router-dom';
+import { useEffect } from 'react';
+import { Gamepad2, House, MessageCircle, Mic, MicOff, Sparkles, UserRound, PhoneOff } from 'lucide-react';
+import '@fontsource-variable/baloo-2';
+import '@fontsource-variable/figtree';
+import './style.css';
+import { AppProvider, useApp } from './store.jsx';
+import { Empty, Go } from './ui.jsx';
+import { Login, Setup } from './screens/Login.jsx';
+import { Home } from './screens/Home.jsx';
+import { RoomScreen } from './screens/Room.jsx';
+import { Games, Spin } from './screens/Games.jsx';
+import { Play } from './games/Play.jsx';
+import { Moments } from './screens/Moments.jsx';
+import { Chats, Chat, Alerts } from './screens/Chats.jsx';
+import { EditProfile, MyProfile, People, Profile, Settings } from './screens/Profile.jsx';
+import { Leaderboard, Store, Wallet } from './screens/Wallet.jsx';
+import { Admin } from './screens/Admin.jsx';
+
+const NAV = [['/', 'Rooms', House], ['/games', 'Games', Gamepad2], ['/moments', 'Moments', Sparkles], ['/chats', 'Chats', MessageCircle], ['/me', 'Me', UserRound]];
+
+function Dock() {
+  const { me, room, game, audio, seat, setMic, leaveRoom } = useApp(), { pathname } = useLocation();
+  if (/^\/(room|play)/.test(pathname)) return null;
+  const myTurn = game?.status === 'playing' && game.game.seats[game.game.turn].id === me.id;
+  return (
+    <div className="dock">
+      {game && game.status !== 'done' && <Link to="/play" className="mini"><Gamepad2 size={20} /><b>{game.status === 'waiting' ? 'Waiting for players' : myTurn ? 'Your turn' : 'Game in progress'}</b><span>Open</span></Link>}
+      {room && <div className="mini">
+        <Link to={`/room/${room.state.id}`}><i>{room.state.emoji}</i><b>{room.state.title}</b></Link>
+        {seat && <Go className="icon" onClick={() => setMic(!audio.mic)} aria-label={audio.mic ? 'Mute' : 'Unmute'}>{audio.mic ? <Mic /> : <MicOff />}</Go>}
+        <button className="icon" onClick={leaveRoom} aria-label="Leave room"><PhoneOff /></button>
+      </div>}
+      <nav aria-label="Main">{NAV.map(([to, label, Icon]) => (
+        <NavLink key={to} to={to} end={to === '/'}><Icon size={23} />{label}{to === '/chats' && me.unread > 0 && <em>{me.unread > 99 ? '99+' : me.unread}</em>}</NavLink>
+      ))}</nav>
+    </div>
+  );
+}
+// Popovers sit above open sheets.
+const showOnTop = (el) => { el?.showPopover?.(); };
+function BackButton() {
+  const nav = useNavigate();
+  useEffect(() => {
+    let h;
+    import('@capacitor/core').then(async ({ Capacitor }) => {
+      if (!Capacitor.isNativePlatform()) return;
+      const { App } = await import('@capacitor/app');
+      h = await App.addListener('backButton', ({ canGoBack }) => (canGoBack ? nav(-1) : App.minimizeApp()));
+    });
+    return () => h?.remove();
+  }, [nav]);
+  return null;
+}
+function Shell() {
+  const { config, me, fatal, boot, toast, online } = useApp(), { pathname } = useLocation();
+  useEffect(() => { window.scrollTo(0, 0); }, [pathname]);
+  let body;
+  if (fatal) body = <main className="page"><Empty title="Can’t reach ELU"><p>{fatal}</p><button className="btn" onClick={boot}>Try again</button></Empty></main>;
+  else if (!config || me === undefined) body = <div className="splash"><img src="/mascot.png" alt="ELU" width="140" /></div>;
+  else if (!me) body = <Login />;
+  else if (!me.onboarded) body = <Setup />;
+  else body = (
+    <div className="shell">
+      <Routes>
+        <Route path="/" element={<Home />} /><Route path="/room/:id" element={<RoomScreen />} />
+        <Route path="/games" element={<Games />} /><Route path="/games/spin" element={<Spin />} /><Route path="/play" element={<Play />} />
+        <Route path="/moments" element={<Moments />} /><Route path="/chats" element={<Chats />} /><Route path="/chats/:id" element={<Chat />} />
+        <Route path="/alerts" element={<Alerts />} /><Route path="/people" element={<People />} />
+        <Route path="/me" element={<MyProfile />} /><Route path="/me/edit" element={<EditProfile />} /><Route path="/u/:id" element={<Profile />} />
+        <Route path="/wallet" element={<Wallet />} /><Route path="/store" element={<Store />} /><Route path="/top" element={<Leaderboard />} />
+        <Route path="/settings" element={<Settings />} />{me.role === 'admin' && <Route path="/admin" element={<Admin />} />}
+        <Route path="*" element={<Navigate to="/" replace />} />
+      </Routes>
+      <Dock />
+      {!online && <div className="offline" role="status">Reconnecting…</div>}
+    </div>
+  );
+  return <><BackButton />{body}<div aria-live="polite">{toast && <div key={toast.id} popover="manual" ref={showOnTop} className={`toast ${toast.tone}`}>{toast.text}</div>}</div></>;
+}
+createRoot(document.getElementById('root')).render(<BrowserRouter><AppProvider><Shell /></AppProvider></BrowserRouter>);

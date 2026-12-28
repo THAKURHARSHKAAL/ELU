@@ -1,0 +1,7 @@
+{$DOMAIN} {
+	encode
+	reverse_proxy app:3000
+}
+voice.{$DOMAIN} {
+	reverse_proxy host.docker.internal:7880
+}

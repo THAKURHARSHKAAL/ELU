@@ -1,0 +1,7 @@
+{
+  "appId": "com.elu.app",
+  "appName": "ELU",
+  "webDir": "dist",
+  "android": { "backgroundColor": "#F3FAF9" },
+  "plugins": { "FirebaseAuthentication": { "providers": ["google.com", "facebook.com", "phone"] } }
+}
