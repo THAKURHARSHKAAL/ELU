@@ -1,0 +1,52 @@
+# Influencer Hub
+
+Creators make a profile, connect Instagram, Facebook or YouTube, and get ranked near home, in their country and in the world. There is also a Reddit-style feed and live chat.
+
+## Try it
+
+Needs Node 22.13 or newer.
+
+```
+npm install
+npm run demo
+```
+
+Open http://localhost:3000 and log in with `demo@demo.example` / `demo1234`. The creators are made up. Demo data lives in `data/demo.db`; delete that file to start fresh.
+
+`npm test` runs the server tests.
+
+## Run it for real
+
+1. `cp .env.example .env`, then set `BASE_URL`, `APP_SECRET` and `ADMIN_HANDLES`. Sign up with your admin handle before anyone else can take it.
+2. Add keys for each platform. A Connect button appears once that platform has both keys.
+3. `npm start`, behind HTTPS. Keep the `data/` folder on a permanent disk and back it up.
+
+| Platform | Where to get keys | Permission to request | Redirect address |
+| --- | --- | --- | --- |
+| Instagram | developers.facebook.com, "Instagram API with Instagram login" | `instagram_business_basic` | `BASE_URL/connect/instagram/callback` |
+| Facebook | developers.facebook.com, "Facebook Login" | `pages_show_list`, `pages_read_engagement` | `BASE_URL/connect/facebook/callback` |
+| YouTube | console.cloud.google.com, enable "YouTube Data API v3" | `youtube.readonly` | `BASE_URL/connect/youtube/callback` |
+
+Until Meta and Google review the app, only test users you add in their consoles can connect. Both ask for a privacy policy page, which you need to write.
+
+Platform limits:
+
+- Instagram shares counts only for Creator and Business accounts.
+- Facebook shares counts only for Pages. If someone allows several, the most followed one is used.
+- YouTube rounds subscriber counts. Check its API policies before launch: they restrict mixing its numbers with other platforms, which "All platforms" does.
+
+## How ranking works
+
+- **Followers** is the count from the platform. **Reactions** is likes plus comments on the latest 25 posts.
+- **Near me** counts creators whose city is within 25, 100 or 500 km of yours. Only the city is stored, never a GPS position.
+- Numbers refresh twice a day. An account that cannot be refreshed for 30 days leaves the leaderboard.
+- Numbers can be typed in by hand only in demo mode.
+
+## Code
+
+- `server/app.js`: all routes. `providers.js`: the three platforms. `db.js`: tables (SQLite).
+- `public/`: the web app, plain JavaScript with no build step.
+
+Chat and rate limits live in memory, so run one server process.
+
+Not built yet: email verification, password reset, photo uploads, blocking users, notifications.
