@@ -1,0 +1,67 @@
+rules_version = '2';
+
+// Clients read what concerns them and append messages, call signals and
+// heartbeats to a live session. Everything else is written by Cloud Functions.
+//
+// Two strangers must never learn each other's uid, so shared documents only
+// speak of role 'a' and role 'b'. Who holds which role is in roles/{uid},
+// which only that uid can read.
+service cloud.firestore {
+  match /databases/{db}/documents {
+    function signedIn() { return request.auth != null; }
+
+    match /users/{uid} {
+      allow get: if signedIn() && request.auth.uid == uid;
+    }
+    match /state/{uid} {
+      allow get: if signedIn() && request.auth.uid == uid;
+    }
+
+    match /sessions/{sid} {
+      function rolePath() {
+        return /databases/$(db)/documents/sessions/$(sid)/roles/$(request.auth.uid);
+      }
+      function isMember() { return signedIn() && exists(rolePath()); }
+      function myRole() { return get(rolePath()).data.role; }
+      function isLive() {
+        return get(/databases/$(db)/documents/sessions/$(sid)).data.status == 'active';
+      }
+
+      allow get: if isMember();
+
+      match /roles/{uid} {
+        allow get: if signedIn() && request.auth.uid == uid;
+      }
+
+      match /messages/{id} {
+        allow read: if isMember();
+        allow create: if isMember() && isLive()
+          && request.resource.data.keys().hasOnly(['from', 'text', 'at'])
+          && request.resource.data.from == myRole()
+          && request.resource.data.text is string
+          && request.resource.data.text.size() > 0
+          && request.resource.data.text.size() <= 500
+          && request.resource.data.at == request.time;
+      }
+
+      match /signals/{id} {
+        allow read: if isMember();
+        allow create: if isMember() && isLive()
+          && request.resource.data.keys().hasOnly(['from', 'call', 'type', 'data', 'at'])
+          && request.resource.data.from == myRole()
+          && request.resource.data.call is int
+          && request.resource.data.type in ['offer', 'answer', 'ice']
+          && request.resource.data.data is string
+          && request.resource.data.data.size() <= 20000
+          && request.resource.data.at == request.time;
+      }
+
+      match /presence/{role} {
+        allow read: if isMember();
+        allow write: if isMember() && isLive() && role == myRole()
+          && request.resource.data.keys().hasOnly(['at'])
+          && request.resource.data.at == request.time;
+      }
+    }
+  }
+}

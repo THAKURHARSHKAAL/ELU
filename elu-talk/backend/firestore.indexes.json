@@ -1,0 +1,17 @@
+{
+  "indexes": [
+    { "collectionGroup": "queue", "queryScope": "COLLECTION", "fields": [
+      { "fieldPath": "mode", "order": "ASCENDING" },
+      { "fieldPath": "want", "order": "ASCENDING" },
+      { "fieldPath": "lastSeen", "order": "ASCENDING" } ] },
+    { "collectionGroup": "queue", "queryScope": "COLLECTION", "fields": [
+      { "fieldPath": "mode", "order": "ASCENDING" },
+      { "fieldPath": "country", "order": "ASCENDING" },
+      { "fieldPath": "want", "order": "ASCENDING" },
+      { "fieldPath": "lastSeen", "order": "ASCENDING" } ] },
+    { "collectionGroup": "reports", "queryScope": "COLLECTION", "fields": [
+      { "fieldPath": "reportedKey", "order": "ASCENDING" },
+      { "fieldPath": "at", "order": "ASCENDING" } ] }
+  ],
+  "fieldOverrides": []
+}
