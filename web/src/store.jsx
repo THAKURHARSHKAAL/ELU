@@ -63,24 +63,28 @@ export function AppProvider({ children }) {
   const uid = me?.onboarded ? me.id : null;
   useEffect(() => {
     if (!uid) return;
-    const s = sock.current = openSocket();
-    s.on('connect', () => {
-      setOnline(true);
-      if (joined.current) joinRoom(joined.current.roomId, joined.current.password).catch((e) => { cleared(); say(e.message, 'error'); });
-      emit('game:resume').then((id) => { if (!id) setGame((g) => (g?.status === 'done' ? g : null)); }).catch(() => {});
-    });
-    s.on('disconnect', () => setOnline(false));
-    s.on('me:changed', () => refreshMe().catch(() => {}));
-    s.on('room:state', (state) => setRoom((r) => (r && r.state.id === state.id ? { ...r, state } : r)));
-    s.on('room:message', (m) => {
-      setRoom((r) => r && { ...r, chat: [...r.chat, m].slice(-100), gift: m.gift ? m : r.gift });
-      if (m.gift) { clearTimeout(giftTimer.current); giftTimer.current = setTimeout(() => setRoom((r) => r && { ...r, gift: null }), 2600); }
-    });
-    s.on('room:kicked', ({ text }) => { cleared(); say(text, 'error'); });
-    s.on('games:changed', () => setGamesTick((n) => n + 1));
-    s.on('game:state', (g) => { setGame({ ...g, endsAt: Date.now() + (g.deadline - g.now) }); if (g.status === 'done') refreshMe().catch(() => {}); });
-    s.on('game:closed', ({ id }) => { setGame((g) => (g?.id === id ? null : g)); refreshMe().catch(() => {}); });
-    return () => { s.close(); sock.current = null; cleared(); setGame(null); };
+    let s, gone = false;
+    openSocket().then((opened) => {
+      if (gone) { opened.close(); return; }
+      s = sock.current = opened;
+      s.on('connect', () => {
+        setOnline(true);
+        if (joined.current) joinRoom(joined.current.roomId, joined.current.password).catch((e) => { cleared(); say(e.message, 'error'); });
+        emit('game:resume').then((id) => { if (!id) setGame((g) => (g?.status === 'done' ? g : null)); }).catch(() => {});
+      });
+      s.on('disconnect', () => setOnline(false));
+      s.on('me:changed', () => refreshMe().catch(() => {}));
+      s.on('room:state', (state) => setRoom((r) => (r && r.state.id === state.id ? { ...r, state } : r)));
+      s.on('room:message', (m) => {
+        setRoom((r) => r && { ...r, chat: [...r.chat, m].slice(-100), gift: m.gift ? m : r.gift });
+        if (m.gift) { clearTimeout(giftTimer.current); giftTimer.current = setTimeout(() => setRoom((r) => r && { ...r, gift: null }), 2600); }
+      });
+      s.on('room:kicked', ({ text }) => { cleared(); say(text, 'error'); });
+      s.on('games:changed', () => setGamesTick((n) => n + 1));
+      s.on('game:state', (g) => { setGame({ ...g, endsAt: Date.now() + (g.deadline - g.now) }); if (g.status === 'done') refreshMe().catch(() => {}); });
+      s.on('game:closed', ({ id }) => { setGame((g) => (g?.id === id ? null : g)); refreshMe().catch(() => {}); });
+    }).catch((e) => say(e.message, 'error'));
+    return () => { gone = true; s?.close(); sock.current = null; cleared(); setGame(null); };
   }, [uid, emit, joinRoom, cleared, refreshMe, say]);
 
   // The seat decides whether the microphone may be open.

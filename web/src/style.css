@@ -4,7 +4,7 @@
   --tint-0: #c9f3ea; --tint-1: #cdeafa; --tint-2: #fbd9e7; --tint-3: #ffebb8; --tint-4: #ddd9fb;
   --l0: #2fb79c; --l1: #e5679c; --l2: #eeb02f; --l3: #2f8fd0;
   --head: 'Baloo 2 Variable', sans-serif; --body: 'Figtree Variable', sans-serif;
-  --safe-b: env(safe-area-inset-bottom, 0px); --safe-t: env(safe-area-inset-top, 0px);
+  --safe-b: var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px)); --safe-t: var(--safe-area-inset-top, env(safe-area-inset-top, 0px));
 }
 * { box-sizing: border-box; margin: 0; }
 html { background: var(--bg); color: var(--ink); font: 16px/1.45 var(--body); -webkit-text-size-adjust: 100%; }

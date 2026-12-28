@@ -17,6 +17,8 @@ import { Chats, Chat, Alerts } from './screens/Chats.jsx';
 import { EditProfile, MyProfile, People, Profile, Settings } from './screens/Profile.jsx';
 import { Leaderboard, Store, Wallet } from './screens/Wallet.jsx';
 import { Admin } from './screens/Admin.jsx';
+import { TestStart } from './screens/TestStart.jsx';
+import { TEST_BUILD, choose, chosen } from './api.js';
 
 const NAV = [['/', 'Rooms', House], ['/games', 'Games', Gamepad2], ['/moments', 'Moments', Sparkles], ['/chats', 'Chats', MessageCircle], ['/me', 'Me', UserRound]];
 
@@ -57,7 +59,7 @@ function Shell() {
   const { config, me, fatal, boot, toast, online } = useApp(), { pathname } = useLocation();
   useEffect(() => { window.scrollTo(0, 0); }, [pathname]);
   let body;
-  if (fatal) body = <main className="page"><Empty title="Can’t reach ELU"><p>{fatal}</p><button className="btn" onClick={boot}>Try again</button></Empty></main>;
+  if (fatal) body = <main className="page"><Empty title="Can’t reach ELU"><p>{fatal}</p><button className="btn" onClick={boot}>Try again</button>{TEST_BUILD && <button className="btn ghost" onClick={() => choose(null)}>Change demo or server</button>}</Empty></main>;
   else if (!config || me === undefined) body = <div className="splash"><img src="/mascot.png" alt="ELU" width="140" /></div>;
   else if (!me) body = <Login />;
   else if (!me.onboarded) body = <Setup />;
@@ -79,4 +81,4 @@ function Shell() {
   );
   return <><BackButton />{body}<div aria-live="polite">{toast && <div key={toast.id} popover="manual" ref={showOnTop} className={`toast ${toast.tone}`}>{toast.text}</div>}</div></>;
 }
-createRoot(document.getElementById('root')).render(<BrowserRouter><AppProvider><Shell /></AppProvider></BrowserRouter>);
+createRoot(document.getElementById('root')).render(TEST_BUILD && !chosen ? <TestStart /> : <BrowserRouter><AppProvider><Shell /></AppProvider></BrowserRouter>);

@@ -67,3 +67,16 @@ cd android && ./gradlew assembleDebug
 ```
 
 For Google Play add `VITE_PLAY_BUILD=1` to the build line. It hides card payments and sellers, because Play requires Google Play Billing for digital goods. Play Billing itself is not built yet.
+
+### Test APK
+
+Needs no Firebase file. It installs next to the real app as "ELU Test" and can run a demo on the phone alone, or connect to a server you type in, such as `192.168.1.5:3000` on the same Wi-Fi.
+
+```
+cd web
+VITE_TEST_BUILD=1 npm run build
+ELU_TEST=1 npx cap sync android
+cd android && ./gradlew assembleDebug -PeluTest
+```
+
+Run `npx cap sync android` afterwards to go back to the normal app. For voice on a phone, start ELU with `LIVEKIT_URL=ws://<your computer's address>:7880`. Never publish the test APK.

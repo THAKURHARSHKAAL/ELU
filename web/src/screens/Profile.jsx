@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { ChevronRight, Copy, Pencil, Search, Settings as Cog, Shield, ShoppingBag, Trophy, Wallet as WalletIcon } from 'lucide-react';
-import { api, post, session } from '../api.js';
+import { TEST_BUILD, api, choose, post, session } from '../api.js';
 import { signOut } from '../login.js';
 import { useApp } from '../store.jsx';
 import { Amount, Avatar, Empty, Go, Loaded, Name, Page, ReportSheet, Sheet, UserRow, useLoad } from '../ui.jsx';
@@ -64,6 +64,7 @@ export function Settings() {
     <Page title="Settings" back><div className="stack">
       <p>Be kind, keep it legal, and don’t share personal details in rooms. Report anyone who breaks this.</p>
       <Go className="btn ghost" onClick={out}>Log out</Go>
+      {TEST_BUILD && <button className="btn ghost" onClick={() => choose(null)}>Change demo or server</button>}
       <Go className="btn danger" onClick={async () => { if (confirm('Delete your account for good? Your profile, chats, moments, diamonds and beans will be lost.')) { await api('DELETE', '/me'); await out(); } }}>Delete account</Go>
     </div></Page>
   );

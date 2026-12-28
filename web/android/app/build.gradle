@@ -18,6 +18,13 @@ android {
             ignoreAssetsPattern = '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
         }
     }
+    if (project.hasProperty('eluTest')) {
+        // Installs next to the real app instead of replacing it
+        defaultConfig.applicationIdSuffix ".test"
+        defaultConfig.resValue "string", "app_label", "ELU Test"
+    } else {
+        defaultConfig.resValue "string", "app_label", "ELU"
+    }
     buildTypes {
         release {
             minifyEnabled false

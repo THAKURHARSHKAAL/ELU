@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Phone } from 'lucide-react';
-import { api, post, session } from '../api.js';
+import { TEST_BUILD, api, choose, post, session } from '../api.js';
 import { useApp } from '../store.jsx';
 import * as auth from '../login.js';
 import { Go } from '../ui.jsx';
@@ -21,6 +21,7 @@ export function Login() {
   const sendCode = run(async () => { const r = await auth.phone(fb, num.replace(/[^\d+]/g, '')); if (r.token) return r.token; setSent(r); });
   return (
     <main className="login">
+      {TEST_BUILD && <button className="btn quiet" onClick={() => choose(null)}>Change demo or server</button>}
       <div className="hero"><span className="orb a" /><span className="orb b" /><span className="orb c" /><img src="/mascot.png" alt="" /></div>
       <h1>ELU</h1><p>Voice rooms, games and new friends.</p>
       <div className="stack">
