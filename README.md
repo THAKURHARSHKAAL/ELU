@@ -35,11 +35,11 @@ LIVEKIT_URL=ws://localhost:7880 LIVEKIT_API_KEY=devkey LIVEKIT_API_SECRET=secret
 You need a server (2 GB is enough to start) and a domain. Point `example.com` and `voice.example.com` at the server, copy `.env.example` to `.env`, fill it in, then `docker compose up -d --build`.
 
 1. **Login.** In the Firebase console open Authentication and turn on Google, Facebook and Phone. Add your domain to Authorized domains. Facebook needs an app from developers.facebook.com. SMS needs the paid Blaze plan; restrict SMS to the countries you serve, or strangers can run up your bill.
-2. **Payments.** Create a Stripe account. Add a webhook to `https://example.com/api/pay/stripe-webhook` for `checkout.session.completed`, `checkout.session.async_payment_succeeded`, `charge.refunded` and `charge.dispute.created`.
+2. **Payments.** Create a Razorpay account and finish KYC. Start with the test keys. Add a webhook to `https://example.com/api/pay/razorpay-webhook` for `payment.captured`, `refund.processed` and `payment.dispute.created`, with the same secret as `RAZORPAY_WEBHOOK_SECRET`. Razorpay reviews your website before going live and expects terms, privacy, refund and contact pages, which you still need to add.
 3. **Admin.** Put your Google email in `ADMIN_EMAILS` and log in.
 4. **Backups.** Copy the `elu-data` volume every day. It holds everyone's balance.
 
-Prices, gifts, packs and cash-out rates are all in `server/src/config.js`.
+Prices, gifts, packs and cash-out rates are all in `server/src/config.js`. Money is in paise: `8900` is ₹89.
 
 ## Money
 

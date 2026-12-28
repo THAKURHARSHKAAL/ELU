@@ -10,7 +10,7 @@ const F = () => <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="tru
 
 export function Login() {
   const { config, refreshMe, say } = useApp();
-  const [mode, setMode] = useState(''), [num, setNum] = useState('+'), [code, setCode] = useState(''), [sent, setSent] = useState(null), [name, setName] = useState('');
+  const [mode, setMode] = useState(''), [num, setNum] = useState('+91 '), [code, setCode] = useState(''), [sent, setSent] = useState(null), [name, setName] = useState('');
   const fb = config.firebase;
   useEffect(() => { if (fb) auth.plugin(fb).catch(() => {}); }, [fb]); // load early so the login window opens straight from the tap
   const enter = async (r) => { session.set(r.token); await refreshMe(); };

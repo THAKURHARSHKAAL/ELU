@@ -36,6 +36,6 @@ function Reports() {
 }
 function Payouts() {
   const load = useLoad('/admin/withdrawals'), settle = (id, paid) => async () => { if (confirm(paid ? 'Have you already sent the money?' : 'Reject and return the beans?')) { await post(`/admin/withdrawals/${id}`, { paid }); await load.reload(); } };
-  return <Loaded load={load}>{(l) => l.length ? l.map((w) => <article className="moment" key={w.id}><UserRow user={w.user} sub={`ID ${w.user.eluId}`}><b>{money(w.cents)}</b></UserRow><p>{w.method}: <b>{w.account}</b><br /><small>{fmt(w.beans)} beans, {ago(w.at)}</small></p>
+  return <Loaded load={load}>{(l) => l.length ? l.map((w) => <article className="moment" key={w.id}><UserRow user={w.user} sub={`ID ${w.user.eluId}`}><b>{money(w.paise)}</b></UserRow><p>{w.method}: <b>{w.account}</b><br /><small>{fmt(w.beans)} beans, {ago(w.at)}</small></p>
     <div className="grid2"><Go onClick={settle(w.id, true)}>Mark as paid</Go><Go className="btn ghost" onClick={settle(w.id, false)}>Reject</Go></div></article>) : <Empty title="No payouts to review" />}</Loaded>;
 }

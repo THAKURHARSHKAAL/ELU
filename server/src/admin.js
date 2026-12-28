@@ -61,7 +61,7 @@ export function adminRoutes({ io, rooms, notify }) {
     res.json({ ok: true });
   });
   r.get('/withdrawals', (req, res) => res.json(all("SELECT * FROM withdrawals WHERE status = 'pending' ORDER BY id LIMIT 100")
-    .map((w) => ({ id: w.id, beans: w.beans, cents: w.cents, method: w.method, account: w.account, at: w.created_at, user: publicUser(getUser(w.user_id)) }))));
+    .map((w) => ({ id: w.id, beans: w.beans, paise: w.paise, method: w.method, account: w.account, at: w.created_at, user: publicUser(getUser(w.user_id)) }))));
   r.post('/withdrawals/:id', (req, res) => {
     const status = req.body?.paid ? 'paid' : 'rejected', w = settleWithdrawal(Number(req.params.id), status);
     log(req, `Withdrawal #${w.id} ${status}`);

@@ -1,10 +1,10 @@
 import { Router } from 'express';
 import { z } from 'zod';
 import { all, one, run, tx, AppError } from './db.js';
-import { config, economy } from './config.js';
+import { config, economy, today } from './config.js';
 import { getUser, loginDev, loginWithFirebase, publicUser, userFromToken } from './auth.js';
 import * as wallet from './wallet.js';
-import { checkout, payProvider } from './payments.js';
+import { checkout, confirmPayment, payProvider } from './payments.js';
 import { voiceEnabled } from './voice.js';
 import { CATEGORIES } from './rooms.js';
 import { spin, SYMBOLS, TRIPLE, PAIR, BETS } from './games/spin.js';
@@ -49,7 +49,7 @@ export function createRoutes({ io, rooms, games }) {
     const u = getUser(id);
     return {
       ...publicUser(u), name: u.name, onboarded: !!u.onboarded, diamonds: u.diamonds, beans: u.beans, coins: u.coins, stock: u.stock, vipUntil: u.vip_until,
-      dailyReady: u.last_daily !== new Date().toISOString().slice(0, 10),
+      dailyReady: u.last_daily !== today(),
       items: all('SELECT item_id FROM owned_items WHERE user_id = ?', id).map((x) => x.item_id),
       blocked: all('SELECT target_id FROM blocks WHERE user_id = ?', id).map((x) => x.target_id),
       unread: one('SELECT COUNT(*) AS n FROM messages WHERE to_id = ? AND read = 0', id).n,
@@ -214,13 +214,16 @@ export function createRoutes({ io, rooms, games }) {
   // ---- Wallet ----
   r.get('/wallet', (req, res) => res.json({
     ledger: all('SELECT id, currency, delta, kind, note, created_at AS at FROM ledger WHERE user_id = ? ORDER BY id DESC LIMIT 60', req.user.id),
-    withdrawals: all('SELECT id, beans, cents, method, status, created_at AS at FROM withdrawals WHERE user_id = ? ORDER BY id DESC LIMIT 20', req.user.id),
+    withdrawals: all('SELECT id, beans, paise, method, status, created_at AS at FROM withdrawals WHERE user_id = ? ORDER BY id DESC LIMIT 20', req.user.id),
     sellers: all("SELECT * FROM users WHERE role = 'seller' AND stock > 0 AND banned = 0 AND deleted = 0 LIMIT 20").map(publicUser),
   }));
   r.post('/pay/checkout', async (req, res) => res.json(await checkout(req.user, parse({ packId: z.string() }, req.body).packId)));
+  r.post('/pay/confirm', async (req, res) => res.json(await confirmPayment(req.user, parse({ orderId: z.string().max(60), paymentId: z.string().max(60), signature: z.string().max(200) }, req.body))));
   r.post('/wallet/exchange', (req, res) => res.json({ diamonds: wallet.exchange(req.user.id, parse({ beans: posInt('an amount') }, req.body).beans) }));
   r.post('/wallet/withdraw', (req, res) => {
-    const b = parse({ beans: posInt('an amount'), method: z.enum(['UPI', 'Bank transfer', 'PayPal']), account: text(120, 'Account details') }, req.body);
+    const b = parse({ beans: posInt('an amount'), method: z.enum(['UPI', 'Bank transfer']), account: text(120, 'Account details') }, req.body);
+    if (b.method === 'UPI' && !/^[\w.-]{2,}@[a-zA-Z]{2,}$/.test(b.account)) throw new AppError('Enter a UPI ID like name@bank');
+    if (b.method === 'Bank transfer' && !/\b[A-Z]{4}0[A-Z0-9]{6}\b/i.test(b.account)) throw new AppError('Include the bank’s IFSC code, like SBIN0001234');
     wallet.requestWithdrawal(req.user.id, b.beans, b.method, b.account);
     res.json({ ok: true });
   });

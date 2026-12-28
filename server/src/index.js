@@ -8,7 +8,7 @@ import { getUser, publicUser, userFromToken } from './auth.js';
 import { createRooms } from './rooms.js';
 import { createGames, GAME_NAMES } from './games/index.js';
 import { createRoutes } from './routes.js';
-import { stripeWebhook } from './payments.js';
+import { razorpayWebhook } from './payments.js';
 import { hit } from './limit.js';
 import { voiceEnabled } from './voice.js';
 
@@ -29,7 +29,7 @@ app.use((req, res, next) => {
   }
   next();
 });
-app.post('/api/pay/stripe-webhook', express.raw({ type: '*/*' }), stripeWebhook);
+app.post('/api/pay/razorpay-webhook', express.raw({ type: '*/*' }), razorpayWebhook);
 app.get('/api/health', (req, res) => res.json({ ok: true }));
 app.use('/api', express.json({ limit: '20kb' }), createRoutes({ io, rooms, games }));
 app.use('/api', (req, res) => res.status(404).json({ error: 'Not found' }));

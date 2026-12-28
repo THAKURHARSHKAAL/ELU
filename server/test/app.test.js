@@ -1,14 +1,22 @@
+import { createHmac } from 'node:crypto';
 import test, { after } from 'node:test';
 import assert from 'node:assert/strict';
 import { io } from 'socket.io-client';
 import { setTimeout as sleep } from 'node:timers/promises';
 
 process.env.DB_PATH = ':memory:'; process.env.PORT = '3199'; process.env.NODE_ENV = 'test';
-process.env.STRIPE_SECRET_KEY = 'sk_test_x'; process.env.STRIPE_WEBHOOK_SECRET = 'whsec_test';
+process.env.RAZORPAY_KEY_ID = 'rzp_test_x'; process.env.RAZORPAY_KEY_SECRET = 'key_secret'; process.env.RAZORPAY_WEBHOOK_SECRET = 'hook_secret';
+// Stand-in for Razorpay's API; every other request is real.
+const realFetch = globalThis.fetch, rzp = { orders: [], payments: {} };
+globalThis.fetch = async (url, o) => {
+  if (!String(url).startsWith('https://api.razorpay.com/v1')) return realFetch(url, o);
+  assert.equal(o.headers.Authorization, `Basic ${btoa('rzp_test_x:key_secret')}`);
+  if (url.endsWith('/orders')) { const b = JSON.parse(o.body); rzp.orders.push(b); return Response.json({ id: `order_${rzp.orders.length}`, ...b }); }
+  return Response.json(rzp.payments[url.split('/').pop()]);
+};
 await import('../src/index.js');
 const { db, one, run } = await import('../src/db.js');
 const { move } = await import('../src/wallet.js');
-const { default: Stripe } = await import('stripe');
 await sleep(200);
 const base = 'http://localhost:3199/api';
 after(() => setTimeout(() => process.exit(), 50));
@@ -35,20 +43,40 @@ test('under-18s and unfinished profiles are refused', async () => {
   assert.equal((await call('garbage', 'GET', '/me')).status, 401);
 });
 
-test('stripe webhook credits once, rejects forgeries, and refunds claw back', async () => {
-  run("INSERT INTO orders (id,user_id,pack_id,diamonds,price,currency,provider,created_at) VALUES ('o1',?,'p1',100,99,'usd','stripe',0)", ana.id);
-  const stripe = new Stripe('sk_test_x');
-  const hook = async (type, object, secret = 'whsec_test') => {
-    const payload = JSON.stringify({ id: 'evt', object: 'event', type, data: { object } });
-    return (await fetch(`${base}/pay/stripe-webhook`, { method: 'POST', body: payload, headers: { 'stripe-signature': stripe.webhooks.generateTestHeaderString({ payload, secret }) } })).status;
-  };
-  const paid = { client_reference_id: 'o1', payment_status: 'paid', payment_intent: 'pi_1' };
-  assert.equal(await hook('checkout.session.completed', paid, 'whsec_wrong'), 400);
+const sign = (secret, data) => createHmac('sha256', secret).update(data).digest('hex');
+const hook = async (event, payment, secret = 'hook_secret') => {
+  const body = JSON.stringify({ event, payload: { payment: { entity: payment } } });
+  return (await fetch(`${base}/pay/razorpay-webhook`, { method: 'POST', body, headers: { 'x-razorpay-signature': sign(secret, body) } })).status;
+};
+test('razorpay: pays in rupees, credits once, rejects forgeries, refunds claw back', async () => {
+  const { body } = await ana.post('/pay/checkout', { packId: 'p1' });
+  const order = body.razorpay.order_id;
+  assert.deepEqual([rzp.orders[0].amount, rzp.orders[0].currency, body.razorpay.key], [8900, 'INR', 'rzp_test_x']);
+  assert.ok(!JSON.stringify(body).includes('key_secret'));
+  const pay = { id: 'pay_1', order_id: order, amount: 8900, currency: 'INR', status: 'authorized' };
+  rzp.payments.pay_1 = pay;
+  const good = { orderId: order, paymentId: 'pay_1', signature: sign('key_secret', `${order}|pay_1`) };
+  assert.equal((await ana.post('/pay/confirm', { ...good, signature: sign('wrong', `${order}|pay_1`) })).status, 400);
+  assert.equal((await ben.post('/pay/confirm', good)).status, 400, 'someone else’s order');
+  assert.equal((await ana.post('/pay/confirm', good)).body.paid, false, 'not captured yet');
+  assert.equal(await hook('payment.captured', pay, 'wrong'), 400);
+  assert.equal(await hook('payment.captured', { ...pay, amount: 100 }), 200);
   assert.equal(ana.bal().diamonds, 0);
-  await hook('checkout.session.completed', paid); await hook('checkout.session.completed', paid);
+  pay.status = 'captured';
+  assert.equal((await ana.post('/pay/confirm', good)).body.paid, true);
+  await hook('payment.captured', pay); await ana.post('/pay/confirm', good);
   assert.equal(ana.bal().diamonds, 100);
-  await hook('charge.refunded', { payment_intent: 'pi_1', refunded: true });
+  await hook('refund.processed', { ...pay, amount_refunded: 4000 });
+  assert.equal(ana.bal().diamonds, 100, 'partial refund keeps the diamonds');
+  await hook('refund.processed', { ...pay, amount_refunded: 8900 }); await hook('payment.captured', pay);
   assert.equal(ana.bal().diamonds, 0);
+});
+test('razorpay: the webhook alone is enough if the app was closed, and disputes reverse it', async () => {
+  const order = (await cy.post('/pay/checkout', { packId: 'p2' })).body.razorpay.order_id, pay = { id: 'pay_2', order_id: order, amount: 44900, currency: 'INR' };
+  await hook('payment.captured', pay);
+  assert.equal(cy.bal().diamonds, 520);
+  await hook('payment.dispute.created', pay);
+  assert.equal(cy.bal().diamonds, 0);
 });
 
 let roomId;
@@ -84,12 +112,14 @@ test('gifts move money exactly and cannot overspend', async () => {
 
 test('withdrawals hold beans, and rejection returns them once', async () => {
   move(ben.id, 'beans', 3000, 'test');
-  assert.equal((await ben.post('/wallet/withdraw', { beans: 100, method: 'UPI', account: 'x' })).status, 400);
+  assert.equal((await ben.post('/wallet/withdraw', { beans: 100, method: 'UPI', account: 'x@ybl' })).status, 400);
+  assert.equal((await ben.post('/wallet/withdraw', { beans: 3000, method: 'UPI', account: 'not a upi id' })).status, 400);
+  assert.equal((await ben.post('/wallet/withdraw', { beans: 3000, method: 'Bank transfer', account: 'Ben 12345' })).status, 400);
   assert.equal((await ben.post('/wallet/withdraw', { beans: 3000, method: 'UPI', account: 'ben@bank' })).status, 200);
   assert.equal(ben.bal().beans, 100);
   assert.equal((await ben.get('/admin/withdrawals')).status, 404);
   const [w] = (await admin.get('/admin/withdrawals')).body;
-  assert.equal(w.cents, 1500);
+  assert.equal(w.paise, 120000);
   assert.equal((await admin.post(`/admin/withdrawals/${w.id}`, { paid: false })).status, 200);
   assert.equal((await admin.post(`/admin/withdrawals/${w.id}`, { paid: false })).status, 409);
   assert.equal(ben.bal().beans, 3100);

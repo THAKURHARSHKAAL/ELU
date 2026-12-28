@@ -4,8 +4,8 @@ import { ArrowLeft, Crown, Gem, Bean, Coins, X } from 'lucide-react';
 import { get, post } from './api.js';
 import { useApp } from './store.jsx';
 
-export const fmt = (n) => Number(n || 0).toLocaleString();
-export const money = (cents) => (cents / 100).toLocaleString(undefined, { style: 'currency', currency: 'USD' });
+export const fmt = (n) => Number(n || 0).toLocaleString('en-IN');
+export const money = (paise) => (paise / 100).toLocaleString('en-IN', { style: 'currency', currency: 'INR', minimumFractionDigits: paise % 100 ? 2 : 0 });
 export function ago(t) {
   const s = (Date.now() - t) / 1000;
   if (s < 60) return 'now';

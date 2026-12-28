@@ -34,7 +34,7 @@ CREATE TABLE IF NOT EXISTS orders (
   provider_ref TEXT, status TEXT NOT NULL DEFAULT 'pending', created_at INTEGER NOT NULL
 );
 CREATE TABLE IF NOT EXISTS withdrawals (
-  id INTEGER PRIMARY KEY, user_id INTEGER NOT NULL REFERENCES users(id), beans INTEGER NOT NULL, cents INTEGER NOT NULL,
+  id INTEGER PRIMARY KEY, user_id INTEGER NOT NULL REFERENCES users(id), beans INTEGER NOT NULL, paise INTEGER NOT NULL,
   method TEXT NOT NULL, account TEXT NOT NULL, status TEXT NOT NULL DEFAULT 'pending', created_at INTEGER NOT NULL
 );
 CREATE TABLE IF NOT EXISTS owned_items (user_id INTEGER NOT NULL, item_id TEXT NOT NULL, PRIMARY KEY (user_id, item_id));

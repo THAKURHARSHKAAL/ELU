@@ -1,7 +1,8 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Crown } from 'lucide-react';
 import { post } from '../api.js';
+import { payWithRazorpay } from '../pay.js';
 import { useApp } from '../store.jsx';
 import { Amount, Avatar, Empty, Go, Loaded, Page, Sheet, Tabs, UserRow, ago, fmt, money, useLoad } from '../ui.jsx';
 
@@ -12,7 +13,6 @@ const PLAY_BUILD = import.meta.env.VITE_PLAY_BUILD === '1';
 export function Wallet() {
   const { me, config, refreshMe, say } = useApp(), e = config.economy, load = useLoad('/wallet', [me.diamonds, me.beans, me.stock]);
   const [tab, setTab] = useState('get'), [sheet, setSheet] = useState('');
-  useEffect(() => { if (new URLSearchParams(location.search).has('paid')) { history.replaceState(history.state, '', '/wallet'); say('Payment received. Your diamonds arrive in a moment'); } }, [say]);
   const done = async (msg) => { setSheet(''); await refreshMe(); await load.reload(); say(msg); };
   return (
     <Page title="Wallet" back>
@@ -25,13 +25,17 @@ export function Wallet() {
       <Tabs value={tab} onChange={setTab} items={[['get', 'Buy'], ['earn', 'Cash out'], ['log', 'History']]} />
       {tab === 'get' && (PLAY_BUILD ? <p className="notice">Buying isn’t available in this version of the app yet.</p> : <>
         {config.payments === 'test' && <p className="notice">Test mode: buying is free and no money moves.</p>}
-        {config.payments ? <div className="packs">{e.packs.map((p) => <Go key={p.id} className="pack" onClick={async () => { const r = await post('/pay/checkout', { packId: p.id }); if (r.url) location.href = r.url; else await done(`${fmt(p.diamonds)} diamonds added`); }}>
+        {config.payments ? <div className="packs">{e.packs.map((p) => <Go key={p.id} className="pack" onClick={async () => { 
+          const r = await post('/pay/checkout', { packId: p.id });
+          const paid = r.done || await payWithRazorpay(r.razorpay);
+          if (paid !== null) await done(paid ? `${fmt(p.diamonds)} diamonds added` : 'Payment is being checked. Your diamonds will arrive soon');
+         }}>
           {p.tag && <em>{p.tag}</em>}<Amount kind="diamonds" n={p.diamonds} size={20} /><b>{money(p.price)}</b></Go>)}</div> : <p className="notice">Card payments aren’t set up yet.</p>}
         <Loaded load={load}>{(d) => d.sellers.length ? <><h2>Official sellers</h2><p className="muted">Message a seller to pay another way. Only pay people on this list.</p><div className="list">{d.sellers.map((u) => <UserRow key={u.id} user={u} sub={`ELU ID ${u.eluId}`}><Link className="btn small ghost" to={`/chats/${u.id}`}>Message</Link></UserRow>)}</div></> : null}</Loaded></>)}
       {tab === 'earn' && <div className="stack">
-        <p>Your beans are worth <b>{money(Math.floor(me.beans * e.centsPerBean))}</b>. You can cash out from {fmt(e.minWithdrawBeans)} beans ({money(e.minWithdrawBeans * e.centsPerBean)}).</p>
+        <p>Your beans are worth <b>{money(Math.floor(me.beans * e.paisePerBean))}</b>. You can cash out from {fmt(e.minWithdrawBeans)} beans ({money(e.minWithdrawBeans * e.paisePerBean)}).</p>
         <div className="grid2"><button className="btn" disabled={me.beans < e.minWithdrawBeans} onClick={() => setSheet('out')}>Withdraw money</button><button className="btn ghost" disabled={me.beans < e.beansPerDiamond} onClick={() => setSheet('swap')}>Swap to diamonds</button></div>
-        <Loaded load={load}>{(d) => d.withdrawals.length ? <div className="list">{d.withdrawals.map((w) => <div className="row" key={w.id}><span className="row-main"><span><b>{money(w.cents)} by {w.method}</b><small>{ago(w.at)}</small></span></span><span className={`tag ${w.status}`}>{{ pending: 'In review', paid: 'Paid', rejected: 'Rejected' }[w.status]}</span></div>)}</div> : null}</Loaded></div>}
+        <Loaded load={load}>{(d) => d.withdrawals.length ? <div className="list">{d.withdrawals.map((w) => <div className="row" key={w.id}><span className="row-main"><span><b>{money(w.paise)} by {w.method}</b><small>{ago(w.at)}</small></span></span><span className={`tag ${w.status}`}>{{ pending: 'In review', paid: 'Paid', rejected: 'Rejected' }[w.status]}</span></div>)}</div> : null}</Loaded></div>}
       {tab === 'log' && <Loaded load={load}>{(d) => <div className="list">{d.ledger.map((x) => <div className="row" key={x.id}><span className="row-main"><span><b>{KIND[x.kind] || x.kind}</b><small>{x.note}, {ago(x.at)}</small></span></span><Amount kind={x.currency} n={`${x.delta > 0 ? '+' : '−'}${fmt(Math.abs(x.delta))}`} /></div>)}</div>}</Loaded>}
       {sheet === 'out' && <Withdraw onClose={() => setSheet('')} done={done} />}
       {sheet === 'swap' && <Swap onClose={() => setSheet('')} done={done} />}
@@ -43,10 +47,10 @@ function Withdraw({ onClose, done }) {
   const { me, config } = useApp(), e = config.economy, [f, setF] = useState({ beans: String(me.beans), method: 'UPI', account: '' });
   const n = Math.floor(Number(f.beans) || 0);
   return <Sheet title="Withdraw money" onClose={onClose}>
-    <label>Beans<input inputMode="numeric" value={f.beans} onChange={(x) => setF({ ...f, beans: x.target.value.replace(/\D/g, '') })} /><small>You get {money(Math.floor(n * e.centsPerBean))}</small></label>
-    <label>Pay me by<select value={f.method} onChange={(x) => setF({ ...f, method: x.target.value })}>{['UPI', 'Bank transfer', 'PayPal'].map((m) => <option key={m}>{m}</option>)}</select></label>
-    <label>{{ UPI: 'UPI ID', PayPal: 'PayPal email', 'Bank transfer': 'Account name, number and bank code' }[f.method]}<input value={f.account} maxLength="120" onChange={(x) => setF({ ...f, account: x.target.value })} /></label>
-    <Go disabled={n < e.minWithdrawBeans || n > me.beans || !f.account.trim()} onClick={async () => { await post('/wallet/withdraw', { ...f, beans: n }); await done('Request sent. We’ll review it'); }}>Request {money(Math.floor(n * e.centsPerBean))}</Go></Sheet>;
+    <label>Beans<input inputMode="numeric" value={f.beans} onChange={(x) => setF({ ...f, beans: x.target.value.replace(/\D/g, '') })} /><small>You get {money(Math.floor(n * e.paisePerBean))}</small></label>
+    <label>Pay me by<select value={f.method} onChange={(x) => setF({ ...f, method: x.target.value })}>{['UPI', 'Bank transfer'].map((m) => <option key={m}>{m}</option>)}</select></label>
+    <label>{{ UPI: 'UPI ID', 'Bank transfer': 'Account name, number and IFSC code' }[f.method]}<input value={f.account} maxLength="120" onChange={(x) => setF({ ...f, account: x.target.value })} /></label>
+    <Go disabled={n < e.minWithdrawBeans || n > me.beans || !f.account.trim()} onClick={async () => { await post('/wallet/withdraw', { ...f, beans: n }); await done('Request sent. We’ll review it'); }}>Request {money(Math.floor(n * e.paisePerBean))}</Go></Sheet>;
 }
 function Swap({ onClose, done }) {
   const { me, config } = useApp(), rate = config.economy.beansPerDiamond, [v, setV] = useState(String(me.beans)), n = Math.floor((Number(v) || 0) / rate);

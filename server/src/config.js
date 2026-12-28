@@ -17,27 +17,31 @@ export const config = {
     appId: env.FIREBASE_APP_ID || '',
   },
   livekit: { url: env.LIVEKIT_URL || '', key: env.LIVEKIT_API_KEY || '', secret: env.LIVEKIT_API_SECRET || '' },
-  stripe: { key: env.STRIPE_SECRET_KEY || '', webhookSecret: env.STRIPE_WEBHOOK_SECRET || '' },
+  razorpay: { keyId: env.RAZORPAY_KEY_ID || '', keySecret: env.RAZORPAY_KEY_SECRET || '', webhookSecret: env.RAZORPAY_WEBHOOK_SECRET || '' },
   corsOrigins: ['https://localhost', 'capacitor://localhost', ...(env.CORS_ORIGINS || '').split(',').map((s) => s.trim()).filter(Boolean)],
 };
 
 if (production && config.sessionSecret.length < 32) {
   throw new Error('SESSION_SECRET must be set to at least 32 random characters in production');
 }
-if (config.stripe.key && !config.stripe.webhookSecret) {
-  throw new Error('STRIPE_WEBHOOK_SECRET is required when STRIPE_SECRET_KEY is set');
+if (config.razorpay.keyId && !(config.razorpay.keySecret && config.razorpay.webhookSecret)) {
+  throw new Error('RAZORPAY_KEY_SECRET and RAZORPAY_WEBHOOK_SECRET are required when RAZORPAY_KEY_ID is set');
 }
+
+/** The calendar day in India, used for the daily reward. */
+export const today = () => new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' });
 
 // ---- Economy. Change prices here; the app reads everything from the server. ----
 export const economy = {
-  currency: 'usd',
+  currency: 'INR',
+  // Prices are in paise: 8900 = ₹89
   packs: [
-    { id: 'p1', diamonds: 100, price: 99 },
-    { id: 'p2', diamonds: 520, price: 499 },
-    { id: 'p3', diamonds: 1080, price: 999, tag: 'Popular' },
-    { id: 'p4', diamonds: 2800, price: 2499 },
-    { id: 'p5', diamonds: 5800, price: 4999 },
-    { id: 'p6', diamonds: 12500, price: 9999, tag: 'Best value' },
+    { id: 'p1', diamonds: 100, price: 8900 },
+    { id: 'p2', diamonds: 520, price: 44900 },
+    { id: 'p3', diamonds: 1080, price: 89900, tag: 'Popular' },
+    { id: 'p4', diamonds: 2800, price: 219900 },
+    { id: 'p5', diamonds: 5800, price: 449900 },
+    { id: 'p6', diamonds: 12500, price: 899900, tag: 'Best value' },
   ],
   gifts: [
     { id: 'rose', name: 'Rose', icon: '🌹', price: 10 },
@@ -56,7 +60,7 @@ export const economy = {
   ],
   giftShare: 0.5, // beans the receiver earns per diamond spent
   beansPerDiamond: 2, // exchanging beans back to diamonds
-  centsPerBean: 0.5, // cash value on withdrawal
+  paisePerBean: 40, // cash value on withdrawal
   minWithdrawBeans: 2000,
   welcomeCoins: 1000,
   dailyCoins: 300,

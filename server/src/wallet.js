@@ -1,5 +1,5 @@
 import { one, run, tx, AppError } from './db.js';
-import { economy } from './config.js';
+import { economy, today } from './config.js';
 
 const LABEL = { diamonds: 'diamonds', beans: 'beans', coins: 'coins', stock: 'seller stock' };
 
@@ -43,8 +43,8 @@ export const exchange = (userId, beans) => tx(() => {
 export const requestWithdrawal = (userId, beans, method, account) => tx(() => {
   if (beans < economy.minWithdrawBeans) throw new AppError(`Minimum withdrawal is ${economy.minWithdrawBeans} beans`);
   move(userId, 'beans', -beans, 'withdraw', `Withdrawal by ${method}`);
-  run('INSERT INTO withdrawals (user_id, beans, cents, method, account, created_at) VALUES (?,?,?,?,?,?)',
-    userId, beans, Math.floor(beans * economy.centsPerBean), method, account, Date.now());
+  run('INSERT INTO withdrawals (user_id, beans, paise, method, account, created_at) VALUES (?,?,?,?,?,?)',
+    userId, beans, Math.floor(beans * economy.paisePerBean), method, account, Date.now());
 });
 
 export const settleWithdrawal = (id, status) => tx(() => {
@@ -64,8 +64,8 @@ export const sellerTransfer = (seller, target, diamonds) => tx(() => {
 });
 
 export const claimDaily = (userId) => tx(() => {
-  const today = new Date().toISOString().slice(0, 10);
-  const r = run('UPDATE users SET last_daily = ? WHERE id = ? AND last_daily IS NOT ?', today, userId, today);
+  const day = today();
+  const r = run('UPDATE users SET last_daily = ? WHERE id = ? AND last_daily IS NOT ?', day, userId, day);
   if (!r.changes) throw new AppError('Already claimed today. Come back tomorrow');
   return move(userId, 'coins', economy.dailyCoins, 'daily', 'Daily reward');
 });
