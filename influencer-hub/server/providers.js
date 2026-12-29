@@ -9,13 +9,12 @@ const redirectUri = (p) => `${config.baseUrl}/connect/${p}/callback`;
 
 export class ConnectError extends Error {}
 
-async function api(url, { params, form, token } = {}) {
+async function api(url, { params, form } = {}) {
   const u = new URL(url);
   for (const [k, v] of Object.entries(params || {})) u.searchParams.set(k, v);
   const res = await fetch(u, {
     method: form ? 'POST' : 'GET',
     body: form ? new URLSearchParams(form) : undefined,
-    headers: token ? { authorization: `Bearer ${token}` } : {},
     signal: AbortSignal.timeout(15_000),
   });
   const data = await res.json().catch(() => ({}));
@@ -101,47 +100,7 @@ const facebook = {
   },
 };
 
-const youtube = {
-  authUrl: (state) => ['https://accounts.google.com/o/oauth2/v2/auth', {
-    client_id: config.keys.youtube.id, redirect_uri: redirectUri('youtube'), response_type: 'code',
-    scope: 'https://www.googleapis.com/auth/youtube.readonly', access_type: 'offline', prompt: 'consent', state,
-  }],
-  async exchange(code) {
-    const { id, secret } = config.keys.youtube;
-    const t = await api('https://oauth2.googleapis.com/token', {
-      form: { client_id: id, client_secret: secret, grant_type: 'authorization_code', redirect_uri: redirectUri('youtube'), code },
-    });
-    return { access: t.access_token, refresh: t.refresh_token, expiresAt: Date.now() + t.expires_in * 1000 };
-  },
-  async stats(tokens) {
-    if (tokens.expiresAt < Date.now() + 60_000) {
-      const { id, secret } = config.keys.youtube;
-      const t = await api('https://oauth2.googleapis.com/token', {
-        form: { client_id: id, client_secret: secret, grant_type: 'refresh_token', refresh_token: tokens.refresh },
-      });
-      tokens = { ...tokens, access: t.access_token, expiresAt: Date.now() + t.expires_in * 1000 };
-    }
-    const yt = (path, params) => api(`https://www.googleapis.com/youtube/v3/${path}`, { params, token: tokens.access });
-    const ch = (await yt('channels', { part: 'snippet,statistics,contentDetails', mine: 'true' })).items?.[0];
-    if (!ch) throw new ConnectError('That Google account has no YouTube channel.');
-    if (ch.statistics.hiddenSubscriberCount) throw new ConnectError('Your subscriber count is hidden. Make it public in YouTube Studio, then try again.');
-    let reactions = 0;
-    if (Number(ch.statistics.videoCount) > 0) {
-      const uploads = await yt('playlistItems', { part: 'contentDetails', playlistId: ch.contentDetails.relatedPlaylists.uploads, maxResults: RECENT });
-      const ids = (uploads.items || []).map((i) => i.contentDetails.videoId).join(',');
-      if (ids) {
-        const videos = await yt('videos', { part: 'statistics', id: ids });
-        reactions = sum(videos.items, (v) => Number(v.statistics.likeCount || 0) + Number(v.statistics.commentCount || 0));
-      }
-    }
-    return {
-      externalId: ch.id, username: ch.snippet.title, url: `https://www.youtube.com/channel/${ch.id}`,
-      followers: Number(ch.statistics.subscriberCount) || 0, reactions, tokens,
-    };
-  },
-};
-
-export const providers = { instagram, facebook, youtube };
+export const providers = { instagram, facebook };
 export function authUrl(platform, state) {
   const [base, params] = providers[platform].authUrl(state);
   return `${base}?${new URLSearchParams(params)}`;

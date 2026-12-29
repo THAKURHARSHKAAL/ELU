@@ -61,10 +61,10 @@ async function ranksView(q) {
   const saved = JSON.parse(localStorage.getItem('place') || 'null');
   const s = { ...RANK_DEFAULTS, ...q };
   const cityId = q.cityId || (me ? me.cityId : saved?.id);
-  const unit = s.metric === 'reactions' ? 'reactions' : s.platform === 'youtube' ? 'subscribers' : 'followers';
+  const unit = s.metric === 'reactions' ? 'reactions' : 'followers';
   const controls = html`${seg('scope', [['near', 'Near me'], ['country', 'Country'], ['world', 'World']], s.scope, 'Area')}
     <div class="filters">
-      <label><span class="sr">Platform</span><select data-set="platform">${[...Object.entries(PLATFORM), ['all', 'All platforms']].map(([v, l]) => html`<option value="${v}" ${v === s.platform ? 'selected' : ''}>${l}</option>`)}</select></label>
+      <label><span class="sr">Platform</span><select data-set="platform">${[...Object.entries(PLATFORM), ['all', 'Both together']].map(([v, l]) => html`<option value="${v}" ${v === s.platform ? 'selected' : ''}>${l}</option>`)}</select></label>
       <label><span class="sr">Ranked by</span><select data-set="metric">${[['followers', 'Followers'], ['reactions', 'Reactions']].map(([v, l]) => html`<option value="${v}" ${v === s.metric ? 'selected' : ''}>${l}</option>`)}</select></label>
     </div>`;
   if (s.scope !== 'world' && !cityId) {
@@ -135,7 +135,8 @@ const replyBox = (postId, parentId) => html`<form class="reply" data-form="comme
   <button class="btn small">${parentId ? 'Reply' : 'Comment'}</button><p class="error" role="alert"></p></form>`;
 async function postView(id) {
   const { post: p, comments } = await api(`/posts/${id}`);
-  const kids = Map.groupBy(comments, (c) => c.parentId ?? 0);
+  const kids = new Map();
+  for (const c of comments) kids.set(c.parentId ?? 0, [...(kids.get(c.parentId ?? 0) || []), c]);
   const tree = (parent, depth) => (kids.get(parent) || []).map((c) => {
     const replies = tree(c.id, depth + 1);
     if (c.deleted && !replies.length) return '';
@@ -193,7 +194,7 @@ async function profileView(handle) {
     <section><h2>Rankings</h2>${accounts.length ? accounts.map((a) => {
       const r = ranks.find((x) => x.platform === a.platform);
       return html`<div class="card account"><header><b>${PLATFORM[a.platform]}</b>${a.url ? html`<a href="${a.url}" target="_blank" rel="noopener nofollow">${a.username}</a>` : html`<span>${a.username}</span>`}</header>
-        <p>${full(a.followers)} ${a.platform === 'youtube' ? 'subscribers' : 'followers'}, ${full(a.reactions)} recent reactions</p>
+        <p>${full(a.followers)} followers, ${full(a.reactions)} recent reactions</p>
         <table><tr>${place(r.near, `within 100 km`)}${place(r.country, u.countryName)}${place(r.world, 'World')}</tr></table></div>`;
     }) : html`<p class="empty">${own ? html`Connect an account to get ranked. <a href="/settings">Connect now</a>` : 'No accounts connected yet.'}</p>`}</section>
     <section><h2>Posts</h2>${posts.length ? posts.map((p) => post(p)) : html`<p class="empty">No posts yet.</p>`}</section></div>`;
@@ -205,7 +206,7 @@ const cityField = (c) => html`<div class="city"><label>City<input name="city" au
 const profileInputs = (u) => html`<label>Name<input name="name" required maxlength="50" autocomplete="name" value="${u?.name}"></label>
   <label>What you make<input name="niche" maxlength="30" placeholder="Food, travel, comedy" value="${u?.niche}"></label>${cityField(u)}`;
 
-const joinView = () => html`<form class="card narrow" data-form="join"><h1>Make your profile</h1><p>Next you connect Instagram, Facebook or YouTube and get your rank.</p>
+const joinView = () => html`<form class="card narrow" data-form="join"><h1>Make your profile</h1><p>Next you connect Instagram or Facebook and get your rank.</p>
   <label>Handle<input name="handle" required minlength="3" maxlength="20" pattern="@?[A-Za-z0-9_]+" title="Letters, numbers and underscores" autocapitalize="none" autocomplete="username"></label>${profileInputs()}
   <label>Email<input name="email" type="email" required autocomplete="email"></label><label>Password<input name="password" type="password" required minlength="8" autocomplete="new-password"></label>
   <p class="error" role="alert"></p><button class="btn">Create profile</button><p>Already joined? <a href="/login">Log in</a></p></form>`;
@@ -214,16 +215,20 @@ const loginView = () => html`<form class="card narrow" data-form="login"><h1>Log
   <label>Password<input name="password" type="password" required autocomplete="current-password" value="${cfg.demo && 'demo1234'}"></label>
   <p class="error" role="alert"></p><button class="btn">Log in</button><p>New here? <a href="/join">Make a profile</a></p></form>`;
 
-const NEEDS = { instagram: 'Needs a Creator or Business account. Switching is free in the Instagram app.', facebook: 'Uses your Facebook Page. Facebook does not share counts for personal profiles.', youtube: 'Uses the channel on your Google account.' };
+const NEEDS = { instagram: 'Needs a Creator or Business account. Switching is free in the Instagram app.', facebook: 'Uses your Facebook Page. Facebook does not share counts for personal profiles.' };
 async function settingsView(q) {
   if (!me) { go('/login'); return null; }
+  if (q.linkCode) { // back in the Android app after signing in through the browser
+    history.replaceState(null, '', '/settings');
+    q = { notice: await api('/connect/finish', { method: 'POST', body: { code: q.linkCode } }).then(() => 'Connected. You are on the leaderboard.', (e) => e.message) };
+  }
   const accounts = await api('/accounts');
   if (q.notice) { toast(q.notice); history.replaceState(null, '', '/settings'); }
   return html`<div class="narrow"><h1>Your accounts</h1>
     ${Object.entries(PLATFORM).map(([p, label]) => {
       const a = accounts.find((x) => x.platform === p);
       return html`<section class="card account"><header><b>${label}</b>${a && html`<span>${a.username}</span>`}</header>
-        ${a ? html`<p>${full(a.followers)} ${p === 'youtube' ? 'subscribers' : 'followers'}, ${full(a.reactions)} recent reactions. Updated ${ago(a.fetchedAt)}.</p>${a.error && html`<p class="error">${a.error}</p>`}
+        ${a ? html`<p>${full(a.followers)} followers, ${full(a.reactions)} recent reactions. Updated ${ago(a.fetchedAt)}.</p>${a.error && html`<p class="error">${a.error}</p>`}
           <p class="actions">${a.error ? html`<a class="btn small" data-native href="/connect/${p}">Reconnect</a>` : cfg.platforms[p] && html`<button class="btn small quiet" data-act="refresh" data-p="${p}">Update now</button>`}<button class="btn small quiet" data-act="disconnect" data-p="${p}">Disconnect</button></p>`
         : cfg.platforms[p] ? html`<p>${NEEDS[p]}</p><p class="actions"><a class="btn small" data-native href="/connect/${p}">Connect ${label}</a></p>`
         : cfg.demo ? html`<form data-form="demo-account" data-p="${p}"><p>Demo mode: type numbers to try the ranking. The live site reads them from ${label}.</p>
@@ -402,6 +407,12 @@ main.addEventListener('submit', async (e) => {
   btn.disabled = false;
 });
 document.addEventListener('click', async (e) => {
+  const link = navigator.userAgent.includes('InfluencerHubApp') && e.target.closest('a[href^="/connect/"]');
+  if (link) { // Facebook refuses logins inside apps, so the Android app uses the phone's browser
+    e.preventDefault();
+    try { location.href = (await api(`${link.getAttribute('href')}/app`, { method: 'POST' })).url; } catch (x) { toast(x.message); }
+    return;
+  }
   const a = e.target.closest('a[href^="/"]');
   if (a && !a.hasAttribute('data-native') && !e.ctrlKey && !e.metaKey && !e.shiftKey && e.button === 0) { e.preventDefault(); return go(a.getAttribute('href')); }
   const s = e.target.closest('button[data-set]');

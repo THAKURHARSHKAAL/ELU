@@ -38,6 +38,15 @@ export function openDb(path) {
       expires_at INTEGER NOT NULL
     );
 
+    -- Android app: stats read in the phone's browser wait here until the app claims them.
+    CREATE TABLE IF NOT EXISTS app_links (
+      code TEXT PRIMARY KEY,
+      user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+      platform TEXT NOT NULL,
+      data TEXT NOT NULL,
+      expires_at INTEGER NOT NULL
+    );
+
     CREATE TABLE IF NOT EXISTS accounts (
       id INTEGER PRIMARY KEY,
       user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
@@ -112,6 +121,8 @@ export function openDb(path) {
       UNIQUE (user_id, kind, target_id)
     );
   `);
+  // YouTube is no longer supported: drop anything saved by earlier versions.
+  db.exec("DELETE FROM accounts WHERE platform = 'youtube'");
   db.function('km', { deterministic: true }, distanceKm);
   // Reddit-style decay: votes lift a post, age pulls it down.
   db.function('hot', { deterministic: true }, (score, ageMs) =>

@@ -2,28 +2,28 @@
 import { cityById, searchCities } from './cities.js';
 import { hashPassword } from './security.js';
 
-const PEOPLE = `demo|Demo Creator|Jaipur|Lifestyle|48200|9100|12400|2100|8300|1900
-aarohi_eats|Aarohi Mehta|Jaipur|Food|182000|41200|22100|5200|64000|12800
-pinkcityfits|Kabir Rathore|Jaipur|Fashion|96400|28700|0|0|0|0
-desertframes|Naina Shekhawat|Jaipur|Photography|51900|15300|8700|900|0|0
-gulabi_gully|Ravi Saini|Jaipur|Travel|33700|12100|41000|7700|19800|3300
-ajmer_adda|Farhan Ali|Ajmer|Comedy|74100|39800|15600|4100|120000|30200
-lens_of_alwar|Pooja Yadav|Alwar|Photography|27800|6400|0|0|0|0
-bluecityvlogs|Dev Solanki|Jodhpur|Travel|141000|22300|38000|5000|210000|44100
-lakeside_ira|Ira Paliwal|Udaipur|Travel|208000|51700|12000|2600|0|0
-dilli_drip|Sana Kapoor|Delhi|Fashion|612000|94000|44000|8000|88000|16500
-gurgaongains|Arjun Malik|Gurgaon|Fitness|325000|38100|0|0|430000|60200
-agra_aftermath|Mohit Jain|Agra|History|58800|17900|21900|6100|92000|15000
-reelwali_ritu|Ritu Sharma|Mumbai|Dance|1240000|318000|210000|42000|340000|71000
-bengalurubytes|Karthik Rao|Bengaluru|Tech|287000|33000|0|0|910000|143000
-kolkata_canvas|Mitali Sen|Kolkata|Art|119000|42600|31000|6900|0|0
-lagoslaughs|Tunde Bakare|Lagos|Comedy|870000|264000|520000|98000|610000|120000
-paulistana.eats|Bia Rocha|São Paulo|Food|534000|87000|76000|9000|145000|24000
-brickandbloom|Ellie Marsh|London|Home|402000|46000|33000|3800|71000|9900
-seoulscoop|Min-ji Han|Seoul|Beauty|1580000|297000|0|0|1200000|205000
-bk_beatlab|Marcus Lee|New York City|Music|690000|101000|58000|7100|1450000|233000
-cairocooks|Laila Nasser|Cairo|Food|455000|72000|690000|133000|98000|17000
-javaandjourneys|Bayu Pratama|Jakarta|Travel|318000|66000|140000|22000|260000|41000`;
+const PEOPLE = `demo|Demo Creator|Jaipur|Lifestyle|48200|9100|12400|2100
+aarohi_eats|Aarohi Mehta|Jaipur|Food|182000|41200|22100|5200
+pinkcityfits|Kabir Rathore|Jaipur|Fashion|96400|28700|0|0
+desertframes|Naina Shekhawat|Jaipur|Photography|51900|15300|8700|900
+gulabi_gully|Ravi Saini|Jaipur|Travel|33700|12100|41000|7700
+ajmer_adda|Farhan Ali|Ajmer|Comedy|74100|39800|15600|4100
+lens_of_alwar|Pooja Yadav|Alwar|Photography|27800|6400|0|0
+bluecityvlogs|Dev Solanki|Jodhpur|Travel|141000|22300|38000|5000
+lakeside_ira|Ira Paliwal|Udaipur|Travel|208000|51700|12000|2600
+dilli_drip|Sana Kapoor|Delhi|Fashion|612000|94000|44000|8000
+gurgaongains|Arjun Malik|Gurgaon|Fitness|325000|38100|0|0
+agra_aftermath|Mohit Jain|Agra|History|58800|17900|21900|6100
+reelwali_ritu|Ritu Sharma|Mumbai|Dance|1240000|318000|210000|42000
+bengalurubytes|Karthik Rao|Bengaluru|Tech|287000|33000|0|0
+kolkata_canvas|Mitali Sen|Kolkata|Art|119000|42600|31000|6900
+lagoslaughs|Tunde Bakare|Lagos|Comedy|870000|264000|520000|98000
+paulistana.eats|Bia Rocha|São Paulo|Food|534000|87000|76000|9000
+brickandbloom|Ellie Marsh|London|Home|402000|46000|33000|3800
+seoulscoop|Min-ji Han|Seoul|Beauty|1580000|297000|0|0
+bk_beatlab|Marcus Lee|New York City|Music|690000|101000|58000|7100
+cairocooks|Laila Nasser|Cairo|Food|455000|72000|690000|133000
+javaandjourneys|Bayu Pratama|Jakarta|Travel|318000|66000|140000|22000`;
 
 const POSTS = [
   ['reelwali_ritu', 'trends', 'The slow-zoom transition is already dying, what replaces it?', 'My last three #reels with the slow zoom did half the usual reach. Straight cuts on the beat are back up. Anyone else seeing it? #transitions', 3, 41],
@@ -62,7 +62,7 @@ export async function seed(db) {
       const c = cityById(searchCities(cityName)[0].id);
       id[handle] = db.run('INSERT INTO users (email,password,handle,name,niche,bio,city_id,city,country,lat,lon,created_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)',
         `${handle}@demo.example`, handle === 'demo' ? demoPassword : '', handle, name, niche, `${niche} from ${c.name}.`, c.id, c.name, c.country, c.lat, c.lon, now - 60 * 24 * H).lastInsertRowid;
-      ['instagram', 'facebook', 'youtube'].forEach((p, i) => {
+      ['instagram', 'facebook'].forEach((p, i) => {
         if (+n[i * 2]) db.run('INSERT INTO accounts (user_id,platform,external_id,username,followers,reactions,fetched_at) VALUES (?,?,?,?,?,?,?)',
           id[handle], p, `demo-${id[handle]}`, handle, +n[i * 2], +n[i * 2 + 1], now);
       });

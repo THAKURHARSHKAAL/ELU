@@ -1,7 +1,7 @@
 process.env.DEMO_MODE = '';
 process.env.APP_SECRET = 'x'.repeat(32);
 process.env.ADMIN_HANDLES = 'boss';
-for (const k of ['INSTAGRAM_APP_', 'FACEBOOK_APP_', 'GOOGLE_CLIENT_']) { process.env[`${k}ID`] = 'id'; process.env[`${k}SECRET`] = 'shh'; }
+for (const k of ['INSTAGRAM_APP_', 'FACEBOOK_APP_']) { process.env[`${k}ID`] = 'id'; process.env[`${k}SECRET`] = 'shh'; }
 import test, { before, after } from 'node:test';
 import assert from 'node:assert/strict';
 const { openDb } = await import('../server/db.js');
@@ -32,7 +32,7 @@ async function join(handle, cityName, stats = {}) {
 let boss, ana, ben;
 
 test('ranks by area, platform and metric', async () => {
-  boss = await join('boss', 'Jaipur', { instagram: [100, 9], youtube: [5000, 1] });
+  boss = await join('boss', 'Jaipur', { instagram: [100, 9], facebook: [5000, 1] });
   ana = await join('ana', 'Ajmer', { instagram: [300, 1] });
   ben = await join('ben', 'Mumbai', { instagram: [900, 5] });
   await join('cat', 'London', { instagram: [5000, 2] });
@@ -47,7 +47,7 @@ test('ranks by area, platform and metric', async () => {
   assert.deepEqual(names(await board('scope=country')), ['ben', 'ana', 'boss']);
   assert.deepEqual(names(await board('scope=world')), ['cat', 'ben', 'ana', 'boss']);
   assert.deepEqual(names(await board('scope=world&metric=reactions')), ['boss', 'ben', 'cat', 'ana']);
-  assert.deepEqual(names(await board('scope=world&platform=youtube')), ['boss']);
+  assert.deepEqual(names(await board('scope=world&platform=facebook')), ['boss']);
   assert.equal((await board('scope=world&platform=all')).entries[0].value, 5100);
   db.run('UPDATE accounts SET fetched_at = 0 WHERE user_id = ?', ben.id);
   assert.deepEqual(names(await board('scope=country')), ['ana', 'boss'], 'stale stats drop out');
@@ -117,10 +117,9 @@ test('chat is live and limited to your own rooms', async () => {
 
 test('connects each platform through OAuth (platform answers are faked)', async (t) => {
   const seen = [];
-  globalThis.fetch = async (u, o) => {
+  globalThis.fetch = async (u) => {
     const url = new URL(u); seen.push(url.hostname + url.pathname);
     const p = url.pathname;
-    const grant = url.searchParams.get('grant_type') || o?.body?.get?.('grant_type');
     const body = {
       'api.instagram.com/oauth/access_token': { data: [{ access_token: 's' }] },
       'graph.instagram.com/access_token': { access_token: 'IGLONG' },
@@ -130,10 +129,6 @@ test('connects each platform through OAuth (platform answers are faked)', async 
       'graph.facebook.com/v23.0/me/accounts': { data: [{ id: '1', followers_count: 5, access_token: 'a' }, { id: '2', followers_count: 50, access_token: 'b' }] },
       'graph.facebook.com/v23.0/2': { id: '2', name: 'Ana Page', followers_count: 50 },
       'graph.facebook.com/v23.0/2/posts': { data: [{ reactions: { summary: { total_count: 7 } }, comments: { summary: { total_count: 1 } } }] },
-      'oauth2.googleapis.com/token': grant === 'refresh_token' ? { access_token: 'g2', expires_in: 3600 } : { access_token: 'g', refresh_token: 'r', expires_in: 3600 },
-      'www.googleapis.com/youtube/v3/channels': { items: [{ id: 'UC1', snippet: { title: 'Ana TV' }, statistics: { subscriberCount: '4000', videoCount: '1' }, contentDetails: { relatedPlaylists: { uploads: 'UU1' } } }] },
-      'www.googleapis.com/youtube/v3/playlistItems': { items: [{ contentDetails: { videoId: 'v' } }] },
-      'www.googleapis.com/youtube/v3/videos': { items: [{ statistics: { likeCount: '20', commentCount: '4' } }] },
     }[url.hostname + p];
     return new Response(JSON.stringify(body || { error: { message: 'unexpected' } }), { status: body ? 200 : 400 });
   };
@@ -148,12 +143,26 @@ test('connects each platform through OAuth (platform answers are faked)', async 
   const ig = await connect(ana, 'instagram');
   assert.match(decodeURIComponent(ig.r.location), /Connected/);
   assert.match(decodeURIComponent((await call(ig.cb, { sid: ana.sid })).location), /expired/, 'state works once');
-  await connect(ana, 'facebook'); await connect(ana, 'youtube');
+  await connect(ana, 'facebook');
   const stats = Object.fromEntries((await call('/api/users/ana')).json.accounts.map((a) => [a.platform, [a.followers, a.reactions]]));
-  assert.deepEqual(stats, { instagram: [1234, 15], facebook: [50, 8], youtube: [4000, 24] });
+  assert.deepEqual(stats, { instagram: [1234, 15], facebook: [50, 8] });
   assert.ok(!db.get("SELECT tokens FROM accounts WHERE platform='instagram' AND user_id = ?", ana.id).tokens.includes('IGLONG'), 'tokens are encrypted');
   assert.match(decodeURIComponent((await connect(ben, 'instagram')).r.location), /already connected/, 'one owner per social account');
   assert.equal((await call('/api/accounts/demo', { method: 'POST', sid: ana.sid, body: { platform: 'instagram', username: 'x', followers: 9e8, reactions: 1 } })).status, 404, 'no typed-in numbers on the live site');
+
+  // Android app: the browser has no session, and only the person who started can finish.
+  const viaApp = async (who) => {
+    const { url } = (await call('/api/connect/instagram/app', { method: 'POST', sid: who.sid })).json;
+    const page = await realFetch(`${base}/connect/instagram/callback?code=c&state=${new URL(url).searchParams.get('state')}`).then((r) => r.text());
+    return /linked\?code=([\w-]+)/.exec(page)[1];
+  };
+  const finish = (who, code) => call('/api/connect/finish', { method: 'POST', sid: who.sid, body: { code } });
+  await call('/api/accounts/instagram', { method: 'DELETE', sid: ana.sid });
+  const claim = await viaApp(ana);
+  assert.equal((await finish(ben, claim)).status, 400, 'someone else cannot claim it');
+  assert.equal((await finish(ana, claim)).status, 200);
+  assert.equal((await finish(ana, claim)).status, 400, 'claims work once');
+  assert.equal((await finish(ben, await viaApp(ben))).status, 409, 'already connected elsewhere');
 
   globalThis.fetch = async () => new Response('{"error":{"message":"revoked"}}', { status: 400 });
   await call('/api/accounts/instagram/refresh', { method: 'POST', sid: ana.sid });

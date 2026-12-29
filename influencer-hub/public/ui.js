@@ -49,7 +49,7 @@ const PATHS = {
   down: '<path d="M12 19l7-8h-4V5H9v6H5z"/>',
 };
 export const icon = (n) => new Safe(`<svg class="icon" viewBox="0 0 24 24" aria-hidden="true">${PATHS[n]}</svg>`);
-export const PLATFORM = { instagram: 'Instagram', youtube: 'YouTube', facebook: 'Facebook' };
+export const PLATFORM = { instagram: 'Instagram', facebook: 'Facebook' };
 /** Turns #tags in plain text into links. */
 export const rich = (s) => s.split(/(#[\p{L}\p{M}\p{N}_]{2,40})/u).map((p, i) =>
   (i % 2 ? html`<a href="/feed?tag=${encodeURIComponent(p.slice(1).toLowerCase())}">${p}</a>` : p));

@@ -12,11 +12,10 @@ export const config = {
   keys: {
     instagram: { id: env.INSTAGRAM_APP_ID, secret: env.INSTAGRAM_APP_SECRET },
     facebook: { id: env.FACEBOOK_APP_ID, secret: env.FACEBOOK_APP_SECRET },
-    youtube: { id: env.GOOGLE_CLIENT_ID, secret: env.GOOGLE_CLIENT_SECRET },
   },
 };
 
-export const PLATFORMS = ['instagram', 'facebook', 'youtube'];
+export const PLATFORMS = ['instagram', 'facebook'];
 export const METRICS = ['followers', 'reactions'];
 export const RADII = [25, 100, 500];
 export const TOPICS = {

@@ -1,6 +1,6 @@
 # Influencer Hub
 
-Creators make a profile, connect Instagram, Facebook or YouTube, and get ranked near home, in their country and in the world. There is also a Reddit-style feed and live chat.
+Creators make a profile, connect Instagram or Facebook, and get ranked near home, in their country and in the world. There is also a Reddit-style feed and live chat.
 
 ## Try it
 
@@ -25,15 +25,28 @@ Open http://localhost:3000 and log in with `demo@demo.example` / `demo1234`. The
 | --- | --- | --- | --- |
 | Instagram | developers.facebook.com, "Instagram API with Instagram login" | `instagram_business_basic` | `BASE_URL/connect/instagram/callback` |
 | Facebook | developers.facebook.com, "Facebook Login" | `pages_show_list`, `pages_read_engagement` | `BASE_URL/connect/facebook/callback` |
-| YouTube | console.cloud.google.com, enable "YouTube Data API v3" | `youtube.readonly` | `BASE_URL/connect/youtube/callback` |
 
-Until Meta and Google review the app, only test users you add in their consoles can connect. Both ask for a privacy policy page, which you need to write.
+Until Meta reviews the app, only test users you add in its console can connect. Meta asks for a privacy policy page, which you need to write.
 
 Platform limits:
 
 - Instagram shares counts only for Creator and Business accounts.
 - Facebook shares counts only for Pages. If someone allows several, the most followed one is used.
-- YouTube rounds subscriber counts. Check its API policies before launch: they restrict mixing its numbers with other platforms, which "All platforms" does.
+
+## Android app
+
+Needs JDK 17+, the Android SDK (platform 36) and `npm install` done first. From `android/`:
+
+```
+./gradlew assembleDebug                                      # demo that runs on the phone, no server
+./gradlew assembleDebug -PhubUrl=https://hub.example.com     # app for the live site
+```
+
+The APK lands in `android/app/build/outputs/apk/debug/`. The demo packs the real server code into the app with made-up creators; nothing is shared between phones.
+
+For Google Play, build `bundleRelease` with your own signing key and keep that key safe: updates must use the same one. Raise `versionCode` for every upload.
+
+Instagram and Facebook logins open in the phone's browser and return through `influencerhub://linked`.
 
 ## How ranking works
 
@@ -44,7 +57,8 @@ Platform limits:
 
 ## Code
 
-- `server/app.js`: all routes. `providers.js`: the three platforms. `db.js`: tables (SQLite).
+- `server/app.js`: all routes. `providers.js`: Instagram and Facebook. `db.js`: tables (SQLite).
+- `android/`: the Android app. `demo/` holds the small stand-ins that let the server code run on a phone.
 - `public/`: the web app, plain JavaScript with no build step.
 
 Chat and rate limits live in memory, so run one server process.

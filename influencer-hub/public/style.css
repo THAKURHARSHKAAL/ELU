@@ -5,6 +5,10 @@
   --blue: light-dark(#2b35e0, #98a2ff); --on-blue: light-dark(#fff, #10121f); --wash: light-dark(#dde1fb, #262b52);
   --gold: #ffc21a; --red: light-dark(#c4243a, #ff8a97);
 }
+/* Older phones without light-dark() get the light colours. */
+@supports not (color: light-dark(#fff, #000)) {
+  :root { color-scheme: light; --bg: #eef0f7; --card: #fff; --ink: #15172b; --soft: #575b78; --line: #d5d9e8; --blue: #2b35e0; --on-blue: #fff; --wash: #dde1fb; --red: #c4243a; }
+}
 * { box-sizing: border-box; }
 body { margin: 0; background: var(--bg); color: var(--ink); font: 400 1rem/1.5 'Archivo Variable', system-ui, sans-serif; padding-bottom: calc(5rem + env(safe-area-inset-bottom)); overflow-wrap: break-word; }
 h1, h2, p, ol, ul, figure { margin: 0; padding: 0; }

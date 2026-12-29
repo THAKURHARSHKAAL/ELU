@@ -268,19 +268,61 @@ export function createApp(db) {
     });
   }
 
+  const CONNECT_FAILED = 'The platform did not let us read your stats. Try again in a few minutes.';
+  const newState = (userId, platform, prefix = '') => {
+    const state = prefix + newToken();
+    db.run('DELETE FROM oauth_states WHERE expires_at < ?', Date.now());
+    db.run('INSERT INTO oauth_states VALUES (?,?,?,?)', state, userId, platform, Date.now() + 6e5);
+    return state;
+  };
   const settingsMsg = (res, msg) => res.redirect(`/settings?notice=${encodeURIComponent(msg)}`);
   app.get('/connect/:platform', limit('connect', 20, 36e5), (req, res) => {
     const { platform } = req.params;
     if (!req.user) return res.redirect('/login');
     if (!PLATFORMS.includes(platform) || !isConfigured(platform)) return settingsMsg(res, 'That platform is not set up yet.');
-    const state = newToken();
-    db.run('DELETE FROM oauth_states WHERE expires_at < ?', Date.now());
-    db.run('INSERT INTO oauth_states VALUES (?,?,?,?)', state, req.user.id, platform, Date.now() + 6e5);
-    res.redirect(authUrl(platform, state));
+    res.redirect(authUrl(platform, newState(req.user.id, platform)));
   });
+  // The Android app signs in to Instagram and Facebook in the phone's browser, which has no session here.
+  // So the callback only parks the result, and the app claims it with its own session. That way nobody
+  // can attach another person's account to their profile by sending them a link.
+  app.post('/api/connect/:platform/app', auth, limit('connect', 20, 36e5), (req, res) => {
+    const { platform } = req.params;
+    if (!PLATFORMS.includes(platform) || !isConfigured(platform)) throw new Bad(400, 'That platform is not set up yet.');
+    res.json({ url: authUrl(platform, newState(req.user.id, platform, 'app.')) });
+  });
+  app.post('/api/connect/finish', auth, limit('finish', 20, 36e5), (req, res) => {
+    const link = db.get('DELETE FROM app_links WHERE code = ? AND user_id = ? AND expires_at > ? RETURNING platform, data',
+      sha(String(req.body?.code || '')), req.user.id, Date.now());
+    if (!link) throw new Bad(400, 'That connection link expired. Try connecting again.');
+    try { saveAccount(req.user.id, link.platform, unseal(link.data)); }
+    catch (e) { if (e instanceof ConnectError) throw new Bad(409, e.message); throw e; }
+    res.json({ ok: true });
+  });
+  async function appCallback(req, res) {
+    const { platform } = req.params;
+    const { code, state } = req.query;
+    const back = (params) => {
+      const url = `influencerhub://linked?${new URLSearchParams(params)}`.replace(/&/g, '&amp;');
+      res.set('Cache-Control', 'no-store').send(`<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><meta http-equiv="refresh" content="0;url=${url}"><title>Influencer Hub</title><body style="font:1.1rem system-ui;padding:3rem 1.5rem"><p>Almost done.</p><p><a href="${url}">Return to Influencer Hub</a></p>`);
+    };
+    const known = db.get('DELETE FROM oauth_states WHERE state = ? AND platform = ? AND expires_at > ? RETURNING user_id', state, platform, Date.now());
+    if (!known) return back({ notice: 'That connection link expired. Try connecting again.' });
+    if (typeof code !== 'string') return back({ notice: 'Connection cancelled. Nothing was linked.' });
+    try {
+      const stats = await providers[platform].stats(await providers[platform].exchange(code));
+      const claim = newToken();
+      db.run('DELETE FROM app_links WHERE expires_at < ?', Date.now());
+      db.run('INSERT INTO app_links VALUES (?,?,?,?,?)', sha(claim), known.user_id, platform, seal(stats), Date.now() + 6e5);
+      back({ code: claim });
+    } catch (e) {
+      if (!(e instanceof ConnectError)) console.error(`Connecting ${platform} failed: ${e.message}`);
+      back({ notice: e instanceof ConnectError ? e.message : CONNECT_FAILED });
+    }
+  }
   app.get('/connect/:platform/callback', async (req, res) => {
     const { platform } = req.params;
     const { code, state } = req.query;
+    if (typeof state === 'string' && state.startsWith('app.')) return appCallback(req, res);
     if (!req.user) return res.redirect('/login');
     const known = typeof state === 'string' && db.get(
       'DELETE FROM oauth_states WHERE state = ? AND user_id = ? AND platform = ? AND expires_at > ? RETURNING state',
@@ -293,7 +335,7 @@ export function createApp(db) {
       settingsMsg(res, 'Connected. You are on the leaderboard.');
     } catch (e) {
       if (!(e instanceof ConnectError)) console.error(`Connecting ${platform} failed: ${e.message}`);
-      settingsMsg(res, e instanceof ConnectError ? e.message : 'The platform did not let us read your stats. Try again in a few minutes.');
+      settingsMsg(res, e instanceof ConnectError ? e.message : CONNECT_FAILED);
     }
   });
 
