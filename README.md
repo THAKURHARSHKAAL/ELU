@@ -11,7 +11,7 @@ Voice rooms, games, chat and a gift economy. One server, one app that runs in th
 
 ## Try it on your computer
 
-Needs Node 22 or newer.
+Needs Node 22.14 or newer.
 
 ```
 npm install
@@ -34,7 +34,7 @@ LIVEKIT_URL=ws://localhost:7880 LIVEKIT_API_KEY=devkey LIVEKIT_API_SECRET=secret
 
 You need a server (2 GB is enough to start) and a domain. Point `example.com` and `voice.example.com` at the server, copy `.env.example` to `.env`, fill it in, then `docker compose up -d --build`.
 
-1. **Login.** In the Firebase console open Authentication and turn on Google, Facebook and Phone. Add your domain to Authorized domains. Facebook needs an app from developers.facebook.com. SMS needs the paid Blaze plan; restrict SMS to the countries you serve, or strangers can run up your bill.
+1. **Login.** In the Firebase console open Authentication and turn on Google, Facebook, Phone, Email/Password and Twitter (X). Add your domain to Authorized domains. Facebook needs an app from developers.facebook.com, X needs one from developer.x.com. SMS needs the paid Blaze plan; restrict SMS to the countries you serve, or strangers can run up your bill.
 2. **Payments.** Create a Razorpay account and finish KYC. Start with the test keys. Add a webhook to `https://example.com/api/pay/razorpay-webhook` for `payment.captured`, `refund.processed` and `payment.dispute.created`, with the same secret as `RAZORPAY_WEBHOOK_SECRET`. Razorpay reviews your website before going live and expects terms, privacy, refund and contact pages, which you still need to add.
 3. **Admin.** Put your Google email in `ADMIN_EMAILS` and log in.
 4. **Backups.** Copy the `elu-data` volume every day. It holds everyone's balance.

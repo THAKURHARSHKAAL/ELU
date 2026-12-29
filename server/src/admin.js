@@ -3,12 +3,14 @@ import { z } from 'zod';
 import { all, one, run, tx, AppError } from './db.js';
 import { getUser, publicUser } from './auth.js';
 import { move, settleWithdrawal } from './wallet.js';
+import { removePhotos } from './photos.js';
+import { removeFamily } from './social.js';
 
 export function adminRoutes({ io, rooms, notify }) {
   const r = Router();
   r.use((req, res, next) => { if (req.user.role !== 'admin') throw new AppError('Not found', 404); next(); });
   const log = (req, action) => run('INSERT INTO admin_log (admin_id, action, created_at) VALUES (?,?,?)', req.user.id, action, Date.now());
-  const full = (u) => ({ ...publicUser(u), banned: !!u.banned, diamonds: u.diamonds, beans: u.beans, coins: u.coins, stock: u.stock, createdAt: u.created_at });
+  const full = (u) => ({ ...publicUser(u), banned: !!u.banned, verifyBlocked: !!u.verify_blocked, diamonds: u.diamonds, beans: u.beans, coins: u.coins, stock: u.stock, createdAt: u.created_at });
 
   r.get('/stats', (req, res) => {
     const day = Date.now() - 864e5, n = (sql, ...a) => one(sql, ...a).n || 0;
@@ -28,7 +30,7 @@ export function adminRoutes({ io, rooms, notify }) {
     const u = getUser(Number(req.params.id));
     if (!u || u.deleted) throw new AppError('User not found', 404);
     const p = z.object({
-      banned: z.boolean().optional(), role: z.enum(['user', 'seller']).optional(),
+      banned: z.boolean().optional(), verifyBlocked: z.boolean().optional(), removePhotos: z.literal(true).optional(), role: z.enum(['user', 'seller']).optional(),
       adjust: z.object({ currency: z.enum(['diamonds', 'coins', 'stock']), amount: z.number().int().min(-1e8).max(1e8) }).optional(),
     }).safeParse(req.body);
     if (!p.success) throw new AppError('Check the values and try again');
@@ -37,6 +39,8 @@ export function adminRoutes({ io, rooms, notify }) {
     tx(() => {
       const who = `${u.name} (${u.elu_id})`;
       if (b.banned !== undefined) { run('UPDATE users SET banned = ? WHERE id = ?', +b.banned, u.id); log(req, `${b.banned ? 'Suspended' : 'Restored'} ${who}`); }
+      if (b.verifyBlocked !== undefined) { run('UPDATE users SET verify_blocked = ?, verified_until = CASE WHEN ? THEN 0 ELSE verified_until END WHERE id = ?', +b.verifyBlocked, +b.verifyBlocked, u.id); log(req, `${b.verifyBlocked ? 'Removed the verified badge from' : 'Allowed the verified badge for'} ${who}`); }
+      if (b.removePhotos) { removePhotos(u.id); log(req, `Removed the photos of ${who}`); }
       if (b.role) { run('UPDATE users SET role = ? WHERE id = ?', b.role, u.id); log(req, `Set ${who} as ${b.role}`); }
       if (b.adjust?.amount) { move(u.id, b.adjust.currency, b.adjust.amount, 'admin', 'Adjusted by ELU team'); log(req, `${b.adjust.amount > 0 ? '+' : ''}${b.adjust.amount} ${b.adjust.currency} for ${who}`); }
     });
@@ -46,14 +50,16 @@ export function adminRoutes({ io, rooms, notify }) {
   r.get('/reports', (req, res) => res.json(all("SELECT * FROM reports WHERE status = 'open' ORDER BY id LIMIT 100").map((x) => {
     const m = x.target_type === 'moment' ? one('SELECT * FROM moments WHERE id = ?', x.target_id) : null;
     const room = x.target_type === 'room' ? one('SELECT * FROM rooms WHERE id = ?', x.target_id) : null;
-    const owner = getUser(x.target_type === 'user' ? x.target_id : m?.user_id ?? room?.host_id);
-    return { id: x.id, type: x.target_type, targetId: x.target_id, reason: x.reason, details: x.details, at: x.created_at, reporter: publicUser(getUser(x.reporter_id)), owner: owner && publicUser(owner), content: m?.text ?? room?.title ?? '' };
+    const family = x.target_type === 'family' ? one('SELECT * FROM families WHERE id = ?', x.target_id) : null;
+    const owner = getUser(x.target_type === 'user' ? x.target_id : m?.user_id ?? room?.host_id ?? family?.owner_id);
+    return { id: x.id, type: x.target_type, targetId: x.target_id, reason: x.reason, details: x.details, at: x.created_at, reporter: publicUser(getUser(x.reporter_id)), owner: owner && publicUser(owner), photo: room?.photo || '', content: m?.text ?? room?.title ?? (family ? `${family.name}\n${family.notice}` : '') };
   })));
   r.post('/reports/:id', (req, res) => {
     const x = one('SELECT * FROM reports WHERE id = ?', Number(req.params.id));
     if (!x) throw new AppError('Report not found', 404);
     if (req.body?.remove) {
       if (x.target_type === 'moment') { run('DELETE FROM moment_likes WHERE moment_id = ?', x.target_id); run('DELETE FROM moments WHERE id = ?', x.target_id); }
+      if (x.target_type === 'family') removeFamily(x.target_id);
       if (x.target_type === 'room') rooms.close(x.target_id, 'This room was closed by the ELU team');
     }
     run("UPDATE reports SET status = 'closed' WHERE id = ?", x.id);

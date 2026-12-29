@@ -9,7 +9,7 @@ const shims = fileURLToPath(new URL('./src/demo/shims.js', import.meta.url));
 export default defineConfig({
   plugins: [react()],
   ...(test && {
-    resolve: { alias: ['node:crypto', 'node:fs', 'node:path', 'express', 'better-sqlite3', 'livekit-server-sdk'].map((find) => ({ find, replacement: shims })) },
+    resolve: { alias: ['node:crypto', 'node:fs', 'node:path', 'node:url', 'express', 'better-sqlite3', 'livekit-server-sdk'].map((find) => ({ find, replacement: shims })) },
     define: { 'process.env': '({})' },
     build: { outDir: 'dist-test' },
   }),

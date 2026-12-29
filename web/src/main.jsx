@@ -1,6 +1,6 @@
 import { createRoot } from 'react-dom/client';
 import { BrowserRouter, Link, Navigate, NavLink, Route, Routes, useLocation, useNavigate } from 'react-router-dom';
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { Gamepad2, House, MessageCircle, Mic, MicOff, Sparkles, UserRound, PhoneOff } from 'lucide-react';
 import '@fontsource-variable/baloo-2';
 import '@fontsource-variable/figtree';
@@ -14,9 +14,11 @@ import { Games, Spin } from './screens/Games.jsx';
 import { Play } from './games/Play.jsx';
 import { Moments } from './screens/Moments.jsx';
 import { Chats, Chat, Alerts } from './screens/Chats.jsx';
-import { EditProfile, MyProfile, People, Profile, Settings } from './screens/Profile.jsx';
+import { EditProfile, MyProfile, People, Profile, Settings, Verified } from './screens/Profile.jsx';
 import { Leaderboard, Store, Wallet } from './screens/Wallet.jsx';
+import { Couples, Families, Family } from './screens/Social.jsx';
 import { Admin } from './screens/Admin.jsx';
+import { Opening } from './screens/Opening.jsx';
 import { TestStart } from './screens/TestStart.jsx';
 import { TEST_BUILD, choose, chosen } from './api.js';
 
@@ -58,6 +60,9 @@ function BackButton() {
 function Shell() {
   const { config, me, fatal, boot, toast, online } = useApp(), { pathname } = useLocation();
   useEffect(() => { window.scrollTo(0, 0); }, [pathname]);
+  // The 3D opening plays after login and when the app starts on the home page.
+  const [opened, setOpened] = useState(pathname !== '/');
+  useEffect(() => { if (me === null) setOpened(false); }, [me]);
   let body;
   if (fatal) body = <main className="page"><Empty title="Can’t reach ELU"><p>{fatal}</p><button className="btn" onClick={boot}>Try again</button>{TEST_BUILD && <button className="btn ghost" onClick={() => choose(null)}>Change demo or server</button>}</Empty></main>;
   else if (!config || me === undefined) body = <div className="splash"><img src="/mascot.png" alt="ELU" width="140" /></div>;
@@ -71,7 +76,7 @@ function Shell() {
         <Route path="/moments" element={<Moments />} /><Route path="/chats" element={<Chats />} /><Route path="/chats/:id" element={<Chat />} />
         <Route path="/alerts" element={<Alerts />} /><Route path="/people" element={<People />} />
         <Route path="/me" element={<MyProfile />} /><Route path="/me/edit" element={<EditProfile />} /><Route path="/u/:id" element={<Profile />} />
-        <Route path="/wallet" element={<Wallet />} /><Route path="/store" element={<Store />} /><Route path="/top" element={<Leaderboard />} />
+        <Route path="/wallet" element={<Wallet />} /><Route path="/store" element={<Store />} /><Route path="/cp" element={<Couples />} /><Route path="/families" element={<Families />} /><Route path="/family/:id" element={<Family />} /><Route path="/verified" element={<Verified />} /><Route path="/top" element={<Leaderboard />} />
         <Route path="/settings" element={<Settings />} />{me.role === 'admin' && <Route path="/admin" element={<Admin />} />}
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
@@ -79,6 +84,6 @@ function Shell() {
       {!online && <div className="offline" role="status">Reconnecting…</div>}
     </div>
   );
-  return <><BackButton />{body}<div aria-live="polite">{toast && <div key={toast.id} popover="manual" ref={showOnTop} className={`toast ${toast.tone}`}>{toast.text}</div>}</div></>;
+  return <><BackButton />{body}{me?.onboarded && !fatal && !opened && <Opening name={me.name} onDone={() => setOpened(true)} />}<div aria-live="polite">{toast && <div key={toast.id} popover="manual" ref={showOnTop} className={`toast ${toast.tone}`}>{toast.text}</div>}</div></>;
 }
 createRoot(document.getElementById('root')).render(TEST_BUILD && !chosen ? <TestStart /> : <BrowserRouter><AppProvider><Shell /></AppProvider></BrowserRouter>);

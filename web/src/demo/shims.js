@@ -74,3 +74,4 @@ export function Router() {
   };
   return { run, use: add(null), get: add('GET'), post: add('POST'), put: add('PUT'), delete: add('DELETE') };
 }
+export const fileURLToPath = (u) => new URL(u).pathname;

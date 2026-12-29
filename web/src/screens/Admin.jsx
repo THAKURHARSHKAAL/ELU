@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { post } from '../api.js';
 import { useApp } from '../store.jsx';
+import { photoUrl } from '../photo.js';
 import { Amount, Empty, Go, Loaded, Page, Sheet, Tabs, UserRow, ago, fmt, money, useLoad } from '../ui.jsx';
 
 export function Admin() {
@@ -26,12 +27,14 @@ function Manage({ u, setU, onClose }) {
     <div className="grid2"><label>Balance<select value={cur} onChange={(e) => setCur(e.target.value)}><option value="diamonds">Diamonds</option><option value="coins">Coins</option><option value="stock">Seller stock</option></select></label>
       <label>Add or remove<input value={amt} onChange={(e) => setAmt(e.target.value)} placeholder="500 or -500" /></label></div>
     <Go disabled={!Number.isInteger(Number(amt)) || !Number(amt)} onClick={save({ adjust: { currency: cur, amount: Number(amt) } })}>Change balance</Go>
+    <Go className="btn ghost" onClick={async () => { if (confirm('Remove this person’s profile and room photos?')) await save({ removePhotos: true })(); }}>Remove photos</Go>
+    <Go className="btn ghost" onClick={save({ verifyBlocked: !u.verifyBlocked })}>{u.verifyBlocked ? 'Allow verified badge again' : 'Remove and block verified badge'}</Go>
     {u.role !== 'admin' && <div className="grid2"><Go className="btn ghost" onClick={save({ role: u.role === 'seller' ? 'user' : 'seller' })}>{u.role === 'seller' ? 'Stop being seller' : 'Make seller'}</Go><Go className="btn danger" onClick={save({ banned: !u.banned })}>{u.banned ? 'Lift suspension' : 'Suspend'}</Go></div>}
   </Sheet>;
 }
 function Reports() {
   const load = useLoad('/admin/reports'), close = (id, remove) => async () => { await post(`/admin/reports/${id}`, { remove }); await load.reload(); };
-  return <Loaded load={load}>{(l) => l.length ? l.map((r) => <article className="moment" key={r.id}><b>{r.reason}</b><small> {r.type} reported by {r.reporter.name}, {ago(r.at)}</small>{r.owner && <UserRow user={r.owner} sub={`ID ${r.owner.eluId}`} />}{r.content && <blockquote>{r.content}</blockquote>}{r.details && <p>{r.details}</p>}
+  return <Loaded load={load}>{(l) => l.length ? l.map((r) => <article className="moment" key={r.id}><b>{r.reason}</b><small> {r.type} reported by {r.reporter.name}, {ago(r.at)}</small>{r.owner && <UserRow user={r.owner} sub={`ID ${r.owner.eluId}`} />}{r.photo && <img className="report-photo" src={photoUrl(r.photo)} alt="Room cover" />}{r.content && <blockquote>{r.content}</blockquote>}{r.details && <p>{r.details}</p>}
     <div className="grid2"><Go className="btn ghost" onClick={close(r.id, false)}>Close report</Go>{r.type !== 'user' && <Go className="btn danger" onClick={close(r.id, true)}>Remove {r.type}</Go>}</div></article>) : <Empty title="No open reports" />}</Loaded>;
 }
 function Payouts() {

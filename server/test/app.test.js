@@ -98,6 +98,118 @@ test('rooms: password, seats, host controls and kick', async () => {
   assert.match((await cy.emit('room:join', { roomId, password: 'abc' })).error, /removed you/);
 });
 
+test('home: country, new and following lists, and friends in rooms', async () => {
+  const hana = await person('Hana'), ivo = await person('Ivo');
+  await call(hana.token, 'PUT', '/me', { name: 'Hana', avatar: '🦊', country: 'Japan' });
+  const open = (await hana.post('/rooms', { title: 'Tokyo night', category: 'music', emoji: '🎵' })).body.id;
+  const locked = (await hana.post('/rooms', { title: 'Private', category: 'chat', emoji: '🎵', password: 'x' })).body.id;
+  await hana.emit('room:join', { roomId: open });
+  const ids = async (q) => (await ivo.get(`/rooms?${q}`)).body.map((r) => r.id);
+  assert.deepEqual(await ids('country=Japan'), [open]);
+  assert.deepEqual(await ids('country=Brazil'), []);
+  assert.deepEqual(await ids('following=1'), []);
+  assert.equal((await ids('sort=new'))[0], open);
+  assert.deepEqual((await ivo.get('/home')).body.friends, []);
+  await ivo.post(`/users/${hana.id}/follow`);
+  assert.deepEqual(await ids('following=1'), [open]);
+  const h = (await ivo.get('/home')).body;
+  assert.deepEqual(h.friends.map((f) => [f.user.id, f.roomId]), [[hana.id, open]]);
+  assert.ok(h.countries.includes('Japan'));
+  await hana.emit('room:join', { roomId: locked });
+  assert.deepEqual((await ivo.get('/home')).body.friends, [], 'a locked room is not given away');
+  hana.close(); ivo.close();
+});
+
+test('profile: username, profession, link and the paid verified badge', async () => {
+  const pia = await person('Pia'), quin = await person('Quin');
+  const save = (p, b) => call(p.token, 'PUT', '/me', { name: 'X', avatar: '🦊', ...b });
+  const ok = await save(pia, { handle: 'Pia.Sings', profession: 'Singer', link: 'example.com/pia', cover: 'sunset' });
+  assert.deepEqual([ok.body.handle, ok.body.profession, ok.body.link, ok.body.cover], ['pia.sings', 'Singer', 'https://example.com/pia', 'sunset']);
+  assert.equal((await save(pia, {})).body.handle, 'pia.sings', 'fields left out stay as they were');
+  assert.equal((await save(quin, { handle: 'pia.sings' })).status, 400, 'taken');
+  for (const handle of ['a', 'has space', 'elu_support', 'admin', 'x..y']) assert.equal((await save(quin, { handle })).status, 400, handle);
+  for (const link of ['javascript:alert(1)', 'ftp://example.com', 'nonsense', 'https://bank.com@evil.com']) assert.equal((await save(quin, { link })).status, 400, link);
+  assert.equal((await quin.get('/users?q=@pia.sings')).body[0].id, pia.id);
+
+  assert.equal((await save(pia, { avatar: 'c:nova' })).status, 403, 'premium character needs the badge');
+  assert.equal((await pia.post('/store/buy', { id: 'verified30' })).status, 402);
+  move(pia.id, 'diamonds', 2000, 'admin');
+  const buy = await pia.post('/store/buy', { id: 'verified30' });
+  assert.deepEqual([buy.body.verified, buy.body.diamonds], [true, 1100]);
+  assert.equal((await quin.get(`/users/${pia.id}`)).body.verified, true);
+  assert.equal((await save(pia, { avatar: 'c:nova' })).status, 200);
+  await admin.post(`/admin/users/${pia.id}`, { verifyBlocked: true });
+  assert.equal((await quin.get(`/users/${pia.id}`)).body.verified, false);
+  assert.equal((await pia.post('/store/buy', { id: 'verified30' })).status, 403);
+  assert.equal(pia.bal().diamonds, 1100, 'a refused purchase costs nothing');
+  pia.close(); quin.close();
+});
+
+test('sign-up: gender and invitation code', async () => {
+  const host = await person('Inviter');
+  const { body: { token } } = await call('', 'POST', '/auth/dev', { name: 'Newt' }), form = { name: 'Newt', avatar: 'c:miko', birthdate: '1995-01-01', gender: 'male' };
+  assert.equal((await call(token, 'PUT', '/me', { ...form, inviteCode: '0000000' })).status, 400);
+  assert.equal((await call(token, 'GET', '/me')).body.onboarded, false, 'a wrong code changes nothing');
+  const before = host.bal().coins, { body } = await call(token, 'PUT', '/me', { ...form, inviteCode: host.eluId });
+  assert.deepEqual([body.gender, body.coins, host.bal().coins - before], ['male', 1200, 200]);
+  await call(token, 'PUT', '/me', { ...form, inviteCode: host.eluId });
+  assert.equal(host.bal().coins - before, 200, 'only once');
+  host.close();
+});
+
+test('photos: only your own real JPEGs, and admins can remove them', async () => {
+  const jpg = Buffer.concat([Buffer.from([0xff, 0xd8, 0xff, 0xe0]), Buffer.alloc(200, 1)]).toString('base64');
+  assert.equal((await ana.post('/photos', { data: Buffer.from('<script>alert(1)</script>').toString('base64') })).status, 400);
+  const { id } = (await ana.post('/photos', { data: jpg })).body;
+  const img = await fetch(`${base}/img/${id}`);
+  assert.deepEqual([img.status, img.headers.get('content-type'), (await img.arrayBuffer()).byteLength], [200, 'image/jpeg', 204]);
+  const wear = (p) => call(p.token, 'PUT', '/me', { name: 'N', avatar: `p:${id}` });
+  assert.equal((await wear(ben)).status, 400);
+  assert.equal((await wear(ana)).body.avatar, `p:${id}`);
+  assert.equal((await ben.post('/rooms', { title: 'T', category: 'chat', emoji: '🎵', photo: id })).status, 400);
+  await admin.post(`/admin/users/${ana.id}`, { removePhotos: true });
+  assert.equal((await fetch(`${base}/img/${id}`)).status, 404);
+  assert.equal((await ana.get('/me')).body.avatar, 'c:miko');
+});
+
+test('families, couples and room heat', async () => {
+  const [lea, max, zed] = [await person('Lea'), await person('Max'), await person('Zed')];
+  const { id } = (await lea.post('/family/create', { name: 'Stars', emoji: '⭐' })).body;
+  assert.equal(lea.bal().coins, 500);
+  assert.equal((await max.post('/family/create', { name: 'stars', emoji: '⭐' })).status, 400, 'names are unique');
+  assert.equal(max.bal().coins, 1000);
+  await max.post(`/family/${id}/join`);
+  assert.equal((await max.get('/me')).body.family, null, 'waits for the leader');
+  assert.equal((await zed.post(`/family/${id}/member`, { userId: max.id, accept: true })).status, 403);
+  await lea.post(`/family/${id}/member`, { userId: max.id, accept: true });
+  assert.equal((await max.get('/me')).body.family.name, 'Stars');
+
+  await lea.post('/cp/ask', { userId: max.id });
+  const ask = (await max.get('/cp/home')).body.received[0];
+  assert.equal((await zed.post('/cp/answer', { id: ask.id, yes: true })).status, 404);
+  assert.equal((await lea.post('/cp/answer', { id: ask.id, yes: true })).status, 404, 'you can’t accept for them');
+  await max.post('/cp/answer', { id: ask.id, yes: true });
+  assert.equal((await zed.post('/cp/ask', { userId: max.id })).status, 400, 'already taken');
+
+  move(lea.id, 'diamonds', 500, 'admin');
+  const room = (await lea.post('/rooms', { title: 'Hot room', category: 'chat', emoji: '🔥' })).body.id;
+  await lea.emit('room:join', { roomId: room }); await max.emit('room:join', { roomId: room });
+  assert.ok((await lea.emit('room:gift', { toId: max.id, giftId: 'ring', qty: 1 })).ok);
+  assert.equal((await zed.get('/rooms')).body.find((r) => r.id === room).heat, 120);
+  assert.equal((await zed.get('/rooms?sort=top')).body[0].id, room);
+  assert.equal((await lea.get('/cp/home')).body.mine.points, 100);
+  assert.equal((await zed.get(`/family/${id}/info`)).body.points, 100);
+  assert.equal((await zed.get('/home')).body.families[0].name, 'Stars');
+
+  await lea.post('/family/leave');
+  assert.equal((await max.get('/family/mine')).body.family.ownerId, max.id, 'the family passes on');
+  await max.post('/family/leave');
+  assert.equal((await zed.get(`/family/${id}/info`)).status, 404);
+  await max.post('/cp/end');
+  assert.equal((await lea.get('/cp/home')).body.mine, null);
+  lea.close(); max.close(); zed.close();
+});
+
 test('gifts move money exactly and cannot overspend', async () => {
   const gift = (giftId, qty) => ana.emit('room:gift', { toId: ben.id, giftId, qty });
   assert.equal((await gift('ring', 1)).error, 'Not enough diamonds');

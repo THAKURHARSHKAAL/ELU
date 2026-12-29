@@ -1,7 +1,7 @@
 // The real ELU server code, running inside the phone with an in-memory database.
 // One person only: no other phones, no voice, no real login or payments.
 import './shims.js';
-import { run as sql, one } from '../../../server/src/db.js';
+import { run as sql, one, all } from '../../../server/src/db.js';
 import { getUser, loginDev, userFromToken } from '../../../server/src/auth.js';
 import { move } from '../../../server/src/wallet.js';
 import { createRooms } from '../../../server/src/rooms.js';
@@ -46,6 +46,9 @@ export async function request(method, path, body, token) {
   if (!res.sent) throw new Error('Not found');
   const dm = method === 'POST' && /^\/chats\/(\d+)$/.exec(url.pathname);
   if (dm) reply(Number(dm[1]), token);
+  if (method === 'POST' && url.pathname === '/cp/ask') sayYes(token);
+  const fam = method === 'POST' && /^\/family\/(\d+)\/join$/.exec(url.pathname);
+  if (fam) welcome(Number(fam[1]), token);
   return out;
 }
 
@@ -65,21 +68,47 @@ export async function openSocket(token) {
 
 // ---- Demo friends, so the app isn't empty ----
 const friends = [];
-for (const [name, avatar, text] of [['Riya', '🌸', 'Chai and music tonight?'], ['Kabir', '🎧', 'Who wants a Ludo match?'], ['Meera', '🦋', 'First day on ELU!']]) {
+for (const [name, avatar, text, country] of [['Riya', 'c:tara', 'Chai and music tonight?', 'India'], ['Kabir', 'c:dev', 'Who wants a Ludo match?', 'India'], ['Meera', 'c:luna', 'First day on ELU!', 'India'],
+  ['Dewi', 'c:rusty', 'Karaoke later?', 'Indonesia'], ['Omar', 'c:draco', 'Good evening all', 'Egypt'], ['Lina', 'c:popo', 'New here, say hi', 'Egypt'], ['Joao', 'c:bolt', 'Dominoes, anyone?', 'Brazil']]) {
   const { token } = await loginDev(`${name} (demo)`), { id } = await userFromToken(token);
-  sql("UPDATE users SET onboarded = 1, avatar = ?, bio = 'Demo friend, not a real person', country = 'India' WHERE id = ?", avatar, id);
+  sql("UPDATE users SET onboarded = 1, avatar = ?, bio = 'Demo friend, not a real person', country = ? WHERE id = ?", avatar, country, id);
   sql('INSERT INTO moments (user_id, text, created_at) VALUES (?,?,?)', id, text, Date.now() - 36e5);
   move(id, 'diamonds', 1000, 'admin', 'Demo');
   friends.push({ id, socket: serverSocket(id, () => {}) });
 }
+sql("UPDATE users SET verified_until = ?, profession = 'Voice host', handle = 'omar.demo', cover = 'violet' WHERE id = ?", Date.now() + 30 * 864e5, friends[4].id);
+sql("UPDATE users SET profession = 'Dancer', handle = 'riya.demo', cover = 'sunset' WHERE id = ?", friends[0].id);
 const act = (f, event, data = {}) => new Promise((ok) => f.socket.handlers[event](data, ok));
-const [riya, kabir, meera] = friends;
+const [riya, kabir, meera, dewi, omar, lina, joao] = friends;
 const roomId = rooms.create(getUser(riya.id), { title: 'Demo room', category: 'music', emoji: '🎵' });
-for (const f of friends) await act(f, 'room:join', { roomId });
+for (const f of [riya, kabir, meera]) await act(f, 'room:join', { roomId });
+for (const [host, title, category, emoji, guests] of [[dewi, 'Demo karaoke', 'karaoke', '🎤', []], [omar, 'Demo late night chat', 'chat', '🌙', [lina]], [joao, 'Demo game table', 'games', '🎮', []]]) {
+  const id = rooms.create(getUser(host.id), { title, category, emoji });
+  for (const f of [host, ...guests]) await act(f, 'room:join', { roomId: id });
+}
 await act(kabir, 'room:sit', { seat: 1 });
 await act(meera, 'room:sit', { seat: 3 });
 
-const later = (fn) => setTimeout(() => fn().catch(() => {}), 1200);
+await act(riya, 'room:gift', { toId: meera.id, giftId: 'heart', qty: 5 });
+await act(omar, 'room:gift', { toId: lina.id, giftId: 'ring', qty: 1 });
+// Demo friends use the same requests as real people.
+const as = async (f, method, path, body) => { const { token } = await loginDev(`${getUser(f.id).name}`); return request(method, path, body, token); };
+for (const f of friends) move(f.id, 'coins', 1000, 'admin', 'Demo');
+const { id: stars } = await as(omar, 'POST', '/family/create', { name: 'Demo Stars', emoji: '⭐', notice: 'A demo family. Ask to join and the leader says yes.' });
+await as(lina, 'POST', `/family/${stars}/join`); await as(omar, 'POST', `/family/${stars}/member`, { userId: lina.id, accept: true });
+await as(kabir, 'POST', '/family/create', { name: 'Demo Gamers', emoji: '🎮' });
+await as(kabir, 'POST', '/cp/ask', { userId: meera.id }); await as(meera, 'POST', '/cp/ask', { userId: kabir.id });
+await act(kabir, 'room:gift', { toId: meera.id, giftId: 'ring', qty: 1 });
+
+function later(fn) { setTimeout(() => fn().catch(() => {}), 1200); }
+async function sayYes(token) {
+  const me = await userFromToken(token);
+  later(async () => { for (const c of all("SELECT * FROM couples WHERE a = ? AND status = 'pending'", me.id)) { const f = friends.find((x) => x.id === c.b); if (f) await as(f, 'POST', '/cp/answer', { id: c.id, yes: true }); } });
+}
+async function welcome(family, token) {
+  const me = await userFromToken(token), f = friends.find((x) => x.id === one('SELECT owner_id FROM families WHERE id = ?', family)?.owner_id);
+  if (f) later(() => as(f, 'POST', `/family/${family}/member`, { userId: me.id, accept: true }));
+}
 function thank(id) { const f = friends.find((x) => x.id === id); if (f) later(() => act(f, 'room:chat', { text: 'Wow, thank you! 🎉' })); }
 async function reply(id, token) {
   if (!friends.some((f) => f.id === id)) return;

@@ -1,3 +1,4 @@
+import { fileURLToPath } from 'node:url';
 import express from 'express';
 import { createServer } from 'node:http';
 import { existsSync } from 'node:fs';
@@ -31,10 +32,11 @@ app.use((req, res, next) => {
 });
 app.post('/api/pay/razorpay-webhook', express.raw({ type: '*/*' }), razorpayWebhook);
 app.get('/api/health', (req, res) => res.json({ ok: true }));
+app.use('/api/photos', express.json({ limit: '500kb' }));
 app.use('/api', express.json({ limit: '20kb' }), createRoutes({ io, rooms, games }));
 app.use('/api', (req, res) => res.status(404).json({ error: 'Not found' }));
 
-const web = new URL('../../web/dist', import.meta.url).pathname;
+const web = fileURLToPath(new URL('../../web/dist', import.meta.url));
 if (existsSync(web)) {
   app.use(express.static(web, { setHeaders: (res, p) => res.set('Cache-Control', p.includes('/assets/') ? 'public, max-age=31536000, immutable' : 'no-cache') }));
   app.use((req, res) => res.sendFile(`${web}/index.html`, { headers: { 'Cache-Control': 'no-cache' } }));

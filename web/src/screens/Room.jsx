@@ -1,10 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
-import { ChevronDown, Flag, Gamepad2, Gift, Mic, MicOff, Plus, PhoneOff, Send, Settings, Share2, Swords, Users, Volume2 } from 'lucide-react';
+import { ChevronDown, Flag, Flame, Gamepad2, Gift, Mic, MicOff, Plus, PhoneOff, Send, Settings, Share2, Swords, Users, Volume2 } from 'lucide-react';
 import { SERVER } from '../api.js';
 import { useApp } from '../store.jsx';
-import { Amount, Avatar, Empty, Go, Name, Page, ReportSheet, Sheet, UserRow, fmt } from '../ui.jsx';
+import { Amount, Avatar, Empty, Go, Name, Page, ReportSheet, Sheet, Tick, UserRow, fmt } from '../ui.jsx';
 import { NewGame } from './Games.jsx';
+import { RoomPhoto } from './Home.jsx';
 
 export function RoomScreen() {
   const id = Number(useParams().id), nav = useNavigate();
@@ -49,7 +50,7 @@ function Live() {
       onClick={async () => { if (u) setSheet({ user: u.id }); else if (i === 0 && !host) say('This seat is for the host'); else await emit('room:sit', { seat: i }); }}>
       {u ? <Avatar user={u} size={i === 0 ? 76 : 58} live={speaking} /> : <span className="chair"><Plus size={20} /></span>}
       {u && <span className={`mic ${x.muted ? 'off' : ''}`}>{x.muted ? <MicOff size={12} /> : <Mic size={12} />}</span>}
-      <small>{u ? u.name : label}</small>
+      <small>{u?.verified && <Tick size={13} />} {u ? u.name : label}</small>
     </Go>;
   };
   const picked = sheet?.user && byId[sheet.user], pickedSeat = picked && r.seats.find((x) => x?.userId === picked.id);
@@ -59,7 +60,7 @@ function Live() {
     <main className="live">
       <header>
         <button className="icon" onClick={() => nav('/')} aria-label="Minimise room"><ChevronDown /></button>
-        <div><h1>{r.emoji} {r.title}</h1><small>ID {r.code}</small></div>
+        <div><h1>{r.emoji} {r.title}</h1><small>ID {r.code} <span className="heat"><Flame size={13} fill="currentColor" />{fmt(r.heat)}</span></small></div>
         <button className="pill" onClick={() => setSheet({ members: true })} aria-label={`${r.members.length} people here`}><Users size={16} />{r.members.length}</button>
         <button className="icon" onClick={() => setSheet(host ? { settings: true } : { report: ['room', r.id] })} aria-label={host ? 'Room settings' : 'Report room'}>{host ? <Settings /> : <Flag />}</button>
         <button className="icon leave" onClick={() => { leaveRoom(); nav('/', { replace: true }); }} aria-label="Leave room"><PhoneOff /></button>
@@ -73,7 +74,7 @@ function Live() {
         {chat.filter((m) => !m.user || !me.blocked.includes(m.user.id)).map((m) => <li key={m.id} className={m.system ? 'sys' : m.gift ? 'gift' : ''}>
           {m.system ? m.text : m.gift ? <><b>{m.user.name}</b> sent {m.gift.icon} {m.gift.name}{m.gift.qty > 1 && ` ×${m.gift.qty}`} to <b>{m.to.name}</b></>
             : m.game ? <><b>{m.user.name}</b> opened {m.game.name}{m.game.stake > 0 && <> for <Amount kind="coins" n={m.game.stake} size={13} /></>} {m.user.id !== me.id && <Go className="pill go" onClick={async () => { await emit('game:join', { id: m.game.id }); nav('/play'); }}>Join</Go>}</>
-              : <><button className="who" onClick={() => byId[m.user.id] && setSheet({ user: m.user.id })}>{m.user.name}</button> {m.text}</>}
+              : <><button className="who" onClick={() => byId[m.user.id] && setSheet({ user: m.user.id })}>{m.user.name}{m.user.verified && <> <Tick size={14} /></>}</button> {m.text}</>}
         </li>)}
       </ol>
       <form className="bar" onSubmit={(e) => { e.preventDefault(); const t = text.trim(); if (t) { setText(''); attempt(() => emit('room:chat', { text: t })); } }}>
@@ -125,13 +126,14 @@ function GiftSheet({ to, onClose }) {
   );
 }
 function SettingsSheet({ r, onClose }) {
-  const { emit, say } = useApp(), [title, setTitle] = useState(r.title), [lock, setLock] = useState(r.locked), [password, setPw] = useState('');
+  const { emit, say } = useApp(), [title, setTitle] = useState(r.title), [lock, setLock] = useState(r.locked), [password, setPw] = useState(''), [photo, setPhoto] = useState(r.photo);
   return (
     <Sheet title="Room settings" onClose={onClose}>
       <label>Name<input value={title} maxLength="40" onChange={(e) => setTitle(e.target.value)} /></label>
+      <RoomPhoto value={photo} onChange={setPhoto} />
       <label className="check"><input type="checkbox" checked={lock} onChange={(e) => setLock(e.target.checked)} />Lock with a password</label>
       {lock && <label>{r.locked ? 'New password (leave empty to keep)' : 'Password'}<input value={password} maxLength="32" onChange={(e) => setPw(e.target.value)} autoComplete="off" /></label>}
-      <Go disabled={lock && !r.locked && !password} onClick={async () => { await emit('room:settings', { title, ...(!lock ? { password: '' } : password && { password }) }); say('Saved'); onClose(); }}>Save</Go>
+      <Go disabled={lock && !r.locked && !password} onClick={async () => { await emit('room:settings', { title, photo, ...(!lock ? { password: '' } : password && { password }) }); say('Saved'); onClose(); }}>Save</Go>
       <Go className="btn ghost" onClick={async () => { await emit('room:pk', { start: !r.pk }); onClose(); }}><Swords size={18} />{r.pk ? 'End PK battle' : 'Start PK battle, 3 min'}</Go>
       <Go className="btn danger" onClick={async () => { if (confirm('Close this room for everyone?')) await emit('room:close'); }}>Close room</Go>
     </Sheet>

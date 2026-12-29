@@ -1,3 +1,4 @@
+import { fileURLToPath } from 'node:url';
 const env = process.env;
 const production = env.NODE_ENV === 'production';
 
@@ -5,7 +6,7 @@ export const config = {
   production,
   port: Number(env.PORT || 3000),
   publicUrl: (env.PUBLIC_URL || `http://localhost:${env.PORT || 3000}`).replace(/\/$/, ''),
-  dbPath: env.DB_PATH || new URL('../../data/elu.db', import.meta.url).pathname,
+  dbPath: env.DB_PATH || fileURLToPath(new URL('../../data/elu.db', import.meta.url)),
   sessionSecret: env.SESSION_SECRET || (production ? '' : 'dev-only-secret-do-not-use-in-production'),
   // Test login and free test purchases. Can never be switched on in production.
   devMode: !production && env.DEV_MODE !== '0',
@@ -31,6 +32,14 @@ if (config.razorpay.keyId && !(config.razorpay.keySecret && config.razorpay.webh
 /** The calendar day in India, used for the daily reward. */
 export const today = () => new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' });
 
+export const PROFESSIONS = ['Singer', 'Musician', 'Actor', 'Dancer', 'Artist', 'Photographer', 'Comedian', 'Content creator', 'Voice host', 'DJ', 'Gamer', 'Writer', 'Model', 'Teacher', 'Student',
+  'Engineer', 'Doctor', 'Designer', 'Chef', 'Fitness coach', 'Athlete', 'Entrepreneur', 'Business', 'Other'];
+export const COVERS = ['aqua', 'sunset', 'violet', 'forest', 'night', 'gold'];
+/** 3D characters only verified members can pick. */
+export const PREMIUM_AVATARS = ['c:draco', 'c:nova'];
+const RESERVED = /^(elu|admin|support|help|official|moderator|staff|team|system)|elu[._]?(official|support|team|admin)/;
+export const handleProblem = (h) => (!/^[a-z0-9](?:[a-z0-9._]{1,18})[a-z0-9]$/.test(h) || /[._]{2}/.test(h) ? 'Usernames are 3 to 20 letters, numbers, dots or underscores' : RESERVED.test(h) ? 'This username is reserved' : '');
+
 // ---- Economy. Change prices here; the app reads everything from the server. ----
 export const economy = {
   currency: 'INR',
@@ -53,6 +62,7 @@ export const economy = {
   ],
   store: [
     { id: 'vip30', kind: 'vip', name: 'VIP, 30 days', price: 600, days: 30 },
+    { id: 'verified30', kind: 'verified', name: 'Verified badge, 30 days', price: 900, days: 30 },
     { id: 'frame-mint', kind: 'frame', name: 'Mint ring', price: 80 },
     { id: 'frame-sunset', kind: 'frame', name: 'Sunset ring', price: 150 },
     { id: 'frame-gold', kind: 'frame', name: 'Gold ring', price: 400 },
@@ -64,5 +74,7 @@ export const economy = {
   minWithdrawBeans: 2000,
   welcomeCoins: 1000,
   dailyCoins: 300,
+  inviteCoins: 200, // for the new person and for whoever invited them
+  familyCoins: 500, // to start a family
   stakes: [0, 50, 200, 1000],
 };

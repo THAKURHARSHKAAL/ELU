@@ -4,7 +4,7 @@ import { Crown } from 'lucide-react';
 import { post } from '../api.js';
 import { payWithRazorpay } from '../pay.js';
 import { useApp } from '../store.jsx';
-import { Amount, Avatar, Empty, Go, Loaded, Page, Sheet, Tabs, UserRow, ago, fmt, money, useLoad } from '../ui.jsx';
+import { Amount, Avatar, Empty, Go, Loaded, Page, Sheet, Tabs, Tick, UserRow, ago, fmt, money, useLoad } from '../ui.jsx';
 
 const KIND = { purchase: 'Bought', refund: 'Refund', gift_sent: 'Gift sent', gift_received: 'Gift received', exchange: 'Exchange', withdraw: 'Withdrawal', withdraw_refund: 'Withdrawal returned', seller_in: 'From seller', seller_out: 'Sold', store: 'Store', daily: 'Daily reward', welcome: 'Welcome gift', game_stake: 'Game entry', game_win: 'Game won', game_refund: 'Game cancelled', spin: 'Lucky Spin', spin_win: 'Lucky Spin win', admin: 'ELU team' };
 
@@ -67,7 +67,7 @@ function Sell({ onClose, done }) {
 export function Store() {
   const { me, setMe, config, say } = useApp();
   return (
-    <Page title="Store" back actions={<Amount kind="diamonds" n={me.diamonds} />}><div className="store">{config.economy.store.map((x) => {
+    <Page title="Store" back actions={<Amount kind="diamonds" n={me.diamonds} />}><Link className="banner get-tick" to="/verified"><span><b>{me.verified ? 'You’re verified' : 'Get the verified badge'}</b><small>Blue badge and two exclusive characters</small></span><Tick size={34} /></Link><div className="store">{config.economy.store.filter((x) => x.kind !== 'verified').map((x) => {
       const own = me.items.includes(x.id), on = me.frame === x.id;
       return <div key={x.id}>{x.kind === 'vip' ? <span className="vip-badge"><Crown size={40} /></span> : <Avatar user={{ ...me, frame: x.id }} size={72} />}<b>{x.name}</b>
         {x.kind === 'vip' && <small>{me.vip ? `Until ${new Date(me.vipUntil).toLocaleDateString()}` : 'Crown next to your name'}</small>}

@@ -1,8 +1,10 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { ArrowLeft, Crown, Gem, Bean, Coins, X } from 'lucide-react';
+import { ArrowLeft, Camera, Crown, Gem, Bean, Coins, X } from 'lucide-react';
 import { get, post } from './api.js';
 import { useApp } from './store.jsx';
+import { character } from './characters.js';
+import { photoUrl, uploadPhoto } from './photo.js';
 
 export const fmt = (n) => Number(n || 0).toLocaleString('en-IN');
 export const money = (paise) => (paise / 100).toLocaleString('en-IN', { style: 'currency', currency: 'INR', minimumFractionDigits: paise % 100 ? 2 : 0 });
@@ -14,13 +16,27 @@ export function ago(t) {
   if (s < 604800) return `${Math.floor(s / 86400)}d`;
   return new Date(t).toLocaleDateString();
 }
+/** An avatar's picture: one of ELU's characters, or an emoji. */
+export function Face({ avatar, moving }) {
+  if (avatar?.startsWith('p:')) return <img className="face photo" src={photoUrl(avatar.slice(2))} alt="" draggable="false" />;
+  const c = character(avatar);
+  return c ? <img className="face" src={`/c/${c.id}${moving && !matchMedia('(prefers-reduced-motion: reduce)').matches ? '-a' : ''}.webp`} alt="" draggable="false" /> : avatar?.startsWith('c:') ? '🙂' : avatar || '🙂';
+}
 export const Avatar = ({ user, size = 44, live }) => (
   <span className={`avatar ${user?.frame || ''} ${live ? 'live' : ''}`} style={{ '--s': `${size}px`, '--tint': `var(--tint-${(Math.abs(user?.id || 0)) % 5})` }} aria-hidden="true">
-    <span>{user?.avatar || '🙂'}</span>
+    <span><Face avatar={user?.avatar} moving={live || size >= 56} /></span>
   </span>
 );
+/** Opens the phone's photo picker and hands back the uploaded photo's id. */
+export function PhotoButton({ onDone, children, className = 'btn ghost' }) {
+  const { attempt } = useApp(), [busy, setBusy] = useState(false);
+  return <label className={`${className} photo-btn`} aria-busy={busy}><Camera size={19} />{busy ? 'Uploading…' : children}
+    <input type="file" accept="image/*" disabled={busy} onChange={async (e) => { const file = e.target.files[0]; e.target.value = ''; if (!file) return; setBusy(true); await attempt(async () => onDone(await uploadPhoto(file))); setBusy(false); }} /></label>;
+}
+/** The paid verified badge. */
+export const Tick = ({ size = 16 }) => <svg className="tick" width={size} height={size} viewBox="0 0 24 24" role="img" aria-label="Verified member"><path fill="currentColor" d="M12 1l2.700 2.100 3.400-.300 1.100 3.200 2.900 1.800-.700 3.300 1.500 3.100-2.500 2.300-.200 3.400-3.300.700L15 23.300 12 21.900 9 23.300l-1.900-2.700-3.300-.700-.200-3.400L1.100 14.200l1.500-3.100-.700-3.300L4.800 6l1.100-3.200 3.400.300z" /><path fill="none" stroke="#fff" strokeWidth="2.600" strokeLinecap="round" strokeLinejoin="round" d="M7.700 12.400l3 3 5.700-6.200" /></svg>;
 export const Name = ({ user }) => (
-  <span className="name"><b>{user.name}</b>{user.vip && <Crown size={14} className="vip" aria-label="VIP" />}{user.level > 1 && <i className="level">Lv {user.level}</i>}</span>
+  <span className="name"><b>{user.name}</b>{user.verified && <Tick />}{user.vip && <Crown size={14} className="vip" aria-label="VIP" />}{user.level > 1 && <i className="level">Lv {user.level}</i>}{user.family && <i className="fam-chip">{user.family.emoji} {user.family.name}</i>}</span>
 );
 const MONEY = { diamonds: Gem, beans: Bean, coins: Coins, stock: Gem };
 export const Amount = ({ kind, n, size = 16 }) => { const I = MONEY[kind]; return <span className={`amount ${kind}`}><I size={size} aria-label={kind} />{typeof n === 'string' ? n : fmt(n)}</span>; };
@@ -77,9 +93,9 @@ export const Tabs = ({ value, onChange, items }) => (
   <div className="tabs">{items.map(([id, label]) => <button key={id} aria-pressed={id === value} onClick={() => onChange(id)}>{label}</button>)}</div>
 );
 export const UserRow = ({ user, sub, children }) => (
-  <div className="row"><Link to={`/u/${user.id}`} className="row-main"><Avatar user={user} /><span><Name user={user} /><small>{sub ?? user.bio}</small></span></Link>{children}</div>
+  <div className="row"><Link to={`/u/${user.id}`} className="row-main"><Avatar user={user} /><span><Name user={user} /><small>{sub ?? (user.profession || user.bio)}</small></span></Link>{children}</div>
 );
-const REASONS = ['Abuse or hate', 'Sexual content', 'Under 18', 'Scam or fraud', 'Spam', 'Something else'];
+const REASONS = ['Abuse or hate', 'Pretending to be someone else', 'Sexual content', 'Under 18', 'Scam or fraud', 'Spam', 'Something else'];
 export function ReportSheet({ type, id, onClose }) {
   const { say } = useApp(), [reason, setReason] = useState(REASONS[0]), [details, setDetails] = useState('');
   return (

@@ -55,7 +55,8 @@ export async function userFromToken(token) {
   return u;
 }
 
+const familyOf = (id) => one("SELECT f.id, f.name, f.emoji FROM family_members m JOIN families f ON f.id = m.family_id WHERE m.user_id = ? AND m.status = 'member'", id) || null;
 export const publicUser = (u) => ({
   id: u.id, eluId: u.elu_id, name: u.name || 'New user', avatar: u.avatar, bio: u.bio, country: u.country,
-  frame: u.frame, vip: u.vip_until > Date.now(), level: 1 + Math.floor(Math.sqrt(u.gift_sent / 100)), role: u.role,
+  frame: u.frame, vip: u.vip_until > Date.now(), verified: u.verified_until > Date.now(), handle: u.handle, profession: u.profession, gender: u.gender, family: familyOf(u.id), level: 1 + Math.floor(Math.sqrt(u.gift_sent / 100)), role: u.role,
 });

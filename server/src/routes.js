@@ -1,7 +1,7 @@
 import { Router } from 'express';
 import { z } from 'zod';
 import { all, one, run, tx, AppError } from './db.js';
-import { config, economy, today } from './config.js';
+import { config, COVERS, economy, handleProblem, PREMIUM_AVATARS, PROFESSIONS, today } from './config.js';
 import { getUser, loginDev, loginWithFirebase, publicUser, userFromToken } from './auth.js';
 import * as wallet from './wallet.js';
 import { checkout, confirmPayment, payProvider } from './payments.js';
@@ -10,6 +10,9 @@ import { CATEGORIES } from './rooms.js';
 import { spin, SYMBOLS, TRIPLE, PAIR, BETS } from './games/spin.js';
 import { rateLimit } from './limit.js';
 import { adminRoutes } from './admin.js';
+import { addPhoto, readPhoto, removePhotos, usePhoto } from './photos.js';
+import { coupleOf, cpRoutes, endCouples, familyRoutes, isBlocked as blocked, leaveFamily, topCouples, topFamilies } from './social.js';
+import { move } from './wallet.js';
 
 const MIN_AGE = 18;
 const parse = (schema, body) => {
@@ -31,13 +34,13 @@ export function createRoutes({ io, rooms, games }) {
     if (!u || u.deleted) throw new AppError('User not found', 404);
     return u;
   };
-  const blocked = (a, b) => !!one('SELECT 1 FROM blocks WHERE (user_id = ? AND target_id = ?) OR (user_id = ? AND target_id = ?)', a, b, b, a);
 
   r.get('/config', (req, res) => res.json({
     firebase: config.firebase.projectId && config.firebase.apiKey ? config.firebase : null,
-    devMode: config.devMode, payments: payProvider, voice: voiceEnabled, economy, categories: CATEGORIES,
+    devMode: config.devMode, payments: payProvider, voice: voiceEnabled, economy, categories: CATEGORIES, professions: PROFESSIONS, covers: COVERS, premiumAvatars: PREMIUM_AVATARS,
     spin: { symbols: SYMBOLS, triple: TRIPLE, pair: PAIR, bets: BETS },
   }));
+  r.get('/img/:id', (req, res) => { res.set({ 'Content-Type': 'image/jpeg', 'Cache-Control': 'public, max-age=604800', 'Content-Security-Policy': "default-src 'none'", 'Cross-Origin-Resource-Policy': 'cross-origin' }); res.send(readPhoto(req.params.id)); });
   const loginLimit = rateLimit(20, 60_000, (req) => req.ip);
   r.post('/auth/firebase', loginLimit, async (req, res) => res.json(await loginWithFirebase(parse({ idToken: z.string().max(5000) }, req.body).idToken)));
   r.post('/auth/dev', loginLimit, async (req, res) => res.json(await loginDev(parse({ name: text(24, 'Name') }, req.body).name)));
@@ -48,7 +51,7 @@ export function createRoutes({ io, rooms, games }) {
   const me = (id) => {
     const u = getUser(id);
     return {
-      ...publicUser(u), name: u.name, onboarded: !!u.onboarded, diamonds: u.diamonds, beans: u.beans, coins: u.coins, stock: u.stock, vipUntil: u.vip_until,
+      ...publicUser(u), name: u.name, onboarded: !!u.onboarded, diamonds: u.diamonds, beans: u.beans, coins: u.coins, stock: u.stock, vipUntil: u.vip_until, verifiedUntil: u.verified_until, link: u.link, cover: u.cover,
       dailyReady: u.last_daily !== today(),
       items: all('SELECT item_id FROM owned_items WHERE user_id = ?', id).map((x) => x.item_id),
       blocked: all('SELECT target_id FROM blocks WHERE user_id = ?', id).map((x) => x.target_id),
@@ -56,25 +59,49 @@ export function createRoutes({ io, rooms, games }) {
       alerts: one('SELECT COUNT(*) AS n FROM notifications WHERE user_id = ? AND read = 0', id).n,
     };
   };
+  r.post('/photos', rateLimit(15, 600_000, (req) => `photo:${req.user.id}`), (req, res) => res.json({ id: addPhoto(req.user.id, req.body?.data) }));
   r.get('/me', (req, res) => res.json(me(req.user.id)));
   r.put('/me', (req, res) => {
-    const b = parse({ name: text(24, 'Name'), avatar: text(16, 'Avatar'), bio: z.string().trim().max(160).default(''), country: z.string().trim().max(40).default(''), birthdate: z.iso.date('Enter your date of birth').optional() }, req.body);
+    const b = parse({ name: text(24, 'Name'), avatar: text(40, 'Avatar'), bio: z.string().trim().max(160).default(''), country: z.string().trim().max(40).default(''), birthdate: z.iso.date('Enter your date of birth').optional(),
+      handle: z.string().trim().toLowerCase().max(21).optional(), profession: z.enum(['', ...PROFESSIONS]).optional(), link: z.string().trim().max(200).optional(), cover: z.enum(COVERS).optional(),
+      gender: z.enum(['', 'male', 'female']).optional(), inviteCode: z.string().trim().max(12).optional() }, req.body);
+    if (b.avatar.startsWith('p:') && b.avatar !== req.user.avatar) usePhoto(req.user.id, b.avatar.slice(2));
+    const now = req.user;
+    if (b.handle && handleProblem(b.handle)) throw new AppError(handleProblem(b.handle));
+    if (b.handle && one('SELECT 1 FROM users WHERE handle = ? AND id != ?', b.handle, now.id)) throw new AppError('Someone already has this username');
+    if (b.link) {
+      if (!/^[a-z][a-z0-9+.-]*:/i.test(b.link)) b.link = `https://${b.link}`;
+      let url; try { url = new URL(b.link); } catch { /* handled below */ }
+      if (!url || !/^https?:$/.test(url.protocol) || !url.hostname.includes('.') || url.username) throw new AppError('Enter a web link like example.com/me');
+      b.link = url.href;
+    }
+    if (PREMIUM_AVATARS.includes(b.avatar) && b.avatar !== now.avatar && !(now.verified_until > Date.now())) throw new AppError('This character is for verified members', 403);
     if (!req.user.onboarded) {
       if (!b.birthdate) throw new AppError('Enter your date of birth');
       const cutoff = new Date(); cutoff.setUTCFullYear(cutoff.getUTCFullYear() - MIN_AGE);
       if (new Date(b.birthdate) > cutoff) throw new AppError(`You must be ${MIN_AGE} or older to use ELU`, 403);
-      run('UPDATE users SET birthdate = ?, onboarded = 1 WHERE id = ?', b.birthdate, req.user.id);
+      const friend = b.inviteCode && one('SELECT * FROM users WHERE elu_id = ? AND onboarded = 1 AND deleted = 0 AND banned = 0', b.inviteCode);
+      if (b.inviteCode && !friend) throw new AppError('No one has this invitation code. Check it or leave it empty');
+      tx(() => {
+        run('UPDATE users SET birthdate = ?, onboarded = 1 WHERE id = ?', b.birthdate, req.user.id);
+        if (!friend) return;
+        run('UPDATE users SET invited_by = ? WHERE id = ?', friend.id, req.user.id);
+        move(req.user.id, 'coins', economy.inviteCoins, 'invite', `Invited by ${friend.name}`);
+        if (one('SELECT COUNT(*) AS n FROM users WHERE invited_by = ?', friend.id).n <= 50) move(friend.id, 'coins', economy.inviteCoins, 'invite', `${b.name} joined with your code`);
+        notify(friend.id, `${b.name} joined ELU with your code`, `/u/${req.user.id}`);
+      });
     }
-    run('UPDATE users SET name = ?, avatar = ?, bio = ?, country = ? WHERE id = ?', b.name, b.avatar, b.bio, b.country, req.user.id);
+    run('UPDATE users SET name = ?, avatar = ?, bio = ?, country = ?, handle = ?, profession = ?, link = ?, cover = ?, gender = ? WHERE id = ?', b.name, b.avatar, b.bio, b.country,
+      b.handle === undefined ? now.handle : b.handle || null, b.profession ?? now.profession, b.link ?? now.link, b.cover ?? now.cover, b.gender ?? now.gender, now.id);
     res.json(me(req.user.id));
   });
   r.delete('/me', (req, res) => {
     const id = req.user.id;
-    rooms.leave(id);
+    rooms.leave(id); leaveFamily(id); endCouples(id); removePhotos(id);
     for (const x of all('SELECT id FROM rooms WHERE host_id = ? AND closed = 0', id)) rooms.close(x.id);
     tx(() => {
       // Money records stay for accounting; everything personal goes.
-      run(`UPDATE users SET deleted = 1, auth_uid = 'deleted:' || id, name = 'Deleted user', avatar = '👤', bio = '', country = '', birthdate = NULL WHERE id = ?`, id);
+      run(`UPDATE users SET deleted = 1, auth_uid = 'deleted:' || id, name = 'Deleted user', avatar = '👤', bio = '', country = '', birthdate = NULL, handle = NULL, profession = '', link = '', cover = 'aqua', gender = '', verified_until = 0 WHERE id = ?`, id);
       run('DELETE FROM moment_likes WHERE user_id = ? OR moment_id IN (SELECT id FROM moments WHERE user_id = ?)', id, id);
       run('DELETE FROM moments WHERE user_id = ?', id);
       run('DELETE FROM messages WHERE from_id = ? OR to_id = ?', id, id);
@@ -90,18 +117,25 @@ export function createRoutes({ io, rooms, games }) {
   r.use((req, res, next) => { if (!req.user.onboarded) throw new AppError('Finish your profile first', 403); next(); });
   r.post('/me/daily', (req, res) => res.json({ coins: wallet.claimDaily(req.user.id) }));
 
+  /** Numbers for people with a professional account. */
+  r.get('/me/insights', (req, res) => {
+    const id = req.user.id, week = Date.now() - 7 * 864e5;
+    const g = one("SELECT COUNT(*) AS n, COALESCE(SUM(delta), 0) AS beans FROM ledger WHERE user_id = ? AND kind = 'gift_received' AND created_at > ?", id, week);
+    res.json({ gifts: g.n, beans: g.beans, likes: one('SELECT COUNT(*) AS n FROM moment_likes WHERE moment_id IN (SELECT id FROM moments WHERE user_id = ?)', id).n, posts: one('SELECT COUNT(*) AS n FROM moments WHERE user_id = ? AND created_at > ?', id, week).n });
+  });
+
   // ---- People ----
   r.get('/users', (req, res) => {
     const q = String(req.query.q || '').trim();
     const rows = q
-      ? all("SELECT * FROM users WHERE deleted = 0 AND banned = 0 AND onboarded = 1 AND (elu_id = ? OR name LIKE ? ESCAPE '\\') LIMIT 30", q, `%${q.replace(/[\\%_]/g, '\\$&')}%`)
+      ? all("SELECT * FROM users WHERE deleted = 0 AND banned = 0 AND onboarded = 1 AND (elu_id = ? OR handle = ? OR name LIKE ? ESCAPE '\\') ORDER BY verified_until > ? DESC LIMIT 30", q, q.replace(/^@/, '').toLowerCase(), `%${q.replace(/[\\%_]/g, '\\$&')}%`, Date.now())
       : all('SELECT * FROM users WHERE deleted = 0 AND banned = 0 AND onboarded = 1 AND id != ? ORDER BY id DESC LIMIT 30', req.user.id);
     res.json(rows.map(publicUser));
   });
   r.get('/users/:id', (req, res) => {
     const u = target(req.params.id);
     res.json({
-      ...publicUser(u),
+      ...publicUser(u), link: u.link, cover: u.cover, cp: coupleOf(u.id), posts: one('SELECT COUNT(*) AS n FROM moments WHERE user_id = ?', u.id).n,
       followers: one('SELECT COUNT(*) AS n FROM follows WHERE target_id = ?', u.id).n, following: one('SELECT COUNT(*) AS n FROM follows WHERE user_id = ?', u.id).n,
       gifts: one("SELECT COUNT(*) AS n FROM ledger WHERE user_id = ? AND kind = 'gift_received'", u.id).n,
       isFollowing: !!one('SELECT 1 FROM follows WHERE user_id = ? AND target_id = ?', req.user.id, u.id),
@@ -133,17 +167,24 @@ export function createRoutes({ io, rooms, games }) {
     res.json({ blocked: true });
   });
   r.post('/reports', rateLimit(10, 60_000, (req) => `report:${req.user.id}`), (req, res) => {
-    const b = parse({ type: z.enum(['user', 'room', 'moment']), id: posInt('a target'), reason: text(60, 'Reason'), details: z.string().trim().max(500).default('') }, req.body);
+    const b = parse({ type: z.enum(['user', 'room', 'moment', 'family']), id: posInt('a target'), reason: text(60, 'Reason'), details: z.string().trim().max(500).default('') }, req.body);
     run('INSERT INTO reports (reporter_id, target_type, target_id, reason, details, created_at) VALUES (?,?,?,?,?,?)', req.user.id, b.type, b.id, b.reason, b.details, Date.now());
     res.json({ ok: true });
   });
 
   // ---- Rooms ----
-  r.get('/rooms', (req, res) => res.json(rooms.list({ category: req.query.category, q: req.query.q, mine: !!req.query.mine, userId: req.user.id })));
+  r.get('/rooms', (req, res) => res.json(rooms.list({ category: req.query.category, q: req.query.q, mine: !!req.query.mine, following: !!req.query.following, country: req.query.country, sort: req.query.sort, userId: req.user.id })));
+  r.get('/home', (req, res) => {
+    const top = all("SELECT user_id, SUM(ABS(delta)) AS score FROM ledger WHERE kind = 'gift_sent' AND created_at > ? GROUP BY user_id ORDER BY score DESC LIMIT 3", Date.now() - 7 * 864e5);
+    res.json({ ...rooms.home(req.user.id), top: top.map((x) => ({ user: publicUser(getUser(x.user_id)), score: x.score })), couple: topCouples(1)[0] || null, families: topFamilies(3) });
+  });
   r.post('/rooms', (req, res) => {
-    const b = parse({ title: text(40, 'Room name'), category: z.enum(CATEGORIES), emoji: text(16, 'Icon'), password: z.string().max(32).optional() }, req.body);
+    const b = parse({ title: text(40, 'Room name'), category: z.enum(CATEGORIES), emoji: text(16, 'Icon'), password: z.string().max(32).optional(), photo: z.string().max(40).optional() }, req.body);
     res.json({ id: rooms.create(req.user, b) });
   });
+
+  r.use('/family', familyRoutes({ notify }));
+  r.use('/cp', cpRoutes({ notify }));
 
   // ---- Direct messages ----
   r.get('/chats', (req, res) => {

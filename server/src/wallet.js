@@ -18,7 +18,7 @@ export function move(userId, currency, delta, kind, note = '') {
   });
 }
 
-export function sendGift(fromId, toId, giftId, qty) {
+export function sendGift(fromId, toId, giftId, qty, roomId = null) {
   const gift = economy.gifts.find((g) => g.id === giftId);
   if (!gift) throw new AppError('Unknown gift');
   if (fromId === toId) throw new AppError('You can’t send a gift to yourself');
@@ -27,6 +27,7 @@ export function sendGift(fromId, toId, giftId, qty) {
     const note = `${gift.name} ×${qty}`;
     move(fromId, 'diamonds', -cost, 'gift_sent', note);
     move(toId, 'beans', Math.floor(cost * economy.giftShare), 'gift_received', note);
+    run('INSERT INTO gifts (from_id, to_id, room_id, cost, created_at) VALUES (?,?,?,?,?)', fromId, toId, roomId, cost, Date.now());
     run('UPDATE users SET gift_sent = gift_sent + ? WHERE id = ?', cost, fromId);
     return { gift, qty, cost };
   });
@@ -76,9 +77,12 @@ export const buyItem = (userId, itemId) => tx(() => {
   if (item.kind === 'frame' && one('SELECT 1 FROM owned_items WHERE user_id = ? AND item_id = ?', userId, itemId)) {
     throw new AppError('You already own this');
   }
+  if (item.kind === 'verified' && one('SELECT verify_blocked AS b FROM users WHERE id = ?', userId).b) throw new AppError('The ELU team removed your badge, so you can’t buy it again', 403);
   move(userId, 'diamonds', -item.price, 'store', item.name);
   if (item.kind === 'vip') {
     run('UPDATE users SET vip_until = MAX(vip_until, ?) + ? WHERE id = ?', Date.now(), item.days * 864e5, userId);
+  } else if (item.kind === 'verified') {
+    run('UPDATE users SET verified_until = MAX(verified_until, ?) + ? WHERE id = ?', Date.now(), item.days * 864e5, userId);
   } else {
     run('INSERT INTO owned_items VALUES (?,?)', userId, itemId);
     run('UPDATE users SET frame = ? WHERE id = ?', itemId, userId);

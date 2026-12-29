@@ -64,6 +64,15 @@ CREATE TABLE IF NOT EXISTS reports (
 CREATE TABLE IF NOT EXISTS games (
   id TEXT PRIMARY KEY, type TEXT NOT NULL, stake INTEGER NOT NULL, players TEXT NOT NULL, status TEXT NOT NULL, created_at INTEGER NOT NULL
 );
+CREATE TABLE IF NOT EXISTS gifts (id INTEGER PRIMARY KEY, from_id INTEGER NOT NULL, to_id INTEGER NOT NULL, room_id INTEGER, cost INTEGER NOT NULL, created_at INTEGER NOT NULL);
+CREATE INDEX IF NOT EXISTS gifts_from ON gifts(from_id, created_at);
+CREATE INDEX IF NOT EXISTS gifts_time ON gifts(created_at, room_id);
+CREATE TABLE IF NOT EXISTS families (id INTEGER PRIMARY KEY, name TEXT NOT NULL UNIQUE COLLATE NOCASE, emoji TEXT NOT NULL, notice TEXT NOT NULL DEFAULT '', owner_id INTEGER NOT NULL, created_at INTEGER NOT NULL);
+CREATE TABLE IF NOT EXISTS family_members (user_id INTEGER PRIMARY KEY, family_id INTEGER NOT NULL, status TEXT NOT NULL, joined_at INTEGER NOT NULL);
+CREATE INDEX IF NOT EXISTS family_members_family ON family_members(family_id);
+CREATE TABLE IF NOT EXISTS couples (id INTEGER PRIMARY KEY, a INTEGER NOT NULL, b INTEGER NOT NULL, status TEXT NOT NULL, created_at INTEGER NOT NULL);
+CREATE TABLE IF NOT EXISTS photos (id TEXT PRIMARY KEY, user_id INTEGER NOT NULL, data TEXT NOT NULL, created_at INTEGER NOT NULL);
+CREATE INDEX IF NOT EXISTS photos_user ON photos(user_id);
 CREATE TABLE IF NOT EXISTS admin_log (id INTEGER PRIMARY KEY, admin_id INTEGER NOT NULL, action TEXT NOT NULL, created_at INTEGER NOT NULL);
 `);
 
@@ -73,6 +82,13 @@ export const one = (sql, ...a) => prep(sql).get(...a);
 export const all = (sql, ...a) => prep(sql).all(...a);
 export const run = (sql, ...a) => prep(sql).run(...a);
 export const tx = (fn) => db.transaction(fn).immediate();
+
+// Columns added after the first release, so older databases keep working.
+const have = new Set(all("SELECT name FROM pragma_table_info('users')").map((c) => c.name));
+if (!all("SELECT name FROM pragma_table_info('rooms')").some((c) => c.name === 'photo')) db.exec("ALTER TABLE rooms ADD COLUMN photo TEXT NOT NULL DEFAULT ''");
+for (const [name, type] of [['gender', "TEXT NOT NULL DEFAULT ''"], ['invited_by', 'INTEGER'], ['handle', 'TEXT'], ['profession', "TEXT NOT NULL DEFAULT ''"], ['link', "TEXT NOT NULL DEFAULT ''"], ['cover', "TEXT NOT NULL DEFAULT 'aqua'"],
+  ['verified_until', 'INTEGER NOT NULL DEFAULT 0'], ['verify_blocked', 'INTEGER NOT NULL DEFAULT 0']]) if (!have.has(name)) db.exec(`ALTER TABLE users ADD COLUMN ${name} ${type}`);
+db.exec('CREATE UNIQUE INDEX IF NOT EXISTS users_handle ON users(handle)');
 
 /** An error whose message is safe to show to the user. */
 export class AppError extends Error {
