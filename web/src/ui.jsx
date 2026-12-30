@@ -5,9 +5,11 @@ import { get, post } from './api.js';
 import { useApp } from './store.jsx';
 import { character } from './characters.js';
 import { photoUrl, uploadPhoto } from './photo.js';
+import { Ornament } from './looks.jsx';
 
 export const fmt = (n) => Number(n || 0).toLocaleString('en-IN');
 export const money = (paise) => (paise / 100).toLocaleString('en-IN', { style: 'currency', currency: 'INR', minimumFractionDigits: paise % 100 ? 2 : 0 });
+export const day = (t) => new Date(t).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' });
 export function ago(t) {
   const s = (Date.now() - t) / 1000;
   if (s < 60) return 'now';
@@ -16,7 +18,9 @@ export function ago(t) {
   if (s < 604800) return `${Math.floor(s / 86400)}d`;
   return new Date(t).toLocaleDateString();
 }
-/** An avatar's picture: one of ELU's characters, or an emoji. */
+/** An ELU ID as someone types it: #K7M2P9XQ, or an old 7-digit one. */
+export const typedId = (v) => v.toUpperCase().replace(/[^A-Z0-9#]/g, '').slice(0, 9);
+/** An avatar's picture: a photo, one of ELU's people, or an emoji. */
 export function Face({ avatar, moving }) {
   if (avatar?.startsWith('p:')) return <img className="face photo" src={photoUrl(avatar.slice(2))} alt="" draggable="false" />;
   const c = character(avatar);
@@ -24,7 +28,7 @@ export function Face({ avatar, moving }) {
 }
 export const Avatar = ({ user, size = 44, live }) => (
   <span className={`avatar ${user?.frame || ''} ${live ? 'live' : ''}`} style={{ '--s': `${size}px`, '--tint': `var(--tint-${(Math.abs(user?.id || 0)) % 5})` }} aria-hidden="true">
-    <span><Face avatar={user?.avatar} moving={live || size >= 56} /></span>
+    <span><Face avatar={user?.avatar} moving={live || size >= 56} /></span><Ornament frame={user?.frame} />
   </span>
 );
 /** Opens the phone's photo picker and hands back the uploaded photo's id. */
@@ -35,8 +39,11 @@ export function PhotoButton({ onDone, children, className = 'btn ghost', bare })
 }
 /** The paid verified badge. */
 export const Tick = ({ size = 16 }) => <svg className="tick" width={size} height={size} viewBox="0 0 24 24" role="img" aria-label="Verified member"><path fill="currentColor" d="M12 1l2.700 2.100 3.400-.300 1.100 3.200 2.900 1.800-.700 3.300 1.500 3.100-2.500 2.300-.200 3.400-3.300.700L15 23.300 12 21.900 9 23.300l-1.900-2.700-3.300-.700-.200-3.400L1.100 14.200l1.500-3.100-.700-3.300L4.800 6l1.100-3.200 3.400.300z" /><path fill="none" stroke="#fff" strokeWidth="2.600" strokeLinecap="round" strokeLinejoin="round" d="M7.700 12.400l3 3 5.700-6.200" /></svg>;
+/** VIP members' names have their level's colour. */
+export const nameColor = (user) => (user?.vip ? `nm nm${user.vip}` : undefined);
+export const VipMark = ({ level, size = 13 }) => <i className={`vip-mark v${level}`} role="img" aria-label={`VIP ${level}`}><Crown size={size} fill="currentColor" />{level}</i>;
 export const Name = ({ user }) => (
-  <span className="name"><b>{user.name}</b>{user.verified && <Tick />}{user.vip && <Crown size={14} className="vip" aria-label="VIP" />}{user.level > 1 && <i className="level">Lv {user.level}</i>}{user.family && <i className="fam-chip">{user.family.emoji} {user.family.name}</i>}</span>
+  <span className="name"><b className={nameColor(user)}>{user.name}</b>{user.verified && <Tick />}{user.vip > 0 && <VipMark level={user.vip} />}{user.level > 1 && <i className="level">Lv {user.level}</i>}{user.family && <i className="fam-chip">{user.family.emoji} {user.family.name}</i>}</span>
 );
 const MONEY = { diamonds: Gem, beans: Bean, coins: Coins, stock: Gem };
 export const Amount = ({ kind, n, size = 16 }) => { const I = MONEY[kind]; return <span className={`amount ${kind}`}><I size={size} aria-label={kind} />{typeof n === 'string' ? n : fmt(n)}</span>; };
@@ -66,7 +73,7 @@ export function Sheet({ title, onClose, children }) {
     </dialog>
   );
 }
-export const Empty = ({ title, children }) => <div className="empty"><img src="/mascot.png" alt="" width="96" /><b>{title}</b><div>{children}</div></div>;
+export const Empty = ({ title, children }) => <div className="empty"><span className="empty-face"><Face avatar="c:meera" /></span><b>{title}</b><div>{children}</div></div>;
 
 /** Button that disables itself while its action runs and reports failures. */
 export function Go({ onClick, children, className = 'btn', disabled, ...p }) {

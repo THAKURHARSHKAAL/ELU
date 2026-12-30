@@ -15,7 +15,7 @@ export function Search() {
     <Page>
       <form className="search-top" onSubmit={(e) => { e.preventDefault(); setFind(q.trim()); if (q.trim()) setPast(remember(me.id, q.trim())); box.current.blur(); }}>
         <button type="button" className="icon" onClick={back} aria-label="Back"><ArrowLeft /></button>
-        <div className="search"><Glass size={18} /><input ref={box} type="search" enterKeyHint="search" value={q} onChange={(e) => setQ(e.target.value)} maxLength="40" placeholder="Name or ID of a person or room" aria-label="Search people and rooms" autoFocus /></div>
+        <div className="search"><Glass size={18} /><input ref={box} type="search" enterKeyHint="search" value={q} onChange={(e) => setQ(e.target.value)} maxLength="40" placeholder="Name or ID" aria-label="Search people and rooms" autoFocus /></div>
       </form>
       {!find && past.length > 0 && <section><div className="split"><h2>Recent searches</h2><button className="btn quiet small" onClick={() => setPast(forget(me.id))}>Clear</button></div>
         <div className="past">{past.map((x) => <span key={x} className="pill"><button onClick={() => { setQ(x); setFind(x); }}><Clock size={14} />{x}</button><button aria-label={`Remove ${x}`} onClick={() => setPast(forget(me.id, x))}><X size={14} /></button></span>)}</div></section>}

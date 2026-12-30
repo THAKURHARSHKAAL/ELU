@@ -1,13 +1,17 @@
 import { createRemoteJWKSet, jwtVerify, SignJWT } from 'jose';
 import { randomInt } from 'node:crypto';
 import { config, economy } from './config.js';
-import { one, run, tx, AppError } from './db.js';
+import { freeHashId, one, run, tx, AppError } from './db.js';
+import { cleanId } from './ids.js';
 import { move } from './wallet.js';
+import { vipLevel, worn } from './items.js';
 
 const secret = new TextEncoder().encode(config.sessionSecret);
 const googleKeys = createRemoteJWKSet(new URL('https://www.googleapis.com/service_accounts/v1/jwk/securetoken@system.gserviceaccount.com'));
 
 export const getUser = (id) => one('SELECT * FROM users WHERE id = ?', id);
+/** Finds someone by the ID people share. The 7-digit numbers from before hash IDs still work. */
+export const userByEluId = (text) => { const id = cleanId(text); return id ? one('SELECT * FROM users WHERE (hash_id = ? OR elu_id = ?) AND deleted = 0', id, id) : undefined; };
 
 /** Google, Facebook and phone logins all arrive as a Firebase ID token. */
 export async function loginWithFirebase(idToken) {
@@ -33,7 +37,7 @@ async function startSession(uid, name, isAdmin) {
     if (!u) {
       let eluId;
       do eluId = String(randomInt(1e6, 1e7)); while (one('SELECT 1 FROM users WHERE elu_id = ?', eluId));
-      const { lastInsertRowid } = run('INSERT INTO users (auth_uid, elu_id, name, created_at) VALUES (?,?,?,?)', uid, eluId, name.slice(0, 24), Date.now());
+      const { lastInsertRowid } = run('INSERT INTO users (auth_uid, elu_id, hash_id, name, created_at) VALUES (?,?,?,?,?)', uid, eluId, freeHashId(), name.slice(0, 24), Date.now());
       move(Number(lastInsertRowid), 'coins', economy.welcomeCoins, 'welcome', 'Welcome gift');
       u = getUser(lastInsertRowid);
     }
@@ -57,6 +61,6 @@ export async function userFromToken(token) {
 
 const familyOf = (id) => one("SELECT f.id, f.name, f.emoji FROM family_members m JOIN families f ON f.id = m.family_id WHERE m.user_id = ? AND m.status = 'member'", id) || null;
 export const publicUser = (u) => ({
-  id: u.id, eluId: u.elu_id, name: u.name || 'New user', avatar: u.avatar, bio: u.bio, country: u.country,
-  frame: u.frame, vip: u.vip_until > Date.now(), verified: u.verified_until > Date.now(), handle: u.handle, profession: u.profession, gender: u.gender, family: familyOf(u.id), level: 1 + Math.floor(Math.sqrt(u.gift_sent / 100)), role: u.role,
+  id: u.id, eluId: `#${u.hash_id}`, name: u.name || 'New user', avatar: u.avatar, bio: u.bio, country: u.country,
+  ...worn(u), vip: vipLevel(u), verified: u.verified_until > Date.now(), handle: u.handle, profession: u.profession, gender: u.gender, family: familyOf(u.id), level: 1 + Math.floor(Math.sqrt(u.gift_sent / 100)), role: u.role,
 });

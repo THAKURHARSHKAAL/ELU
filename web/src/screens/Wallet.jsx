@@ -1,12 +1,11 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Crown } from 'lucide-react';
 import { post } from '../api.js';
 import { payWithRazorpay } from '../pay.js';
 import { useApp } from '../store.jsx';
-import { Amount, Avatar, Empty, Go, Loaded, Page, Sheet, Tabs, Tick, UserRow, ago, fmt, money, useLoad } from '../ui.jsx';
+import { Amount, Empty, Go, Loaded, Page, Sheet, Tabs, UserRow, ago, fmt, money, useLoad, typedId } from '../ui.jsx';
 
-const KIND = { purchase: 'Bought', refund: 'Refund', gift_sent: 'Gift sent', gift_received: 'Gift received', exchange: 'Exchange', withdraw: 'Withdrawal', withdraw_refund: 'Withdrawal returned', seller_in: 'From seller', seller_out: 'Sold', store: 'Store', daily: 'Daily reward', welcome: 'Welcome gift', game_stake: 'Game entry', game_win: 'Game won', game_refund: 'Game cancelled', spin: 'Lucky Spin', spin_win: 'Lucky Spin win', admin: 'ELU team' };
+const KIND = { purchase: 'Bought', refund: 'Refund', gift_sent: 'Gift sent', gift_received: 'Gift received', exchange: 'Exchange', withdraw: 'Withdrawal', withdraw_refund: 'Withdrawal returned', seller_in: 'From seller', seller_out: 'Sold', store: 'Store', daily: 'Daily reward', welcome: 'Welcome gift', game_stake: 'Game entry', game_win: 'Game won', game_refund: 'Game cancelled', spin: 'Lucky Spin', spin_win: 'Lucky Spin win', arcade: 'Solo game', pass: 'ELU Pass', admin: 'ELU team' };
 
 // Google Play only allows its own billing for digital goods, so the Play build hides other ways to pay.
 const PLAY_BUILD = import.meta.env.VITE_PLAY_BUILD === '1';
@@ -60,21 +59,9 @@ function Swap({ onClose, done }) {
 function Sell({ onClose, done }) {
   const { me } = useApp(), [f, setF] = useState({ eluId: '', diamonds: '' }), n = Number(f.diamonds) || 0;
   return <Sheet title="Sell diamonds" onClose={onClose}><p>Take the customer’s payment first. Transfers can’t be undone.</p>
-    <label>Customer’s ELU ID<input inputMode="numeric" value={f.eluId} onChange={(e) => setF({ ...f, eluId: e.target.value.replace(/\D/g, '') })} /></label>
+    <label>Customer’s ELU ID<input value={f.eluId} onChange={(e) => setF({ ...f, eluId: typedId(e.target.value) })} placeholder="#K7M2P9XQ" autoCapitalize="characters" autoComplete="off" spellCheck="false" /></label>
     <label>Diamonds<input inputMode="numeric" value={f.diamonds} onChange={(e) => setF({ ...f, diamonds: e.target.value.replace(/\D/g, '') })} /><small>{fmt(me.stock)} in stock</small></label>
     <Go disabled={!f.eluId || !n || n > me.stock} onClick={async () => { const r = await post('/wallet/transfer', { eluId: f.eluId, diamonds: n }); await done(`Sent ${fmt(n)} diamonds to ${r.name}`); }}>Send {fmt(n)} diamonds</Go></Sheet>;
-}
-export function Store() {
-  const { me, setMe, config, say } = useApp();
-  return (
-    <Page title="Store" back actions={<Amount kind="diamonds" n={me.diamonds} />}><Link className="banner get-tick" to="/verified"><span><b>{me.verified ? 'You’re verified' : 'Get the verified badge'}</b><small>Blue badge and two exclusive characters</small></span><Tick size={34} /></Link><div className="store">{config.economy.store.filter((x) => x.kind !== 'verified').map((x) => {
-      const own = me.items.includes(x.id), on = me.frame === x.id;
-      return <div key={x.id}>{x.kind === 'vip' ? <span className="vip-badge"><Crown size={40} /></span> : <Avatar user={{ ...me, frame: x.id }} size={72} />}<b>{x.name}</b>
-        {x.kind === 'vip' && <small>{me.vip ? `Until ${new Date(me.vipUntil).toLocaleDateString()}` : 'Crown next to your name'}</small>}
-        {own ? <Go className="btn small ghost" onClick={async () => setMe(await post('/store/wear', { id: on ? null : x.id }))}>{on ? 'Take off' : 'Wear'}</Go>
-          : <Go className="btn small" disabled={me.diamonds < x.price} onClick={async () => { setMe(await post('/store/buy', { id: x.id })); say(`${x.name} is yours`); }}><Amount kind="diamonds" n={x.price} /></Go>}</div>;
-    })}</div></Page>
-  );
 }
 export function Leaderboard() {
   const [kind, setKind] = useState('senders'), load = useLoad(`/leaderboard/${kind}`), cur = { senders: 'diamonds', receivers: 'beans', games: 'coins' }[kind];

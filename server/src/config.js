@@ -1,4 +1,5 @@
 import { fileURLToPath } from 'node:url';
+import { STORE } from './catalog.js';
 const env = process.env;
 const production = env.NODE_ENV === 'production';
 
@@ -36,7 +37,7 @@ export const PROFESSIONS = ['Singer', 'Musician', 'Actor', 'Dancer', 'Artist', '
   'Engineer', 'Doctor', 'Designer', 'Chef', 'Fitness coach', 'Athlete', 'Entrepreneur', 'Business', 'Other'];
 export const COVERS = ['aqua', 'sunset', 'violet', 'forest', 'night', 'gold'];
 /** 3D characters only verified members can pick. */
-export const PREMIUM_AVATARS = ['c:draco', 'c:nova'];
+export { PREMIUM_AVATARS } from './avatars.js';
 const RESERVED = /^(elu|admin|support|help|official|moderator|staff|team|system)|elu[._]?(official|support|team|admin)/;
 export const handleProblem = (h) => (!/^[a-z0-9](?:[a-z0-9._]{1,18})[a-z0-9]$/.test(h) || /[._]{2}/.test(h) ? 'Usernames are 3 to 20 letters, numbers, dots or underscores' : RESERVED.test(h) ? 'This username is reserved' : '');
 
@@ -67,14 +68,7 @@ export const economy = {
     { id: 'castle', name: 'Castle', icon: '🏰', price: 1000 },
     { id: 'rocket', name: 'Rocket', icon: '🚀', price: 5000 },
   ],
-  store: [
-    { id: 'vip30', kind: 'vip', name: 'VIP, 30 days', price: 600, days: 30 },
-    { id: 'verified30', kind: 'verified', name: 'Verified badge, 30 days', price: 900, days: 30 },
-    { id: 'frame-mint', kind: 'frame', name: 'Mint ring', price: 80 },
-    { id: 'frame-sunset', kind: 'frame', name: 'Sunset ring', price: 150 },
-    { id: 'frame-gold', kind: 'frame', name: 'Gold ring', price: 400 },
-    { id: 'frame-aurora', kind: 'frame', name: 'Aurora ring', price: 900 },
-  ],
+  store: STORE,
   giftShare: 0.5, // beans the receiver earns per diamond spent
   beansPerDiamond: 2, // exchanging beans back to diamonds
   paisePerBean: 40, // cash value on withdrawal
@@ -83,5 +77,6 @@ export const economy = {
   dailyCoins: 300,
   inviteCoins: 200, // for the new person and for whoever invited them
   familyCoins: 500, // to start a family
+  arcadeDaily: 300, // the most coins solo games pay in a day
   stakes: [0, 50, 200, 1000],
 };

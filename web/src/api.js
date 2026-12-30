@@ -3,6 +3,8 @@ import { io } from 'socket.io-client';
 const KEY = 'elu-token';
 // Test APK only: the tester picks a server, or 'demo' to run everything on the phone.
 export const TEST_BUILD = import.meta.env.VITE_TEST_BUILD === '1';
+/** The admin panel. Build with VITE_PANEL=0 and it isn't in the app at all. */
+export const PANEL = import.meta.env.VITE_PANEL !== '0';
 const CHOICE = 'elu-server';
 export const chosen = TEST_BUILD ? localStorage.getItem(CHOICE) : null;
 export const choose = (v) => { localStorage.removeItem(KEY); if (v) localStorage.setItem(CHOICE, v); else localStorage.removeItem(CHOICE); location.assign('/'); };

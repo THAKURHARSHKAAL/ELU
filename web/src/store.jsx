@@ -1,7 +1,9 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { get, openSocket, session } from './api.js';
 import * as voice from './voice.js';
+import { play } from './sfx.js';
 
+const QUIET = { state: 'off', speaking: new Set(), blocked: false, mic: false, deaf: false };
 const Ctx = createContext(null);
 export const useApp = () => useContext(Ctx);
 
@@ -11,11 +13,13 @@ export function AppProvider({ children }) {
   const [fatal, setFatal] = useState('');
   const [toast, setToast] = useState(null);
   const [room, setRoom] = useState(null); // { state, chat, gift }
-  const [audio, setAudio] = useState({ on: false, speaking: new Set(), blocked: false, mic: false });
+  const [audio, setAudio] = useState(QUIET);
+  const [askMic, setAskMic] = useState(false); // the first time, say why before the phone asks
   const [game, setGame] = useState(null);
   const [gamesTick, setGamesTick] = useState(0);
   const [online, setOnline] = useState(true);
-  const sock = useRef(null), joined = useRef(null), giftTimer = useRef(0);
+  const sock = useRef(null), joined = useRef(null), giftTimer = useRef(0), entryTimer = useRef(0), meRef = useRef(null), wantMic = useRef(false), conf = useRef(null);
+  meRef.current = me; conf.current = config;
 
   const say = useCallback((text, tone = 'info') => setToast({ text, tone, id: Math.random() }), []);
   /** Run something and show its error to the user. Resolves to undefined on failure. */
@@ -28,6 +32,7 @@ export function AppProvider({ children }) {
       if (session.get()) await refreshMe(); else setMe(null);
     } catch (e) { if (e.status === 401 || e.status === 403) { session.set(null); setMe(null); } else setFatal(e.message); }
   }, [refreshMe]);
+  const refreshConfig = useCallback(async () => setConfig(await get('/config')), []);
   useEffect(() => { boot(); }, [boot]);
   useEffect(() => { if (!toast) return; const t = setTimeout(() => setToast(null), 3500); return () => clearTimeout(t); }, [toast]);
 
@@ -40,24 +45,33 @@ export function AppProvider({ children }) {
   }), []);
 
   const cleared = useCallback(() => {
-    joined.current = null; setRoom(null);
-    setAudio({ on: false, speaking: new Set(), blocked: false, mic: false });
+    joined.current = null; wantMic.current = false; setRoom(null); setAudio(QUIET); voice.setDeaf(false);
     voice.disconnect();
   }, []);
+  /** Someone with an entry effect walked in. */
+  const welcome = useCallback((m) => {
+    setRoom((r) => r && { ...r, entry: m }); play('enter');
+    clearTimeout(entryTimer.current); entryTimer.current = setTimeout(() => setRoom((r) => r && { ...r, entry: null }), 4200);
+  }, []);
+  const hear = useCallback((pass) => {
+    const put = (x) => setAudio((a) => ({ ...a, ...x }));
+    const on = { onState: (state) => put({ state, ...(state !== 'on' && { speaking: new Set() }) }), onSpeaking: (speaking) => put({ speaking }), onBlocked: (blocked) => put({ blocked }) };
+    if (conf.current?.voice === 'demo') { voice.connectDemo(meRef.current.id, on); return; }
+    voice.connect(pass, {
+      ...on, renew: () => emit('voice:token'),
+      onReady: async (fresh) => { await emit('voice:ready').catch(() => {}); if (fresh && wantMic.current) voice.setMic(true).catch(() => {}); },
+    });
+  }, [emit]);
+  const retryVoice = useCallback(async () => hear(await emit('voice:token')), [hear, emit]);
   const joinRoom = useCallback(async (roomId, password) => {
     const r = await emit('room:join', { roomId, password });
     const again = joined.current?.roomId === roomId;
     joined.current = { roomId, password };
-    setRoom((old) => ({ state: r.state, member: r.member, chat: r.chat, gift: again ? old?.gift : null }));
-    if (r.voice) {
-      voice.connect(r.voice, {
-        onReady: () => { setAudio((a) => ({ ...a, on: true })); emit('voice:ready').catch(() => {}); },
-        onSpeaking: (speaking) => setAudio((a) => ({ ...a, speaking })),
-        onBlocked: (blocked) => setAudio((a) => ({ ...a, blocked })),
-        onLost: () => setAudio((a) => ({ ...a, on: false, mic: false, speaking: new Set() })),
-      }).catch(() => say('Voice didn’t connect. Leave the room and join again', 'error'));
-    }
-  }, [emit, say]);
+    setRoom((old) => ({ state: r.state, member: r.member, chat: r.chat, gift: again ? old?.gift : null, entry: null }));
+    const mine = r.chat.findLast((m) => m.entry);
+    if (!again && mine?.entry.user.id === meRef.current?.id && Date.now() - mine.at < 5000) welcome(mine);
+    if (r.voice || conf.current?.voice === 'demo') hear(r.voice);
+  }, [emit, hear, welcome]);
   const toggleMember = useCallback(async () => { const { member } = await emit('room:member'); setRoom((r) => r && { ...r, member }); return member; }, [emit]);
   const leaveRoom = useCallback(() => { emit('room:leave').catch(() => {}); cleared(); }, [emit, cleared]);
 
@@ -78,7 +92,8 @@ export function AppProvider({ children }) {
       s.on('room:state', (state) => setRoom((r) => (r && r.state.id === state.id ? { ...r, state } : r)));
       s.on('room:message', (m) => {
         setRoom((r) => r && { ...r, chat: [...r.chat, m].slice(-100), gift: m.gift ? m : r.gift });
-        if (m.gift) { clearTimeout(giftTimer.current); giftTimer.current = setTimeout(() => setRoom((r) => r && { ...r, gift: null }), 2600); }
+        if (m.entry && !meRef.current?.blocked.includes(m.entry.user.id)) welcome(m);
+        if (m.gift) { play('gift'); clearTimeout(giftTimer.current); giftTimer.current = setTimeout(() => setRoom((r) => r && { ...r, gift: null }), 2600); }
       });
       s.on('room:kicked', ({ text }) => { cleared(); say(text, 'error'); });
       s.on('games:changed', () => setGamesTick((n) => n + 1));
@@ -86,22 +101,25 @@ export function AppProvider({ children }) {
       s.on('game:closed', ({ id }) => { setGame((g) => (g?.id === id ? null : g)); refreshMe().catch(() => {}); });
     }).catch((e) => say(e.message, 'error'));
     return () => { gone = true; s?.close(); sock.current = null; cleared(); setGame(null); };
-  }, [uid, emit, joinRoom, cleared, refreshMe, say]);
+  }, [uid, emit, joinRoom, cleared, refreshMe, say, welcome]);
 
+  useEffect(() => { if (!uid || config?.voice !== true) return; const t = setTimeout(() => voice.warm().catch(() => {}), 2500); return () => clearTimeout(t); }, [uid, config?.voice]);
   // The seat decides whether the microphone may be open.
   const seat = room?.state.seats.find((x) => x?.userId === uid);
   const micAllowed = !!seat && !seat.muted;
   const setMic = useCallback(async (on) => {
+    if (on && !localStorage.getItem('elu-mic')) { setAskMic(true); return; }
     if (on) await voice.setMic(true);
     try { await emit('room:mic', { muted: !on }); } catch (e) { voice.setMic(false); throw e; }
     if (!on) await voice.setMic(false);
-    setAudio((a) => ({ ...a, mic: on }));
+    wantMic.current = on; setAudio((a) => ({ ...a, mic: on }));
   }, [emit]);
-  useEffect(() => { if (audio.mic && !micAllowed) { voice.setMic(false); setAudio((a) => ({ ...a, mic: false })); } }, [audio.mic, micAllowed]);
+  const setDeaf = useCallback((deaf) => { voice.setDeaf(deaf); setAudio((a) => ({ ...a, deaf })); }, []);
+  useEffect(() => { if (audio.mic && !micAllowed) { wantMic.current = false; voice.setMic(false); setAudio((a) => ({ ...a, mic: false })); } }, [audio.mic, micAllowed]);
 
   const value = useMemo(() => ({
-    config, me, setMe, refreshMe, fatal, boot, toast, say, attempt, emit, socket: sock, online,
-    room, joinRoom, leaveRoom, toggleMember, audio, setMic, seat, unblockAudio: voice.unblock, game, setGame, gamesTick,
-  }), [config, me, refreshMe, fatal, boot, toast, say, attempt, emit, online, room, joinRoom, leaveRoom, toggleMember, audio, setMic, seat, game, gamesTick]);
+    config, refreshConfig, me, setMe, refreshMe, fatal, boot, toast, say, attempt, emit, socket: sock, online,
+    room, joinRoom, leaveRoom, toggleMember, audio, setMic, setDeaf, retryVoice, askMic, setAskMic, seat, unblockAudio: voice.unblock, game, setGame, gamesTick,
+  }), [config, refreshConfig, me, refreshMe, fatal, boot, toast, say, attempt, emit, online, room, joinRoom, leaveRoom, toggleMember, audio, setMic, setDeaf, retryVoice, askMic, seat, game, gamesTick]);
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }

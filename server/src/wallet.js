@@ -60,7 +60,7 @@ export const settleWithdrawal = (id, status) => tx(() => {
 export const sellerTransfer = (seller, target, diamonds) => tx(() => {
   if (seller.role !== 'seller') throw new AppError('Only approved sellers can do this', 403);
   if (seller.id === target.id) throw new AppError('Choose another user');
-  move(seller.id, 'stock', -diamonds, 'seller_out', `To ${target.name} (${target.elu_id})`);
+  move(seller.id, 'stock', -diamonds, 'seller_out', `To ${target.name} (#${target.hash_id})`);
   move(target.id, 'diamonds', diamonds, 'seller_in', `From seller ${seller.name}`);
 });
 
@@ -69,22 +69,4 @@ export const claimDaily = (userId) => tx(() => {
   const r = run('UPDATE users SET last_daily = ? WHERE id = ? AND last_daily IS NOT ?', day, userId, day);
   if (!r.changes) throw new AppError('Already claimed today. Come back tomorrow');
   return move(userId, 'coins', economy.dailyCoins, 'daily', 'Daily reward');
-});
-
-export const buyItem = (userId, itemId) => tx(() => {
-  const item = economy.store.find((i) => i.id === itemId);
-  if (!item) throw new AppError('Unknown item');
-  if (item.kind === 'frame' && one('SELECT 1 FROM owned_items WHERE user_id = ? AND item_id = ?', userId, itemId)) {
-    throw new AppError('You already own this');
-  }
-  if (item.kind === 'verified' && one('SELECT verify_blocked AS b FROM users WHERE id = ?', userId).b) throw new AppError('The ELU team removed your badge, so you can’t buy it again', 403);
-  move(userId, 'diamonds', -item.price, 'store', item.name);
-  if (item.kind === 'vip') {
-    run('UPDATE users SET vip_until = MAX(vip_until, ?) + ? WHERE id = ?', Date.now(), item.days * 864e5, userId);
-  } else if (item.kind === 'verified') {
-    run('UPDATE users SET verified_until = MAX(verified_until, ?) + ? WHERE id = ?', Date.now(), item.days * 864e5, userId);
-  } else {
-    run('INSERT INTO owned_items VALUES (?,?)', userId, itemId);
-    run('UPDATE users SET frame = ? WHERE id = ?', itemId, userId);
-  }
 });

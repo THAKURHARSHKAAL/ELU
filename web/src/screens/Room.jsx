@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
-import { ChevronDown, Flag, Flame, Gamepad2, Gift, Mic, MicOff, Plus, PhoneOff, Send, Settings, Share2, Swords, Users, Volume2 } from 'lucide-react';
+import { ChevronDown, Flag, Flame, Gamepad2, Gift, Mic, MicOff, Plus, PhoneOff, Send, Settings, Share2, Swords, Users, Volume2, VolumeX } from 'lucide-react';
 import { SERVER } from '../api.js';
 import { useApp } from '../store.jsx';
-import { Amount, Avatar, Empty, Go, Name, Page, ReportSheet, Sheet, Tick, UserRow, fmt } from '../ui.jsx';
+import { Amount, Avatar, Empty, Go, Name, Page, ReportSheet, Sheet, Tick, UserRow, VipMark, fmt, nameColor } from '../ui.jsx';
+import { EntryBanner } from '../looks.jsx';
 import { NewGame } from './Games.jsx';
 import { RoomCountry, RoomPhoto, ThemePick } from './CreateRoom.jsx';
 
@@ -22,6 +23,7 @@ export function RoomScreen() {
   return <div className="loading" role="status" aria-label="Joining" />;
 }
 
+const VOICE = { connecting: 'Connecting voice…', again: 'Voice dropped. Reconnecting…', lost: 'Voice isn’t connected.' };
 function Clock({ endsAt, offset }) {
   const [, tick] = useState(0);
   useEffect(() => { const t = setInterval(() => tick((n) => n + 1), 500); return () => clearInterval(t); }, []);
@@ -31,8 +33,8 @@ function Clock({ endsAt, offset }) {
 
 function Live() {
   const nav = useNavigate();
-  const { me, config, room, audio, seat, emit, setMic, leaveRoom, toggleMember, unblockAudio, say, attempt } = useApp();
-  const { state: r, chat, gift } = room, host = r.hostId === me.id;
+  const { me, config, room, audio, seat, emit, setMic, leaveRoom, toggleMember, unblockAudio, setDeaf, retryVoice, say, attempt } = useApp();
+  const { state: r, chat, gift, entry } = room, host = r.hostId === me.id;
   const [sheet, setSheet] = useState(null), [text, setText] = useState('');
   const log = useRef(null), pkOffset = useRef({});
   if (r.pk && pkOffset.current.end !== r.pk.endsAt) pkOffset.current = { end: r.pk.endsAt, off: r.now - Date.now() };
@@ -57,7 +59,7 @@ function Live() {
   const close = () => setSheet(null);
   const total = r.pk ? r.pk.a + r.pk.b : 0;
   return (
-    <main className={`live th-${r.theme}`}>
+    <main className={`live th-${r.theme}`} data-voice={audio.state}>
       <header>
         <button className="icon" onClick={() => nav('/')} aria-label="Minimise room"><ChevronDown /></button>
         <div><h1>{r.emoji} {r.title}</h1><small>Lv {r.level} <span className="heat"><Flame size={13} fill="currentColor" />{fmt(r.heat)}</span></small></div>
@@ -67,26 +69,29 @@ function Live() {
         <button className="icon leave" onClick={() => { leaveRoom(); nav('/', { replace: true }); }} aria-label="Leave room"><PhoneOff /></button>
       </header>
       {!config.voice && <p className="notice">Voice isn’t connected on this server yet. Chat, gifts and games work.</p>}
+      {config.voice && VOICE[audio.state] && <div className={`voice-line ${audio.state}`} role="status"><i />{VOICE[audio.state]}{audio.state === 'lost' && <Go className="pill" onClick={retryVoice}>Try again</Go>}</div>}
       {audio.blocked && <button className="notice" onClick={unblockAudio}><Volume2 size={18} />Tap to hear the room</button>}
       {r.pk && <div className="pk" style={{ '--a': `${total ? 15 + (70 * r.pk.a) / total : 50}%` }}>
         <span><b>{fmt(r.pk.a)}</b></span><i>{r.pk.over ? 'Ended' : <Clock endsAt={r.pk.endsAt} offset={pkOffset.current.off} />}</i><span><b>{fmt(r.pk.b)}</b></span></div>}
       <section className="seats" aria-label="Seats">{r.seats.map((_, i) => renderSeat(i))}</section>
       <ol className="log" ref={log} aria-label="Room chat">
         {r.rules && <li className="rules"><b>Room rules</b> {r.rules}</li>}
-        {chat.filter((m) => !m.user || !me.blocked.includes(m.user.id)).map((m) => <li key={m.id} className={m.system ? 'sys' : m.gift ? 'gift' : ''}>
+        {chat.filter((m) => !m.user || !me.blocked.includes(m.user.id)).map((m) => <li key={m.id} className={m.system ? 'sys' : m.gift ? 'gift' : m.game ? '' : m.user.bubble ? `say ${m.user.bubble}` : ''}>
           {m.system ? m.text : m.gift ? <><b>{m.user.name}</b> sent {m.gift.icon} {m.gift.name}{m.gift.qty > 1 && ` ×${m.gift.qty}`} to <b>{m.to.name}</b></>
             : m.game ? <><b>{m.user.name}</b> opened {m.game.name}{m.game.stake > 0 && <> for <Amount kind="coins" n={m.game.stake} size={13} /></>} {m.user.id !== me.id && <Go className="pill go" onClick={async () => { await emit('game:join', { id: m.game.id }); nav('/play'); }}>Join</Go>}</>
-              : <><button className="who" onClick={() => byId[m.user.id] && setSheet({ user: m.user.id })}>{m.user.name}{m.user.verified && <> <Tick size={14} /></>}</button> {m.text}</>}
+              : <><button className="who" onClick={() => byId[m.user.id] && setSheet({ user: m.user.id })}><span className={nameColor(m.user)}>{m.user.name}</span>{m.user.vip > 0 && <> <VipMark level={m.user.vip} size={11} /></>}{m.user.verified && <> <Tick size={14} /></>}</button> {m.text}</>}
         </li>)}
       </ol>
       <form className="bar" onSubmit={(e) => { e.preventDefault(); const t = text.trim(); if (t) { setText(''); attempt(() => emit('room:chat', { text: t })); } }}>
         <input value={text} onChange={(e) => setText(e.target.value)} maxLength="300" placeholder="Say something" aria-label="Message" enterKeyHint="send" />
         {text.trim() ? <button className="icon solid" aria-label="Send"><Send size={20} /></button> : <>
-          {seat && <Go className={`icon ${audio.mic ? 'solid' : ''}`} onClick={() => setMic(!audio.mic)} disabled={!config.voice} aria-label={audio.mic ? 'Mute microphone' : 'Turn on microphone'}>{audio.mic ? <Mic /> : <MicOff />}</Go>}
+          {seat && <Go className={`icon ${audio.mic ? 'solid' : ''}`} onClick={() => setMic(!audio.mic)} disabled={!config.voice || (audio.state !== 'on' && !audio.mic)} aria-label={audio.mic ? 'Mute microphone' : 'Turn on microphone'}>{audio.mic ? <Mic /> : <MicOff />}</Go>}
+          {config.voice && <button type="button" className="icon" aria-pressed={audio.deaf} onClick={() => { setDeaf(!audio.deaf); say(audio.deaf ? 'Room sound on' : 'Room sound off for you'); }} aria-label={audio.deaf ? 'Turn room sound on' : 'Turn room sound off'}>{audio.deaf ? <VolumeX /> : <Volume2 />}</button>}
           <button type="button" className="icon" onClick={() => setSheet({ game: true })} aria-label="Start a game"><Gamepad2 /></button>
           <button type="button" className="icon giftbtn" onClick={() => setSheet({ gift: 0 })} aria-label="Send a gift"><Gift /></button></>}
       </form>
-      {gift && <div className="boom" key={gift.id} aria-hidden="true"><span>{gift.gift.icon}</span></div>}
+      {gift && <div className="boom" key={gift.id} aria-hidden="true">{Array.from({ length: 16 }, (_, i) => <i key={i} style={{ '--a': `${i * 22.5}deg`, '--far': `${110 + (i % 4) * 38}px`, '--c': `var(--p${i % 4})` }}>{i % 4 === 0 ? gift.gift.icon : ''}</i>)}<span>{gift.gift.icon}</span><b>{gift.user.name} to {gift.to.name}{gift.gift.qty > 1 && `  ×${gift.gift.qty}`}</b></div>}
+      {entry && <EntryBanner key={entry.id} {...entry.entry} />}
 
       {picked && <Sheet title={picked.name} onClose={close}>
         <UserRow user={picked} sub={`ELU ID ${picked.eluId}`} />
@@ -101,7 +106,7 @@ function Live() {
           {picked.id !== me.id && <button className="btn ghost" onClick={() => setSheet({ report: ['user', picked.id] })}>Report</button>}
         </div>
       </Sheet>}
-      {sheet?.members && <Sheet title={`${r.members.length} here`} onClose={close}><p className="muted">Room ID {r.code}, level {r.level}</p><Go onClick={share}><Share2 size={18} />Invite friends</Go><div className="list">{r.members.map((m) => <button key={m.id} className="row row-main" onClick={() => setSheet({ user: m.id })}><Avatar user={m} /><span><Name user={m} /><small>{m.id === r.hostId ? 'Host' : `ID ${m.eluId}`}</small></span></button>)}</div></Sheet>}
+      {sheet?.members && <Sheet title={`${r.members.length} here`} onClose={close}><p className="muted">Room ID {r.code}, level {r.level}</p><Go onClick={share}><Share2 size={18} />Invite friends</Go><div className="list">{[...r.members].sort((a, b) => b.vip - a.vip).map((m) => <button key={m.id} className="row row-main" onClick={() => setSheet({ user: m.id })}><Avatar user={m} /><span><Name user={m} /><small>{m.id === r.hostId ? 'Host' : `ID ${m.eluId}`}</small></span></button>)}</div></Sheet>}
       {sheet?.gift !== undefined && <GiftSheet to={sheet.gift} onClose={close} />}
       {sheet?.game && <Sheet title="Play with the room" onClose={close}><NewGame inRoom /></Sheet>}
       {sheet?.report && <ReportSheet type={sheet.report[0]} id={sheet.report[1]} onClose={close} />}
