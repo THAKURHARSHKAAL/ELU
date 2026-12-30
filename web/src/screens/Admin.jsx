@@ -35,7 +35,7 @@ function Manage({ u, setU, onClose }) {
 function Reports() {
   const load = useLoad('/admin/reports'), close = (id, remove) => async () => { await post(`/admin/reports/${id}`, { remove }); await load.reload(); };
   return <Loaded load={load}>{(l) => l.length ? l.map((r) => <article className="moment" key={r.id}><b>{r.reason}</b><small> {r.type} reported by {r.reporter.name}, {ago(r.at)}</small>{r.owner && <UserRow user={r.owner} sub={`ID ${r.owner.eluId}`} />}{r.photo && <img className="report-photo" src={photoUrl(r.photo)} alt="Room cover" />}{r.content && <blockquote>{r.content}</blockquote>}{r.details && <p>{r.details}</p>}
-    <div className="grid2"><Go className="btn ghost" onClick={close(r.id, false)}>Close report</Go>{r.type !== 'user' && <Go className="btn danger" onClick={close(r.id, true)}>Remove {r.type}</Go>}</div></article>) : <Empty title="No open reports" />}</Loaded>;
+    <div className="grid2"><Go className="btn ghost" onClick={close(r.id, false)}>Close report</Go>{r.type === 'room' && <Go className="btn ghost" onClick={async () => { await post(`/admin/reports/${r.id}`, { clean: true }); await load.reload(); }}>Clear name, rules and cover</Go>}{r.type !== 'user' && <Go className="btn danger" onClick={close(r.id, true)}>Remove {r.type}</Go>}</div></article>) : <Empty title="No open reports" />}</Loaded>;
 }
 function Payouts() {
   const load = useLoad('/admin/withdrawals'), settle = (id, paid) => async () => { if (confirm(paid ? 'Have you already sent the money?' : 'Reject and return the beans?')) { await post(`/admin/withdrawals/${id}`, { paid }); await load.reload(); } };

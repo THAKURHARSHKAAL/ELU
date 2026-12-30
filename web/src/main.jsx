@@ -14,13 +14,15 @@ import { Games, Spin } from './screens/Games.jsx';
 import { Play } from './games/Play.jsx';
 import { Moments } from './screens/Moments.jsx';
 import { Chats, Chat, Alerts } from './screens/Chats.jsx';
-import { EditProfile, MyProfile, People, Profile, Settings, Verified } from './screens/Profile.jsx';
+import { EditProfile, Me, MyProfile, Profile, Settings, Verified } from './screens/Profile.jsx';
 import { Leaderboard, Store, Wallet } from './screens/Wallet.jsx';
 import { Couples, Families, Family } from './screens/Social.jsx';
 import { Admin } from './screens/Admin.jsx';
 import { Opening } from './screens/Opening.jsx';
 import { TestStart } from './screens/TestStart.jsx';
+import { Search } from './screens/Search.jsx';
 import { TEST_BUILD, choose, chosen } from './api.js';
+import { setNight } from './theme.js';
 
 const NAV = [['/', 'Rooms', House], ['/games', 'Games', Gamepad2], ['/moments', 'Moments', Sparkles], ['/chats', 'Chats', MessageCircle], ['/me', 'Me', UserRound]];
 
@@ -37,7 +39,7 @@ function Dock() {
         <button className="icon" onClick={leaveRoom} aria-label="Leave room"><PhoneOff /></button>
       </div>}
       <nav aria-label="Main">{NAV.map(([to, label, Icon]) => (
-        <NavLink key={to} to={to} end={to === '/'}><Icon size={23} />{label}{to === '/chats' && me.unread > 0 && <em>{me.unread > 99 ? '99+' : me.unread}</em>}</NavLink>
+        <NavLink key={to} to={to} end={to === '/'}><Icon size={23} />{label}{to === '/chats' && me.unread > 0 && <em>{me.unread > 99 ? '99+' : me.unread}</em>}{to === '/me' && me.alerts > 0 && <em className="dot" aria-label="New notifications" />}</NavLink>
       ))}</nav>
     </div>
   );
@@ -63,6 +65,7 @@ function Shell() {
   // The 3D opening plays after login and when the app starts on the home page.
   const [opened, setOpened] = useState(pathname !== '/');
   useEffect(() => { if (me === null) setOpened(false); }, [me]);
+  useEffect(() => { setNight(!me?.onboarded || !opened || pathname.startsWith('/room/')); }, [me?.onboarded, opened, pathname]);
   let body;
   if (fatal) body = <main className="page"><Empty title="Can’t reach ELU"><p>{fatal}</p><button className="btn" onClick={boot}>Try again</button>{TEST_BUILD && <button className="btn ghost" onClick={() => choose(null)}>Change demo or server</button>}</Empty></main>;
   else if (!config || me === undefined) body = <div className="splash"><img src="/mascot.png" alt="ELU" width="140" /></div>;
@@ -74,8 +77,8 @@ function Shell() {
         <Route path="/" element={<Home />} /><Route path="/room/:id" element={<RoomScreen />} />
         <Route path="/games" element={<Games />} /><Route path="/games/spin" element={<Spin />} /><Route path="/play" element={<Play />} />
         <Route path="/moments" element={<Moments />} /><Route path="/chats" element={<Chats />} /><Route path="/chats/:id" element={<Chat />} />
-        <Route path="/alerts" element={<Alerts />} /><Route path="/people" element={<People />} />
-        <Route path="/me" element={<MyProfile />} /><Route path="/me/edit" element={<EditProfile />} /><Route path="/u/:id" element={<Profile />} />
+        <Route path="/alerts" element={<Alerts />} /><Route path="/search" element={<Search />} />
+        <Route path="/me" element={<Me />} /><Route path="/me/profile" element={<MyProfile />} /><Route path="/me/edit" element={<EditProfile />} /><Route path="/u/:id" element={<Profile />} />
         <Route path="/wallet" element={<Wallet />} /><Route path="/store" element={<Store />} /><Route path="/cp" element={<Couples />} /><Route path="/families" element={<Families />} /><Route path="/family/:id" element={<Family />} /><Route path="/verified" element={<Verified />} /><Route path="/top" element={<Leaderboard />} />
         <Route path="/settings" element={<Settings />} />{me.role === 'admin' && <Route path="/admin" element={<Admin />} />}
         <Route path="*" element={<Navigate to="/" replace />} />

@@ -18,7 +18,7 @@ export function Couples() {
           <Pair c={mine} size={104} /><b>{mine.a.name} and {mine.b.name}</b>
           <p>Day {mine.days} together, <Amount kind="diamonds" n={mine.points} /> in gifts to each other</p>
           <Go className="pill" onClick={async () => { if (confirm('End your CP? Your days and points will be lost.')) { await post('/cp/end'); await load.reload(); } }}>End CP</Go>
-        </> : <><Heart className="beat" size={64} fill="currentColor" aria-hidden="true" /><b>Find your CP</b><p>Pair up with one special friend. Gifts you send each other move you up the ranking.</p><Link className="btn" to="/people">Find someone to ask</Link></>}</section>
+        </> : <><Heart className="beat" size={64} fill="currentColor" aria-hidden="true" /><b>Find your CP</b><p>Pair up with one special friend. Gifts you send each other move you up the ranking.</p><Link className="btn" to="/search">Find someone to ask</Link></>}</section>
         {received.length > 0 && <><h2>Asked you</h2><div className="list">{received.map((x) => <UserRow key={x.id} user={x.user}><Go className="btn small" onClick={async () => { await answer(x.id, true)(); say('You’re CP now'); }}>Yes</Go><Go className="btn small ghost" onClick={answer(x.id, false)}>No</Go></UserRow>)}</div></>}
         {sent.length > 0 && <><h2>Waiting for an answer</h2><div className="list">{sent.map((x) => <UserRow key={x.id} user={x.user}><Go className="btn small ghost" onClick={answer(x.id, false)}>Cancel</Go></UserRow>)}</div></>}
         <h2>Top couples</h2>

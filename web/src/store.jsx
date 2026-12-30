@@ -48,7 +48,7 @@ export function AppProvider({ children }) {
     const r = await emit('room:join', { roomId, password });
     const again = joined.current?.roomId === roomId;
     joined.current = { roomId, password };
-    setRoom((old) => ({ state: r.state, chat: r.chat, gift: again ? old?.gift : null }));
+    setRoom((old) => ({ state: r.state, member: r.member, chat: r.chat, gift: again ? old?.gift : null }));
     if (r.voice) {
       voice.connect(r.voice, {
         onReady: () => { setAudio((a) => ({ ...a, on: true })); emit('voice:ready').catch(() => {}); },
@@ -58,6 +58,7 @@ export function AppProvider({ children }) {
       }).catch(() => say('Voice didn’t connect. Leave the room and join again', 'error'));
     }
   }, [emit, say]);
+  const toggleMember = useCallback(async () => { const { member } = await emit('room:member'); setRoom((r) => r && { ...r, member }); return member; }, [emit]);
   const leaveRoom = useCallback(() => { emit('room:leave').catch(() => {}); cleared(); }, [emit, cleared]);
 
   const uid = me?.onboarded ? me.id : null;
@@ -100,7 +101,7 @@ export function AppProvider({ children }) {
 
   const value = useMemo(() => ({
     config, me, setMe, refreshMe, fatal, boot, toast, say, attempt, emit, socket: sock, online,
-    room, joinRoom, leaveRoom, audio, setMic, seat, unblockAudio: voice.unblock, game, setGame, gamesTick,
-  }), [config, me, refreshMe, fatal, boot, toast, say, attempt, emit, online, room, joinRoom, leaveRoom, audio, setMic, seat, game, gamesTick]);
+    room, joinRoom, leaveRoom, toggleMember, audio, setMic, seat, unblockAudio: voice.unblock, game, setGame, gamesTick,
+  }), [config, me, refreshMe, fatal, boot, toast, say, attempt, emit, online, room, joinRoom, leaveRoom, toggleMember, audio, setMic, seat, game, gamesTick]);
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }

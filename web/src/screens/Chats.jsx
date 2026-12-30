@@ -14,10 +14,10 @@ export function Chats() {
   const load = useLoad('/chats');
   useDm(load.reload);
   return (
-    <Page title="Chats" actions={<Link className="icon" to="/people" aria-label="Find people"><UserPlus /></Link>}>
+    <Page title="Chats" actions={<Link className="icon" to="/search" aria-label="Find people"><UserPlus /></Link>}>
       <Loaded load={load}>{(l) => l.length ? <div className="list">{l.map((c) => (
         <Link className="row" key={c.user.id} to={`/chats/${c.user.id}`}><span className="row-main"><Avatar user={c.user} /><span><Name user={c.user} /><small className={c.unread ? 'strong' : ''}>{c.mine && 'You: '}{c.text}</small></span></span><span className="meta">{ago(c.at)}{c.unread > 0 && <em>{c.unread}</em>}</span></Link>))}</div>
-        : <Empty title="No chats yet"><p>Find someone and say hi.</p><Link className="btn" to="/people">Find people</Link></Empty>}</Loaded>
+        : <Empty title="No chats yet"><p>Find someone and say hi.</p><Link className="btn" to="/search">Find people</Link></Empty>}</Loaded>
     </Page>
   );
 }

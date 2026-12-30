@@ -2,6 +2,8 @@ import { randomInt, scryptSync, randomBytes, timingSafeEqual } from 'node:crypto
 import { one, run, all, AppError } from './db.js';
 import { publicUser, getUser } from './auth.js';
 import { sendGift } from './wallet.js';
+import { hiddenFrom } from './discover.js';
+import { HEAT, ROOM_NAME, ROOM_THEMES, roomLevel } from './config.js';
 import { usePhoto } from './photos.js';
 import { voiceToken, setSpeaker, dropFromVoice, voiceEnabled } from './voice.js';
 
@@ -17,14 +19,32 @@ export function createRooms(io) {
   const chan = (id) => `room:${id}`;
   const getRoom = (id) => one('SELECT * FROM rooms WHERE id = ? AND closed = 0', id);
 
-  const giftsSince = (id, ms) => one('SELECT COALESCE(SUM(cost), 0) AS n FROM gifts WHERE created_at > ? AND room_id = ?', Date.now() - ms, id).n;
-  /** Today's gifts plus 10 for each person here. */
-  const heat = (id) => giftsSince(id, 864e5) + 10 * (live.get(id)?.members.size || 0);
+  // Gift totals for every room, kept for a few seconds so busy home pages don't recount them.
+  let sums = null;
+  function scores() {
+    const now = Date.now();
+    if (sums?.until > now) return sums;
+    const map = (sql, ...a) => new Map(all(sql, ...a).map((x) => [x.id, x.n]));
+    return sums = {
+      until: now + 3000,
+      day: map('SELECT room_id AS id, SUM(cost * (1.0 - (? - created_at) / ?)) AS n FROM gifts WHERE created_at > ? AND room_id IS NOT NULL GROUP BY room_id', now, HEAT.giftMs, now - HEAT.giftMs),
+      week: map('SELECT room_id AS id, SUM(cost) AS n FROM gifts WHERE created_at > ? AND room_id IS NOT NULL GROUP BY room_id', now - 7 * 864e5),
+      total: map('SELECT room_id AS id, SUM(cost) AS n FROM gifts WHERE room_id IS NOT NULL GROUP BY room_id'),
+    };
+  }
+  /** People here now, plus recent chat and gifts, which fade. */
+  function heat(id) {
+    const s = live.get(id), now = Date.now();
+    const talk = s ? (s.talk = s.talk.filter((t) => now - t < HEAT.chatMs)).reduce((n, t) => n + HEAT.chat * (1 - (now - t) / HEAT.chatMs), 0) : 0;
+    return Math.round((scores().day.get(id) || 0) + talk + HEAT.person * (s?.members.size || 0));
+  }
+  const level = (id) => roomLevel(scores().total.get(id) || 0);
+  const theme = (t) => (ROOM_THEMES.includes(t) ? t : ROOM_THEMES[0]);
 
   function state(r) {
     const s = live.get(r.id);
     return {
-      id: r.id, code: r.code, title: r.title, category: r.category, emoji: r.emoji, hostId: r.host_id, locked: !!r.password, photo: r.photo, heat: heat(r.id),
+      id: r.id, code: r.code, title: r.title, category: r.category, emoji: r.emoji, hostId: r.host_id, locked: !!r.password, photo: r.photo, rules: r.rules, theme: theme(r.theme), country: r.country, level: level(r.id), heat: heat(r.id),
       members: [...s.members.values()].map((m) => m.user),
       seats: s.seats.map((x) => x && { userId: x.userId, muted: x.muted, hostMuted: x.hostMuted }),
       pk: s.pk && { a: s.pk.a, b: s.pk.b, endsAt: s.pk.endsAt, over: s.pk.over }, now: Date.now(),
@@ -46,37 +66,54 @@ export function createRooms(io) {
     return { id, r, s: live.get(id) };
   }
 
-  function create(user, { title, category, emoji, password, photo }) {
+  function create(user, { title, category, emoji, password, photo, rules = '', country = '', theme = '' }) {
     let code;
     do code = String(randomInt(100000, 1000000)); while (one('SELECT 1 FROM rooms WHERE code = ?', code));
     if (one('SELECT COUNT(*) AS n FROM rooms WHERE host_id = ? AND closed = 0', user.id).n >= 5) throw new AppError('You can have up to 5 rooms. Close one first');
-    return Number(run('INSERT INTO rooms (photo, code, title, category, emoji, host_id, password, created_at) VALUES (?,?,?,?,?,?,?,?)', usePhoto(user.id, photo),
+    return Number(run('INSERT INTO rooms (photo, rules, country, theme, code, title, category, emoji, host_id, password, created_at) VALUES (?,?,?,?,?,?,?,?,?,?,?)', usePhoto(user.id, photo), rules, country, theme,
       code, title, category, emoji, user.id, password ? hash(password) : null, Date.now()).lastInsertRowid);
   }
 
-  function list({ category, q, mine, following, country, sort, userId }) {
-    const rows = all(`SELECT r.*, u.name AS host_name, u.avatar AS host_avatar, u.country AS host_country FROM rooms r JOIN users u ON u.id = r.host_id WHERE r.closed = 0
-      ${mine ? 'AND r.host_id = ?' : following ? 'AND r.host_id IN (SELECT target_id FROM follows WHERE user_id = ?)' : ''} ORDER BY r.id DESC LIMIT 500`, ...(mine || following ? [userId] : []));
-    const needle = q?.toLowerCase();
-    return rows.map((r) => {
-      const members = [...(live.get(r.id)?.members.values() || [])];
-      return { id: r.id, code: r.code, title: r.title, category: r.category, emoji: r.emoji, photo: r.photo, heat: heat(r.id), hostId: r.host_id, locked: !!r.password, hostName: r.host_name, hostAvatar: r.host_avatar, country: r.host_country, pk: !!live.get(r.id)?.pk && !live.get(r.id).pk.over, count: members.length, faces: members.slice(0, 4).map((m) => m.user.avatar) };
-    }).filter((r) => (mine || r.count > 0 || (needle && r.code === needle)) && (!category || r.category === category) && (!country || r.country === country)
-      && (!needle || r.title.toLowerCase().includes(needle) || r.code === needle || r.hostName.toLowerCase().includes(needle)))
-      .map((r) => (sort === 'top' ? { ...r, week: giftsSince(r.id, 7 * 864e5) } : r))
-      .sort((a, b) => (sort === 'new' ? b.id - a.id : sort === 'top' ? b.week - a.week || b.heat - a.heat : b.heat - a.heat)).slice(0, 50)
-      .map(({ hostId, week, ...r }) => ({ ...r, host: publicUser(getUser(hostId)) }));
+  const isMember = (userId, id) => !!one('SELECT 1 FROM room_members WHERE user_id = ? AND room_id = ?', userId, id);
+  const SELECT = "SELECT r.*, u.name AS host_name, COALESCE(NULLIF(r.country, ''), u.country) AS place FROM rooms r JOIN users u ON u.id = r.host_id";
+  function card(r) {
+    const s = live.get(r.id), members = [...(s?.members.values() || [])];
+    return { id: r.id, code: r.code, title: r.title, category: r.category, emoji: r.emoji, photo: r.photo, rules: r.rules, theme: theme(r.theme), heat: heat(r.id), level: level(r.id), locked: !!r.password,
+      hostName: r.host_name, hostId: r.host_id, country: r.place, pk: !!s?.pk && !s.pk.over, count: members.length, faces: members.slice(0, 4).map((m) => m.user.avatar) };
+  }
+  const withHost = ({ hostId, ...r }) => ({ ...r, host: publicUser(getUser(hostId)) });
+
+  /** Rooms with people in them. A full room ID also finds an empty room. */
+  function list({ category, q, country, sort, userId }) {
+    const needle = q?.trim().toLowerCase(), hidden = hiddenFrom(userId), week = scores().week;
+    const by = { new: (a, b) => b.id - a.id, top: (a, b) => (week.get(b.id) || 0) - (week.get(a.id) || 0) || b.heat - a.heat }[sort] || ((a, b) => b.heat - a.heat || b.id - a.id);
+    return all(`${SELECT} WHERE r.closed = 0 AND (r.id IN (SELECT value FROM json_each(?)) OR r.code = ?)`, JSON.stringify([...live.keys()]), needle || '')
+      .filter((r) => !hidden.has(r.host_id) && (!category || r.category === category) && (!country || r.place === country)
+        && (!needle || r.title.toLowerCase().includes(needle) || r.code === needle || r.host_name.toLowerCase().includes(needle)))
+      .map(card).sort(by).slice(0, 50).map(withHost);
+  }
+  /** Open, busy rooms to step into, without the one you're in. */
+  const suggested = (userId, n = 8) => list({ userId }).filter((r) => !r.locked && r.id !== roomOf(userId)).slice(0, n);
+
+  /** The Mine tab. */
+  function mine(userId) {
+    const hidden = hiddenFrom(userId);
+    const rows = (join, order) => all(`${SELECT} ${join} AND r.closed = 0 ORDER BY ${order} LIMIT 60`, userId).filter((r) => !hidden.has(r.host_id)).slice(0, 20).map(card).map(withHost);
+    const recent = rows('JOIN room_visits v ON v.room_id = r.id AND v.user_id = ? WHERE r.host_id != v.user_id', 'v.at DESC');
+    const joined = rows('JOIN room_members m ON m.room_id = r.id AND m.user_id = ? WHERE 1 = 1', 'm.at DESC');
+    const following = rows('JOIN follows f ON f.target_id = r.host_id AND f.user_id = ? WHERE 1 = 1', 'r.id DESC').sort((a, b) => b.count - a.count);
+    return { own: rows('WHERE r.host_id = ?', 'r.id DESC'), recent, joined, following, suggested: suggested(userId, 6) };
   }
 
   /** What the home page shows around the room list. */
   function home(userId) {
-    const hidden = new Set(all('SELECT target_id AS id FROM blocks WHERE user_id = ? UNION SELECT user_id FROM blocks WHERE target_id = ?', userId, userId).map((x) => x.id));
+    const hidden = hiddenFrom(userId);
     const friends = [];
     for (const { id } of all('SELECT target_id AS id FROM follows WHERE user_id = ?', userId)) {
       const roomId = !hidden.has(id) && roomOf(id), r = roomId && getRoom(roomId);
       if (r && !r.password) friends.push({ user: live.get(roomId).members.get(id).user, roomId, title: r.title });
     }
-    const countries = [...new Set([...live.keys()].map((id) => getRoom(id)).filter(Boolean).map((r) => getUser(r.host_id).country).filter(Boolean))].sort();
+    const countries = [...new Set([...live.keys()].map((id) => getRoom(id)).filter(Boolean).map((r) => r.country || getUser(r.host_id).country).filter(Boolean))].sort();
     return { friends: friends.slice(0, 30), countries, myRoom: one('SELECT id FROM rooms WHERE host_id = ? AND closed = 0 ORDER BY id DESC LIMIT 1', userId)?.id || null };
   }
 
@@ -91,7 +128,7 @@ export function createRooms(io) {
       if (!verify(password, r.password)) throw new AppError('Wrong password', 403);
     }
     if (already && already !== roomId) leave(user.id);
-    if (!s) live.set(roomId, s = { members: new Map(), seats: Array(SEATS).fill(null), chat: [], kicked: new Set(), pk: null });
+    if (!s) live.set(roomId, s = { members: new Map(), seats: Array(SEATS).fill(null), chat: [], kicked: new Set(), pk: null, talk: [], spoke: new Map() });
     let m = s.members.get(user.id);
     const fresh = !m;
     if (!m) s.members.set(user.id, m = { sockets: new Set() });
@@ -99,9 +136,13 @@ export function createRooms(io) {
     m.user = publicUser(user); m.sockets.add(socket.id);
     if (r.host_id === user.id && !s.seats[0]) s.seats[0] = { userId: user.id, muted: true, hostMuted: false };
     socket.join(chan(roomId));
-    if (fresh) system(roomId, `${m.user.name} joined`);
+    if (fresh) {
+      system(roomId, `${m.user.name} joined`);
+      run('INSERT OR REPLACE INTO room_visits VALUES (?,?,?)', user.id, roomId, Date.now());
+      run('DELETE FROM room_visits WHERE user_id = ? AND room_id NOT IN (SELECT room_id FROM room_visits WHERE user_id = ? ORDER BY at DESC LIMIT 30)', user.id, user.id);
+    }
     push(roomId);
-    return { state: state(r), chat: s.chat, voice: await voiceToken(roomId, user), voiceEnabled };
+    return { state: state(r), member: isMember(user.id, roomId), chat: s.chat, voice: await voiceToken(roomId, user), voiceEnabled };
   }
 
   function leave(userId, kicked = false) {
@@ -166,14 +207,17 @@ export function createRooms(io) {
       s.kicked.add(userId); leave(userId, 'The host removed you from the room');
     },
     'room:chat': (u, { text }) => {
-      const { id } = ctx(u.id), t = String(text || '').trim().slice(0, 300);
-      if (t) chat(id, { user: publicUser(u), text: t });
+      const { id, s } = ctx(u.id), t = String(text || '').trim().slice(0, 300), now = Date.now();
+      if (!t) return;
+      if (now - (s.spoke.get(u.id) || 0) > HEAT.chatEveryMs) { s.spoke.set(u.id, now); s.talk.push(now); }
+      chat(id, { user: publicUser(u), text: t });
     },
     'room:gift': (u, { toId, giftId, qty }) => {
       const { id, s } = ctx(u.id);
       if (!s.members.has(toId)) throw new AppError('This person has left the room');
       if (![1, 5, 10, 99].includes(qty)) throw new AppError('Pick a quantity');
       const { gift, cost } = sendGift(u.id, toId, giftId, qty, id);
+      sums = null;
       s.members.get(u.id).user = publicUser(getUser(u.id));
       const i = seatOf(s, toId);
       if (s.pk && !s.pk.over && i > 0) s.pk[i <= 4 ? 'a' : 'b'] += cost;
@@ -193,9 +237,22 @@ export function createRooms(io) {
       }, PK_MS);
       system(id, 'PK battle started. Gifts to your side score points'); push(id);
     },
-    'room:settings': (u, { title, password, photo }) => {
-      const { id } = ctx(u.id, true), t = String(title || '').trim().slice(0, 40);
+    /** Join or leave the room's members, so it stays in your list. */
+    'room:member': (u) => {
+      const { id, r } = ctx(u.id);
+      if (r.host_id === u.id) throw new AppError('This is your own room');
+      if (run('DELETE FROM room_members WHERE user_id = ? AND room_id = ?', u.id, id).changes) return { member: false };
+      run('INSERT INTO room_members VALUES (?,?,?)', u.id, id, Date.now());
+      return { member: true };
+    },
+    'room:settings': (u, { title, password, photo, rules, country, theme: look }) => {
+      const { id, r } = ctx(u.id, true), t = String(title || '').trim();
       if (!t) throw new AppError('Give your room a name');
+      // Rooms named before the limit keep their longer names.
+      if (t !== r.title && t.length > ROOM_NAME) throw new AppError(`Use ${ROOM_NAME} letters or fewer for the name`);
+      if (rules !== undefined) run('UPDATE rooms SET rules = ? WHERE id = ?', String(rules).trim().slice(0, 100), id);
+      if (country !== undefined) run('UPDATE rooms SET country = ? WHERE id = ?', String(country).slice(0, 40), id);
+      if (ROOM_THEMES.includes(look)) run('UPDATE rooms SET theme = ? WHERE id = ?', look, id);
       if (photo !== undefined) run('UPDATE rooms SET photo = ? WHERE id = ?', usePhoto(u.id, photo), id);
       run('UPDATE rooms SET title = ? WHERE id = ?', t, id);
       if (password !== undefined) run('UPDATE rooms SET password = ? WHERE id = ?', password ? hash(String(password).slice(0, 32)) : null, id);
@@ -205,7 +262,10 @@ export function createRooms(io) {
   };
   function close(id, text = 'The host closed this room') {
     run('UPDATE rooms SET closed = 1 WHERE id = ?', id);
+    run('DELETE FROM room_visits WHERE room_id = ?', id); run('DELETE FROM room_members WHERE room_id = ?', id);
     for (const uid of [...(live.get(id)?.members.keys() || [])]) leave(uid, text);
   }
-  return { chat, roomOf, create, list, home, join, leave, disconnect, on, close };
+  /** An admin takes down a room's words and picture but leaves it open. */
+  function clean(id) { run("UPDATE rooms SET rules = '', photo = '', title = 'Room ' || code WHERE id = ?", id); push(id); }
+  return { chat, roomOf, create, list, home, mine, suggested, clean, join, leave, disconnect, on, close };
 }

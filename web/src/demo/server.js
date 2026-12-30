@@ -80,10 +80,10 @@ sql("UPDATE users SET verified_until = ?, profession = 'Voice host', handle = 'o
 sql("UPDATE users SET profession = 'Dancer', handle = 'riya.demo', cover = 'sunset' WHERE id = ?", friends[0].id);
 const act = (f, event, data = {}) => new Promise((ok) => f.socket.handlers[event](data, ok));
 const [riya, kabir, meera, dewi, omar, lina, joao] = friends;
-const roomId = rooms.create(getUser(riya.id), { title: 'Demo room', category: 'music', emoji: '🎵' });
+const roomId = rooms.create(getUser(riya.id), { title: 'Demo room', category: 'music', emoji: '🎵', theme: 'berry', rules: 'A demo room. Say hi and send a gift.' });
 for (const f of [riya, kabir, meera]) await act(f, 'room:join', { roomId });
-for (const [host, title, category, emoji, guests] of [[dewi, 'Demo karaoke', 'karaoke', '🎤', []], [omar, 'Demo late night chat', 'chat', '🌙', [lina]], [joao, 'Demo game table', 'games', '🎮', []]]) {
-  const id = rooms.create(getUser(host.id), { title, category, emoji });
+for (const [host, title, category, emoji, guests, theme, rules] of [[dewi, 'Demo karaoke', 'karaoke', '🎤', [], 'dusk', 'One song each, then pass the mic.'], [omar, 'Demo late night chat', 'chat', '🌙', [lina], 'night', 'Quiet talks only.'], [joao, 'Demo game table', 'games', '🎮', [], 'forest', 'Ludo and dominoes all day.']]) {
+  const id = rooms.create(getUser(host.id), { title, category, emoji, theme, rules });
   for (const f of [host, ...guests]) await act(f, 'room:join', { roomId: id });
 }
 await act(kabir, 'room:sit', { seat: 1 });

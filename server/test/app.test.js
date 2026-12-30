@@ -1,5 +1,11 @@
 import { createHmac } from 'node:crypto';
 import test, { after } from 'node:test';
+import { execFileSync } from 'node:child_process';
+import { mkdtempSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import Database from 'better-sqlite3';
 import assert from 'node:assert/strict';
 import { io } from 'socket.io-client';
 import { setTimeout as sleep } from 'node:timers/promises';
@@ -107,11 +113,11 @@ test('home: country, new and following lists, and friends in rooms', async () =>
   const ids = async (q) => (await ivo.get(`/rooms?${q}`)).body.map((r) => r.id);
   assert.deepEqual(await ids('country=Japan'), [open]);
   assert.deepEqual(await ids('country=Brazil'), []);
-  assert.deepEqual(await ids('following=1'), []);
+  assert.deepEqual((await ivo.get('/rooms/mine')).body.following.map((r) => r.id), []);
   assert.equal((await ids('sort=new'))[0], open);
   assert.deepEqual((await ivo.get('/home')).body.friends, []);
   await ivo.post(`/users/${hana.id}/follow`);
-  assert.deepEqual(await ids('following=1'), [open]);
+  assert.deepEqual((await ivo.get('/rooms/mine')).body.following.map((r) => r.id), [open, locked]);
   const h = (await ivo.get('/home')).body;
   assert.deepEqual(h.friends.map((f) => [f.user.id, f.roomId]), [[hana.id, open]]);
   assert.ok(h.countries.includes('Japan'));
@@ -208,6 +214,108 @@ test('families, couples and room heat', async () => {
   await max.post('/cp/end');
   assert.equal((await lea.get('/cp/home')).body.mine, null);
   lea.close(); max.close(); zed.close();
+});
+
+test('home: recent, joined and following rooms, sorting and heat', async () => {
+  const [hal, ivy, joe] = [await person('Hal'), await person('Ivy'), await person('Joe')];
+  assert.equal((await hal.post('/rooms', { title: 'x'.repeat(25) })).status, 400);
+  assert.equal((await hal.post('/rooms', { title: 'Tea', rules: 'x'.repeat(101) })).status, 400);
+  assert.equal((await hal.post('/rooms', { title: 'Tea', theme: 'nope' })).status, 400);
+  const tea = (await hal.post('/rooms', { title: 'Tea house', rules: 'Be kind', country: 'Iceland', theme: 'dusk' })).body.id;
+  const den = (await joe.post('/rooms', { title: 'Den' })).body.id;
+  await hal.emit('room:join', { roomId: tea }); await joe.emit('room:join', { roomId: den });
+  const seen = await ivy.emit('room:join', { roomId: tea });
+  assert.deepEqual([seen.data.member, seen.data.state.rules, seen.data.state.theme, seen.data.state.level], [false, 'Be kind', 'dusk', 1]);
+  assert.equal((await hal.emit('room:member')).ok, false, 'hosts can’t join their own room');
+  assert.equal((await ivy.emit('room:member')).data.member, true);
+
+  const ids = (l) => l.map((r) => r.id), heat = async () => (await joe.get('/rooms?country=Iceland')).body[0].heat;
+  assert.deepEqual(ids((await joe.get('/rooms?country=Iceland')).body), [tea]);
+  const before = await heat();
+  await ivy.emit('room:chat', { text: 'hi' }); await ivy.emit('room:chat', { text: 'hi again' });
+  assert.equal(await heat() - before, 2, 'one person chatting fast counts once');
+  move(ivy.id, 'diamonds', 2000, 'test');
+  await ivy.emit('room:gift', { toId: hal.id, giftId: 'car', qty: 1 });
+  assert.equal(await heat(), before + 502);
+  assert.equal((await joe.get('/rooms')).body.find((r) => r.id === tea).level, 2);
+  run('UPDATE gifts SET created_at = created_at - 432e5 WHERE room_id = ?', tea);
+  await ivy.emit('room:gift', { toId: hal.id, giftId: 'rose', qty: 1 });
+  assert.ok(Math.abs(await heat() - (before + 2 + 250 + 10)) <= 1, 'gifts fade');
+  const at = (l, id) => ids(l).indexOf(id);
+  const fresh = (await ivy.get('/rooms?sort=new')).body, best = (await ivy.get('/rooms?sort=top')).body;
+  assert.ok(at(fresh, den) < at(fresh, tea) && at(best, tea) < at(best, den));
+
+  await ivy.emit('room:leave'); await ivy.post(`/users/${joe.id}/follow`);
+  const m = (await ivy.get('/rooms/mine')).body;
+  assert.deepEqual([ids(m.own), ids(m.recent), ids(m.joined), ids(m.following)], [[], [tea], [tea], [den]]);
+  assert.ok(ids((await ivy.get('/rooms/suggested')).body).includes(den));
+  assert.deepEqual(ids((await hal.get('/rooms/mine')).body.own), [tea]);
+  assert.equal((await hal.get('/rooms/mine')).body.recent.length, 0, 'your own room is not a visit');
+
+  // Older rooms may have longer names.
+  run('UPDATE rooms SET title = ? WHERE id = ?', 'A name from before the limit was set', tea);
+  assert.ok((await hal.emit('room:settings', { title: 'A name from before the limit was set', rules: 'New rules' })).ok);
+  assert.equal((await hal.emit('room:settings', { title: 'Another name that is far too long' })).ok, false);
+  assert.equal(one('SELECT rules FROM rooms WHERE id = ?', tea).rules, 'New rules');
+
+  await ivy.post('/reports', { type: 'room', id: tea, reason: 'Spam' });
+  const rep = (await admin.get('/admin/reports')).body.find((x) => x.type === 'room' && x.targetId === tea);
+  assert.match(rep.content, /New rules/);
+  await admin.post(`/admin/reports/${rep.id}`, { clean: true });
+  assert.deepEqual(one("SELECT rules, title LIKE 'Room %' AS plain, closed FROM rooms WHERE id = ?", tea), { rules: '', plain: 1, closed: 0 });
+  await hal.emit('room:close');
+  assert.equal((await ivy.get('/rooms/mine')).body.joined.length, 0);
+  await joe.emit('room:close'); hal.close(); ivy.close(); joe.close();
+});
+
+test('friends, World, search and blocks', async () => {
+  const [kai, lou, mia] = [await person('Kai Search'), await person('Lou Search'), await person('Mia Search')];
+  for (const p of [kai, lou, mia]) run("UPDATE users SET country = 'Fiji' WHERE id = ?", p.id);
+  await kai.post(`/users/${lou.id}/follow`);
+  const friends = async (p) => (await p.get(`/users/${p.id}`)).body.friends;
+  assert.equal(await friends(kai), 0);
+  await lou.post(`/users/${kai.id}/follow`);
+  assert.deepEqual([await friends(kai), await friends(lou)], [1, 1]);
+  assert.deepEqual((await kai.get(`/users/${kai.id}/friends`)).body.map((u) => u.id), [lou.id]);
+  assert.equal((await kai.get(`/users/${kai.id}/secrets`)).status, 404);
+
+  move(kai.id, 'diamonds', 9000, 'test');
+  const play = async (extra, gift) => {
+    const id = (await kai.post('/rooms', { title: 'Fiji nights', ...extra })).body.id;
+    await kai.emit('room:join', { roomId: id }); await lou.emit('room:join', { roomId: id, password: extra.password });
+    await kai.emit('room:gift', { toId: lou.id, giftId: gift, qty: 1 });
+    return id;
+  };
+  const open = await play({}, 'castle'), shut = await play({ password: 'pw' }, 'rocket');
+  const w = (await mia.get('/world?country=Fiji')).body;
+  assert.deepEqual(w.people.map((x) => [x.user.id, x.score]), [[kai.id, 6000]]);
+  const mineOnly = (l) => l.filter((h) => h.from.id === kai.id).map((h) => [h.roomId, h.gift]);
+  assert.deepEqual(mineOnly(w.highlights), [[open, 'castle']], 'gifts in locked rooms stay private');
+  assert.ok(!(await mia.get('/rooms/suggested')).body.some((r) => r.id === shut));
+
+  const find = async (p, q) => { const { body } = await p.get(`/search?q=${encodeURIComponent(q)}`); return [body.people.map((x) => x.id), body.rooms.map((x) => x.id)]; };
+  assert.deepEqual(await find(mia, kai.eluId), [[kai.id], []]);
+  assert.deepEqual(await find(mia, one('SELECT code FROM rooms WHERE id = ?', open).code), [[], [open]], 'a room ID finds an empty room');
+  assert.deepEqual(await find(mia, '%'), [[], []]);
+  await kai.post(`/users/${mia.id}/block`);
+  assert.deepEqual(await find(mia, 'Kai Search'), [[], []]);
+  const hid = (await mia.get('/world?country=Fiji')).body;
+  assert.deepEqual([hid.people.length, mineOnly(hid.highlights).length], [0, 0]);
+  await kai.emit('room:close'); kai.close(); lou.close(); mia.close();
+});
+
+test('a database from the first release still opens', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'elu-')), path = join(dir, 'old.db'), old = new Database(path);
+  old.exec(`CREATE TABLE users (id INTEGER PRIMARY KEY, auth_uid TEXT NOT NULL UNIQUE, elu_id TEXT NOT NULL UNIQUE, name TEXT NOT NULL DEFAULT '', gift_sent INTEGER NOT NULL DEFAULT 0);
+    CREATE TABLE rooms (id INTEGER PRIMARY KEY, code TEXT NOT NULL UNIQUE, title TEXT NOT NULL, category TEXT NOT NULL, emoji TEXT NOT NULL, host_id INTEGER NOT NULL, password TEXT, closed INTEGER NOT NULL DEFAULT 0, created_at INTEGER NOT NULL);
+    CREATE TABLE gifts (id INTEGER PRIMARY KEY, from_id INTEGER NOT NULL, to_id INTEGER NOT NULL, room_id INTEGER, cost INTEGER NOT NULL, created_at INTEGER NOT NULL);
+    INSERT INTO users (id, auth_uid, elu_id, name) VALUES (1, 'a', '1', 'Old'); INSERT INTO rooms VALUES (1, '123456', 'A long room name from the first release', 'chat', 'x', 1, NULL, 0, 1); INSERT INTO gifts VALUES (1, 1, 1, 1, 50, 1);`);
+  old.close();
+  const code = `const { one } = await import(${JSON.stringify(new URL('../src/db.js', import.meta.url).href)}); await import(${JSON.stringify(new URL('../src/db.js?again', import.meta.url).href)});
+    console.log(JSON.stringify([one('SELECT title, rules, theme, country FROM rooms'), one('SELECT gift, qty, cost FROM gifts')]));`;
+  const out = JSON.parse(execFileSync(process.execPath, ['--input-type=module', '-e', code], { env: { ...process.env, DB_PATH: path }, encoding: 'utf8', cwd: fileURLToPath(new URL('..', import.meta.url)) }));
+  assert.deepEqual(out, [{ title: 'A long room name from the first release', rules: '', theme: '', country: '' }, { gift: '', qty: 1, cost: 50 }]);
+  rmSync(dir, { recursive: true });
 });
 
 test('gifts move money exactly and cannot overspend', async () => {

@@ -52,7 +52,7 @@ export function adminRoutes({ io, rooms, notify }) {
     const room = x.target_type === 'room' ? one('SELECT * FROM rooms WHERE id = ?', x.target_id) : null;
     const family = x.target_type === 'family' ? one('SELECT * FROM families WHERE id = ?', x.target_id) : null;
     const owner = getUser(x.target_type === 'user' ? x.target_id : m?.user_id ?? room?.host_id ?? family?.owner_id);
-    return { id: x.id, type: x.target_type, targetId: x.target_id, reason: x.reason, details: x.details, at: x.created_at, reporter: publicUser(getUser(x.reporter_id)), owner: owner && publicUser(owner), photo: room?.photo || '', content: m?.text ?? room?.title ?? (family ? `${family.name}\n${family.notice}` : '') };
+    return { id: x.id, type: x.target_type, targetId: x.target_id, reason: x.reason, details: x.details, at: x.created_at, reporter: publicUser(getUser(x.reporter_id)), owner: owner && publicUser(owner), photo: room?.photo || '', content: m?.text ?? (room ? [room.title, room.rules].filter(Boolean).join('\n') : null) ?? (family ? `${family.name}\n${family.notice}` : '') };
   })));
   r.post('/reports/:id', (req, res) => {
     const x = one('SELECT * FROM reports WHERE id = ?', Number(req.params.id));
@@ -62,6 +62,7 @@ export function adminRoutes({ io, rooms, notify }) {
       if (x.target_type === 'family') removeFamily(x.target_id);
       if (x.target_type === 'room') rooms.close(x.target_id, 'This room was closed by the ELU team');
     }
+    if (req.body?.clean && x.target_type === 'room') { rooms.clean(x.target_id); log(req, `Cleared the name, rules and cover of room #${x.target_id}`); }
     run("UPDATE reports SET status = 'closed' WHERE id = ?", x.id);
     log(req, `Closed report #${x.id}${req.body?.remove ? ` and removed the ${x.target_type}` : ''}`);
     res.json({ ok: true });

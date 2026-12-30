@@ -1,7 +1,7 @@
 import { Router } from 'express';
 import { z } from 'zod';
 import { all, one, run, tx, AppError } from './db.js';
-import { config, COVERS, economy, handleProblem, PREMIUM_AVATARS, PROFESSIONS, today } from './config.js';
+import { config, COVERS, economy, handleProblem, PREMIUM_AVATARS, PROFESSIONS, ROOM_NAME, ROOM_RULES, ROOM_THEMES, today } from './config.js';
 import { getUser, loginDev, loginWithFirebase, publicUser, userFromToken } from './auth.js';
 import * as wallet from './wallet.js';
 import { checkout, confirmPayment, payProvider } from './payments.js';
@@ -13,6 +13,7 @@ import { adminRoutes } from './admin.js';
 import { addPhoto, readPhoto, removePhotos, usePhoto } from './photos.js';
 import { coupleOf, cpRoutes, endCouples, familyRoutes, isBlocked as blocked, leaveFamily, topCouples, topFamilies } from './social.js';
 import { move } from './wallet.js';
+import { findPeople, world } from './discover.js';
 
 const MIN_AGE = 18;
 const parse = (schema, body) => {
@@ -108,6 +109,7 @@ export function createRoutes({ io, rooms, games }) {
       run('DELETE FROM follows WHERE user_id = ? OR target_id = ?', id, id);
       run('DELETE FROM blocks WHERE user_id = ? OR target_id = ?', id, id);
       run('DELETE FROM notifications WHERE user_id = ?', id);
+      run('DELETE FROM room_visits WHERE user_id = ?', id); run('DELETE FROM room_members WHERE user_id = ?', id);
     });
     io.in(`user:${id}`).disconnectSockets(true);
     res.json({ ok: true });
@@ -126,26 +128,32 @@ export function createRoutes({ io, rooms, games }) {
 
   // ---- People ----
   r.get('/users', (req, res) => {
-    const q = String(req.query.q || '').trim();
-    const rows = q
-      ? all("SELECT * FROM users WHERE deleted = 0 AND banned = 0 AND onboarded = 1 AND (elu_id = ? OR handle = ? OR name LIKE ? ESCAPE '\\') ORDER BY verified_until > ? DESC LIMIT 30", q, q.replace(/^@/, '').toLowerCase(), `%${q.replace(/[\\%_]/g, '\\$&')}%`, Date.now())
-      : all('SELECT * FROM users WHERE deleted = 0 AND banned = 0 AND onboarded = 1 AND id != ? ORDER BY id DESC LIMIT 30', req.user.id);
-    res.json(rows.map(publicUser));
+    res.json(findPeople(req.user.id, req.query.q));
+  });
+  r.get('/world', (req, res) => res.json(world(req.user.id, String(req.query.country || ''))));
+  r.get('/search', (req, res) => {
+    const q = String(req.query.q || '').trim().slice(0, 40);
+    res.json({ people: findPeople(req.user.id, q), rooms: q ? rooms.list({ q, userId: req.user.id }) : [] });
   });
   r.get('/users/:id', (req, res) => {
     const u = target(req.params.id);
     res.json({
       ...publicUser(u), link: u.link, cover: u.cover, cp: coupleOf(u.id), posts: one('SELECT COUNT(*) AS n FROM moments WHERE user_id = ?', u.id).n,
       followers: one('SELECT COUNT(*) AS n FROM follows WHERE target_id = ?', u.id).n, following: one('SELECT COUNT(*) AS n FROM follows WHERE user_id = ?', u.id).n,
+      friends: one('SELECT COUNT(*) AS n FROM follows f JOIN follows g ON g.user_id = f.target_id AND g.target_id = f.user_id WHERE f.user_id = ?', u.id).n,
       gifts: one("SELECT COUNT(*) AS n FROM ledger WHERE user_id = ? AND kind = 'gift_received'", u.id).n,
       isFollowing: !!one('SELECT 1 FROM follows WHERE user_id = ? AND target_id = ?', req.user.id, u.id),
       isBlocked: !!one('SELECT 1 FROM blocks WHERE user_id = ? AND target_id = ?', req.user.id, u.id),
       moments: moments('m.user_id = ?', req.user.id, u.id),
     });
   });
+  // Friends are people who follow each other.
+  const FRIENDS = 'follows f JOIN follows g ON g.user_id = f.target_id AND g.target_id = f.user_id';
   r.get('/users/:id/:list', (req, res) => {
-    const [a, b] = req.params.list === 'followers' ? ['user_id', 'target_id'] : ['target_id', 'user_id'];
-    res.json(all(`SELECT u.* FROM follows f JOIN users u ON u.id = f.${a} WHERE f.${b} = ? LIMIT 200`, Number(req.params.id)).map(publicUser));
+    const id = Number(req.params.id);
+    const from = { friends: `${FRIENDS} JOIN users u ON u.id = f.target_id WHERE f.user_id = ?`, followers: 'follows f JOIN users u ON u.id = f.user_id WHERE f.target_id = ?', following: 'follows f JOIN users u ON u.id = f.target_id WHERE f.user_id = ?' }[req.params.list];
+    if (!from) throw new AppError('Not found', 404);
+    res.json(all(`SELECT u.* FROM ${from} LIMIT 200`, id).map(publicUser));
   });
   r.post('/users/:id/follow', (req, res) => {
     const u = target(req.params.id);
@@ -173,13 +181,16 @@ export function createRoutes({ io, rooms, games }) {
   });
 
   // ---- Rooms ----
-  r.get('/rooms', (req, res) => res.json(rooms.list({ category: req.query.category, q: req.query.q, mine: !!req.query.mine, following: !!req.query.following, country: req.query.country, sort: req.query.sort, userId: req.user.id })));
+  r.get('/rooms', (req, res) => res.json(rooms.list({ category: req.query.category, q: req.query.q, country: req.query.country, sort: req.query.sort, userId: req.user.id })));
+  r.get('/rooms/mine', (req, res) => res.json(rooms.mine(req.user.id)));
+  r.get('/rooms/suggested', (req, res) => res.json(rooms.suggested(req.user.id)));
   r.get('/home', (req, res) => {
     const top = all("SELECT user_id, SUM(ABS(delta)) AS score FROM ledger WHERE kind = 'gift_sent' AND created_at > ? GROUP BY user_id ORDER BY score DESC LIMIT 3", Date.now() - 7 * 864e5);
     res.json({ ...rooms.home(req.user.id), top: top.map((x) => ({ user: publicUser(getUser(x.user_id)), score: x.score })), couple: topCouples(1)[0] || null, families: topFamilies(3) });
   });
   r.post('/rooms', (req, res) => {
-    const b = parse({ title: text(40, 'Room name'), category: z.enum(CATEGORIES), emoji: text(16, 'Icon'), password: z.string().max(32).optional(), photo: z.string().max(40).optional() }, req.body);
+    const b = parse({ title: text(ROOM_NAME, 'Room name'), category: z.enum(CATEGORIES).default('chat'), emoji: text(16, 'Icon').default('💬'),
+      rules: z.string().trim().max(ROOM_RULES, `Use ${ROOM_RULES} letters or fewer for the rules`).optional(), country: z.string().max(40).optional(), theme: z.enum(ROOM_THEMES).optional(), password: z.string().max(32).optional(), photo: z.string().max(40).optional() }, req.body);
     res.json({ id: rooms.create(req.user, b) });
   });
 

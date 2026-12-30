@@ -73,6 +73,9 @@ CREATE INDEX IF NOT EXISTS family_members_family ON family_members(family_id);
 CREATE TABLE IF NOT EXISTS couples (id INTEGER PRIMARY KEY, a INTEGER NOT NULL, b INTEGER NOT NULL, status TEXT NOT NULL, created_at INTEGER NOT NULL);
 CREATE TABLE IF NOT EXISTS photos (id TEXT PRIMARY KEY, user_id INTEGER NOT NULL, data TEXT NOT NULL, created_at INTEGER NOT NULL);
 CREATE INDEX IF NOT EXISTS photos_user ON photos(user_id);
+CREATE TABLE IF NOT EXISTS room_visits (user_id INTEGER NOT NULL, room_id INTEGER NOT NULL, at INTEGER NOT NULL, PRIMARY KEY (user_id, room_id));
+CREATE TABLE IF NOT EXISTS room_members (user_id INTEGER NOT NULL, room_id INTEGER NOT NULL, at INTEGER NOT NULL, PRIMARY KEY (user_id, room_id));
+CREATE INDEX IF NOT EXISTS room_members_room ON room_members(room_id);
 CREATE TABLE IF NOT EXISTS admin_log (id INTEGER PRIMARY KEY, admin_id INTEGER NOT NULL, action TEXT NOT NULL, created_at INTEGER NOT NULL);
 `);
 
@@ -85,7 +88,11 @@ export const tx = (fn) => db.transaction(fn).immediate();
 
 // Columns added after the first release, so older databases keep working.
 const have = new Set(all("SELECT name FROM pragma_table_info('users')").map((c) => c.name));
-if (!all("SELECT name FROM pragma_table_info('rooms')").some((c) => c.name === 'photo')) db.exec("ALTER TABLE rooms ADD COLUMN photo TEXT NOT NULL DEFAULT ''");
+for (const [table, columns] of Object.entries({ rooms: ['photo', 'rules', 'country', 'theme'], gifts: ['gift', 'qty'] })) {
+  const old = new Set(all('SELECT name FROM pragma_table_info(?)', table).map((c) => c.name));
+  for (const c of columns) if (!old.has(c)) db.exec(`ALTER TABLE ${table} ADD COLUMN ${c} ${c === 'qty' ? 'INTEGER NOT NULL DEFAULT 1' : "TEXT NOT NULL DEFAULT ''"}`);
+}
+db.exec('CREATE INDEX IF NOT EXISTS gifts_room ON gifts(room_id, created_at)');
 for (const [name, type] of [['gender', "TEXT NOT NULL DEFAULT ''"], ['invited_by', 'INTEGER'], ['handle', 'TEXT'], ['profession', "TEXT NOT NULL DEFAULT ''"], ['link', "TEXT NOT NULL DEFAULT ''"], ['cover', "TEXT NOT NULL DEFAULT 'aqua'"],
   ['verified_until', 'INTEGER NOT NULL DEFAULT 0'], ['verify_blocked', 'INTEGER NOT NULL DEFAULT 0']]) if (!have.has(name)) db.exec(`ALTER TABLE users ADD COLUMN ${name} ${type}`);
 db.exec('CREATE UNIQUE INDEX IF NOT EXISTS users_handle ON users(handle)');

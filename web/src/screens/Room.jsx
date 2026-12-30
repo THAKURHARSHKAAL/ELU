@@ -5,7 +5,7 @@ import { SERVER } from '../api.js';
 import { useApp } from '../store.jsx';
 import { Amount, Avatar, Empty, Go, Name, Page, ReportSheet, Sheet, Tick, UserRow, fmt } from '../ui.jsx';
 import { NewGame } from './Games.jsx';
-import { RoomPhoto } from './Home.jsx';
+import { RoomCountry, RoomPhoto, ThemePick } from './CreateRoom.jsx';
 
 export function RoomScreen() {
   const id = Number(useParams().id), nav = useNavigate();
@@ -31,7 +31,7 @@ function Clock({ endsAt, offset }) {
 
 function Live() {
   const nav = useNavigate();
-  const { me, config, room, audio, seat, emit, setMic, leaveRoom, unblockAudio, say, attempt } = useApp();
+  const { me, config, room, audio, seat, emit, setMic, leaveRoom, toggleMember, unblockAudio, say, attempt } = useApp();
   const { state: r, chat, gift } = room, host = r.hostId === me.id;
   const [sheet, setSheet] = useState(null), [text, setText] = useState('');
   const log = useRef(null), pkOffset = useRef({});
@@ -57,10 +57,11 @@ function Live() {
   const close = () => setSheet(null);
   const total = r.pk ? r.pk.a + r.pk.b : 0;
   return (
-    <main className="live">
+    <main className={`live th-${r.theme}`}>
       <header>
         <button className="icon" onClick={() => nav('/')} aria-label="Minimise room"><ChevronDown /></button>
-        <div><h1>{r.emoji} {r.title}</h1><small>ID {r.code} <span className="heat"><Flame size={13} fill="currentColor" />{fmt(r.heat)}</span></small></div>
+        <div><h1>{r.emoji} {r.title}</h1><small>Lv {r.level} <span className="heat"><Flame size={13} fill="currentColor" />{fmt(r.heat)}</span></small></div>
+        {!host && <Go className={`pill join ${room.member ? 'in' : ''}`} aria-pressed={room.member} onClick={async () => { say(await toggleMember() ? 'Joined. Find this room under Mine' : 'You left this room’s members'); }}>{room.member ? 'Joined' : 'Join'}</Go>}
         <button className="pill" onClick={() => setSheet({ members: true })} aria-label={`${r.members.length} people here`}><Users size={16} />{r.members.length}</button>
         <button className="icon" onClick={() => setSheet(host ? { settings: true } : { report: ['room', r.id] })} aria-label={host ? 'Room settings' : 'Report room'}>{host ? <Settings /> : <Flag />}</button>
         <button className="icon leave" onClick={() => { leaveRoom(); nav('/', { replace: true }); }} aria-label="Leave room"><PhoneOff /></button>
@@ -71,6 +72,7 @@ function Live() {
         <span><b>{fmt(r.pk.a)}</b></span><i>{r.pk.over ? 'Ended' : <Clock endsAt={r.pk.endsAt} offset={pkOffset.current.off} />}</i><span><b>{fmt(r.pk.b)}</b></span></div>}
       <section className="seats" aria-label="Seats">{r.seats.map((_, i) => renderSeat(i))}</section>
       <ol className="log" ref={log} aria-label="Room chat">
+        {r.rules && <li className="rules"><b>Room rules</b> {r.rules}</li>}
         {chat.filter((m) => !m.user || !me.blocked.includes(m.user.id)).map((m) => <li key={m.id} className={m.system ? 'sys' : m.gift ? 'gift' : ''}>
           {m.system ? m.text : m.gift ? <><b>{m.user.name}</b> sent {m.gift.icon} {m.gift.name}{m.gift.qty > 1 && ` ×${m.gift.qty}`} to <b>{m.to.name}</b></>
             : m.game ? <><b>{m.user.name}</b> opened {m.game.name}{m.game.stake > 0 && <> for <Amount kind="coins" n={m.game.stake} size={13} /></>} {m.user.id !== me.id && <Go className="pill go" onClick={async () => { await emit('game:join', { id: m.game.id }); nav('/play'); }}>Join</Go>}</>
@@ -99,7 +101,7 @@ function Live() {
           {picked.id !== me.id && <button className="btn ghost" onClick={() => setSheet({ report: ['user', picked.id] })}>Report</button>}
         </div>
       </Sheet>}
-      {sheet?.members && <Sheet title={`${r.members.length} here`} onClose={close}><Go onClick={share}><Share2 size={18} />Invite friends</Go><div className="list">{r.members.map((m) => <button key={m.id} className="row row-main" onClick={() => setSheet({ user: m.id })}><Avatar user={m} /><span><Name user={m} /><small>{m.id === r.hostId ? 'Host' : `ID ${m.eluId}`}</small></span></button>)}</div></Sheet>}
+      {sheet?.members && <Sheet title={`${r.members.length} here`} onClose={close}><p className="muted">Room ID {r.code}, level {r.level}</p><Go onClick={share}><Share2 size={18} />Invite friends</Go><div className="list">{r.members.map((m) => <button key={m.id} className="row row-main" onClick={() => setSheet({ user: m.id })}><Avatar user={m} /><span><Name user={m} /><small>{m.id === r.hostId ? 'Host' : `ID ${m.eluId}`}</small></span></button>)}</div></Sheet>}
       {sheet?.gift !== undefined && <GiftSheet to={sheet.gift} onClose={close} />}
       {sheet?.game && <Sheet title="Play with the room" onClose={close}><NewGame inRoom /></Sheet>}
       {sheet?.report && <ReportSheet type={sheet.report[0]} id={sheet.report[1]} onClose={close} />}
@@ -126,14 +128,16 @@ function GiftSheet({ to, onClose }) {
   );
 }
 function SettingsSheet({ r, onClose }) {
-  const { emit, say } = useApp(), [title, setTitle] = useState(r.title), [lock, setLock] = useState(r.locked), [password, setPw] = useState(''), [photo, setPhoto] = useState(r.photo);
+  const { emit, say } = useApp(), [title, setTitle] = useState(r.title), [lock, setLock] = useState(r.locked), [password, setPw] = useState(''), [photo, setPhoto] = useState(r.photo), [rules, setRules] = useState(r.rules), [country, setCountry] = useState(r.country), [theme, setTheme] = useState(r.theme);
   return (
     <Sheet title="Room settings" onClose={onClose}>
-      <label>Name<input value={title} maxLength="40" onChange={(e) => setTitle(e.target.value)} /></label>
+      <label>Name<input value={title} maxLength={Math.max(24, r.title.length)} onChange={(e) => setTitle(e.target.value)} /></label>
       <RoomPhoto value={photo} onChange={setPhoto} />
+      <label>Rules<textarea rows="2" maxLength="100" value={rules} onChange={(e) => setRules(e.target.value)} /></label>
+      <ThemePick value={theme} onChange={setTheme} /><RoomCountry value={country} onChange={setCountry} />
       <label className="check"><input type="checkbox" checked={lock} onChange={(e) => setLock(e.target.checked)} />Lock with a password</label>
       {lock && <label>{r.locked ? 'New password (leave empty to keep)' : 'Password'}<input value={password} maxLength="32" onChange={(e) => setPw(e.target.value)} autoComplete="off" /></label>}
-      <Go disabled={lock && !r.locked && !password} onClick={async () => { await emit('room:settings', { title, photo, ...(!lock ? { password: '' } : password && { password }) }); say('Saved'); onClose(); }}>Save</Go>
+      <Go disabled={lock && !r.locked && !password} onClick={async () => { await emit('room:settings', { title, photo, rules, country, theme, ...(!lock ? { password: '' } : password && { password }) }); say('Saved'); onClose(); }}>Save</Go>
       <Go className="btn ghost" onClick={async () => { await emit('room:pk', { start: !r.pk }); onClose(); }}><Swords size={18} />{r.pk ? 'End PK battle' : 'Start PK battle, 3 min'}</Go>
       <Go className="btn danger" onClick={async () => { if (confirm('Close this room for everyone?')) await emit('room:close'); }}>Close room</Go>
     </Sheet>

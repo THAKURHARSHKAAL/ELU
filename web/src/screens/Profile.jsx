@@ -1,16 +1,18 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
-import { BadgeCheck, Briefcase, ChevronRight, Copy, Crown, Ellipsis, Heart, Link as LinkIcon, Search, Settings as Cog, Share2, Shield, ShoppingBag, Trophy, Users, Wallet as WalletIcon } from 'lucide-react';
+import { BadgeCheck, Bell, Briefcase, ChevronRight, Copy, Crown, Ellipsis, Heart, Link as LinkIcon, Moon, Search, Settings as Cog, Share2, Shield, ShoppingBag, Smartphone, Sun, Trophy, Users, Wallet as WalletIcon } from 'lucide-react';
 import { TEST_BUILD, api, choose, post, session } from '../api.js';
 import { signOut } from '../login.js';
 import { useApp } from '../store.jsx';
-import { Amount, Avatar, Empty, Face, Go, Loaded, Page, ReportSheet, Sheet, Tick, UserRow, fmt, useLoad } from '../ui.jsx';
+import { Amount, Avatar, Face, Go, Loaded, Name, Page, ReportSheet, Sheet, Tick, UserRow, fmt, useLoad } from '../ui.jsx';
 import { character } from '../characters.js';
 import { flag } from '../countries.js';
 import { Character3D } from '../Character3D.jsx';
 import { ProfileForm } from './Login.jsx';
 import { Moment } from './Moments.jsx';
 import { FamilyTag, Pair } from './Social.jsx';
+import { forget } from '../recent.js';
+import { getTheme, setTheme } from '../theme.js';
 
 function Card({ u, children }) {
   const { say } = useApp(), [list, setList] = useState(null), [tick, setTick] = useState(false);
@@ -46,29 +48,49 @@ function Insights() {
   const load = useLoad('/me/insights');
   return load.data && <section className="insights"><h2>Your last 7 days</h2><dl>{[['Gifts', load.data.gifts], ['Beans earned', load.data.beans], ['Posts', load.data.posts], ['Likes, all time', load.data.likes]].map(([k, v]) => <div key={k}><dd>{fmt(v)}</dd><dt>{k}</dt></div>)}</dl></section>;
 }
-export function MyProfile() {
-  const { me, say, config } = useApp(), load = useLoad(`/users/${me.id}`);
+const SHORTCUTS = [['/wallet', 'Wallet', WalletIcon], ['/verified', 'Verified', BadgeCheck], ['/store', 'Store', ShoppingBag], ['/cp', 'Couple', Heart]];
+/** The Me tab. */
+export function Me() {
+  const { me, say, config } = useApp(), load = useLoad(`/users/${me.id}`), [list, setList] = useState(''), c = load.data;
+  const copy = () => navigator.clipboard.writeText(me.eluId).then(() => say('ELU ID copied'), () => say('Couldn’t copy. Your ID is ' + me.eluId, 'error'));
   const invite = async () => {
     const text = `Join me on ELU. Use my invitation code ${me.eluId} and we both get free coins.`;
     if (navigator.share) await navigator.share({ text }).catch(() => {}); else { await navigator.clipboard.writeText(text); say('Invitation copied'); }
   };
-  const links = [['/families', 'Family', Users], ['/cp', 'CP', Heart], ['/people', 'Find people', Search], ['/wallet', 'Wallet', WalletIcon, <Amount key="d" kind="diamonds" n={me.diamonds} />], ['/verified', me.verified ? 'Verified badge' : 'Get verified', BadgeCheck], ['/store', 'Store', ShoppingBag], ['/top', 'Rankings', Trophy], ['/settings', 'Settings', Cog], ...(me.role === 'admin' ? [['/admin', 'Admin', Shield]] : [])];
+  const rows = [['/alerts', 'Notifications', Bell, me.alerts > 0 && <em className="badge">{me.alerts}</em>], [me.family ? `/family/${me.family.id}` : '/families', 'Family', Users, me.family && <small>{me.family.emoji} {me.family.name}</small>], ['/top', 'Rankings', Trophy]];
+  const Row = ([to, label, Icon, extra]) => <Link key={to} className="row" to={to}><Icon size={21} /><b>{label}</b>{extra}<ChevronRight size={18} /></Link>;
   return (
-    <Page title={me.handle || 'Me'} actions={<Link className="icon" to="/settings" aria-label="Settings"><Cog /></Link>}>
-      <Loaded load={load}>{(u) => <><Card u={{ ...u, ...me, cp: u.cp }}><div className="grid2"><Link className="btn" to="/me/edit">Edit profile</Link><Link className="btn ghost" to="/moments">New post</Link></div></Card>
+    <Page className="me">
+      <header className="me-top"><Link to="/me/profile" className="row-main"><Avatar user={me} size={74} /><span><Name user={{ ...me, family: null }} /><small>See my profile and posts</small></span><ChevronRight size={20} /></Link>
+        <button className="pill" onClick={copy}>ID {me.eluId}<Copy size={14} /></button></header>
+      <div className="counts three">{[['friends', 'Friends'], ['following', 'Following'], ['followers', 'Followers']].map(([id, l]) => <button key={id} disabled={!c} onClick={() => setList(id)}><b>{c ? fmt(c[id]) : '–'}</b>{l}</button>)}</div>
+      <Link className="member" to="/store"><Crown size={34} /><span><b>{me.vip ? 'You’re a VIP member' : 'Become a VIP member'}</b><small>{me.vip ? `Until ${new Date(me.vipUntil).toLocaleDateString()}` : 'A crown by your name for 30 days'}</small></span><span className="btn small">{me.vip ? 'Renew' : 'See VIP'}</span></Link>
+      <nav className="shortcuts" aria-label="Shortcuts">{SHORTCUTS.map(([to, l, Icon]) => <Link key={to} to={to}><i><Icon size={24} /></i>{l}</Link>)}</nav>
+      <div className="list menu">
+        {rows.map(Row)}
+        <button className="row" onClick={invite}><Share2 size={21} /><b>Invite friends</b><small>You both get {config.economy.inviteCoins} coins</small><ChevronRight size={18} /></button>
+        {[['/settings', 'Settings', Cog], ...(me.role === 'admin' ? [['/admin', 'Admin', Shield]] : [])].map(Row)}
+      </div>
+      {list && <Sheet title={{ friends: 'Friends', following: 'Following', followers: 'Followers' }[list]} onClose={() => setList('')}>{list === 'friends' && <p className="muted">Friends are people who follow each other.</p>}<People1 path={`/users/${me.id}/${list}`} /></Sheet>}
+    </Page>
+  );
+}
+export function MyProfile() {
+  const { me } = useApp(), load = useLoad(`/users/${me.id}`);
+  return (
+    <Page title={me.handle || 'My profile'} back>
+      <Loaded load={load} skeleton="profile">{(u) => <><Card u={{ ...u, ...me, cp: u.cp }}><div className="grid2"><Link className="btn" to="/me/edit">Edit profile</Link><Link className="btn ghost" to="/moments">New post</Link></div></Card>
         {me.profession && <Insights />}
-        <button className="banner invite" onClick={invite}><span><b>Invite friends</b><small>Your code is {me.eluId}. You both get {config.economy.inviteCoins} coins</small></span><Share2 size={24} /></button>
-        <Posts list={u.moments} reload={load.reload} mine />
-        <div className="list menu">{links.map(([to, label, Icon, extra]) => <Link key={to} className="row" to={to}><Icon size={21} /><b>{label}</b>{extra}<ChevronRight size={18} /></Link>)}</div></>}</Loaded>
+        <Posts list={u.moments} reload={load.reload} mine /></>}</Loaded>
     </Page>
   );
 }
 export function Profile() {
   const { id } = useParams(), { me, refreshMe, say } = useApp(), load = useLoad(`/users/${id}`), [sheet, setSheet] = useState(''), nav = useNavigate();
-  useEffect(() => { if (Number(id) === me.id) nav('/me', { replace: true }); }, [id, me.id, nav]);
+  useEffect(() => { if (Number(id) === me.id) nav('/me/profile', { replace: true }); }, [id, me.id, nav]);
   return (
     <Page title={load.data?.handle || 'Profile'} back actions={load.data && <button className="icon" onClick={() => setSheet('more')} aria-label="More"><Ellipsis /></button>}>
-      <Loaded load={load}>{(u) => <><Card u={u}><div className="grid2">
+      <Loaded load={load} skeleton="profile">{(u) => <><Card u={u}><div className="grid2">
         <Go onClick={async () => { await post(`/users/${id}/follow`); await load.reload(); }} className={u.isFollowing ? 'btn ghost' : 'btn'} disabled={u.isBlocked}>{u.isFollowing ? 'Following' : 'Follow'}</Go>
         <Link className="btn ghost" to={`/chats/${id}`}>Message</Link></div></Card>
         <Posts list={u.moments} reload={load.reload} />
@@ -100,19 +122,13 @@ export function Verified() {
     </Page>
   );
 }
-export const EditProfile = () => { const nav = useNavigate(); return <Page title="Edit profile" back><ProfileForm onDone={() => nav('/me', { replace: true })} /></Page>; };
-export function People() {
-  const [q, setQ] = useState(''), [find, setFind] = useState('');
-  useEffect(() => { const t = setTimeout(() => setFind(q.trim()), 250); return () => clearTimeout(t); }, [q]);
-  const load = useLoad(`/users?q=${encodeURIComponent(find)}`);
-  return <Page title="Find people" back><div className="search"><Search size={18} /><input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Name, @username or ELU ID" aria-label="Search people" /></div>
-    <Loaded load={load}>{(l) => l.length ? <div className="list">{l.map((u) => <UserRow key={u.id} user={u}><Link className="btn small ghost" to={`/chats/${u.id}`}>Message</Link></UserRow>)}</div> : <Empty title="No one found"><p>Check the name or ask for their ELU ID.</p></Empty>}</Loaded></Page>;
-}
+export const EditProfile = () => { const nav = useNavigate(); return <Page title="Edit profile" back><ProfileForm onDone={() => nav('/me/profile', { replace: true })} /></Page>; };
 export function Settings() {
-  const { setMe } = useApp();
-  const out = async () => { await signOut(); session.set(null); setMe(null); };
+  const { me, setMe } = useApp(), [look, setLook] = useState(getTheme());
+  const out = async () => { forget(me.id); await signOut(); session.set(null); setMe(null); };
   return (
     <Page title="Settings" back><div className="stack">
+      <fieldset><legend>Appearance</legend><div className="looks">{[['light', 'Light', Sun], ['dark', 'Dark', Moon], ['auto', 'Same as phone', Smartphone]].map(([id, l, Icon]) => <button key={id} aria-pressed={look === id} onClick={() => { setTheme(id); setLook(id); }}><Icon size={22} />{l}</button>)}</div></fieldset>
       <p>Be kind, keep it legal, and don’t share personal details in rooms. Report anyone who breaks this.</p>
       <Go className="btn ghost" onClick={out}>Log out</Go>
       {TEST_BUILD && <button className="btn ghost" onClick={() => choose(null)}>Change demo or server</button>}

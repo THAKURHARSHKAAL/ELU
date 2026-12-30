@@ -28,9 +28,9 @@ export const Avatar = ({ user, size = 44, live }) => (
   </span>
 );
 /** Opens the phone's photo picker and hands back the uploaded photo's id. */
-export function PhotoButton({ onDone, children, className = 'btn ghost' }) {
+export function PhotoButton({ onDone, children, className = 'btn ghost', bare }) {
   const { attempt } = useApp(), [busy, setBusy] = useState(false);
-  return <label className={`${className} photo-btn`} aria-busy={busy}><Camera size={19} />{busy ? 'Uploading…' : children}
+  return <label className={`${className} photo-btn`} aria-busy={busy}>{!bare && <Camera size={19} />}{busy ? <span>Uploading…</span> : children}
     <input type="file" accept="image/*" disabled={busy} onChange={async (e) => { const file = e.target.files[0]; e.target.value = ''; if (!file) return; setBusy(true); await attempt(async () => onDone(await uploadPhoto(file))); setBusy(false); }} /></label>;
 }
 /** The paid verified badge. */
@@ -41,12 +41,13 @@ export const Name = ({ user }) => (
 const MONEY = { diamonds: Gem, beans: Bean, coins: Coins, stock: Gem };
 export const Amount = ({ kind, n, size = 16 }) => { const I = MONEY[kind]; return <span className={`amount ${kind}`}><I size={size} aria-label={kind} />{typeof n === 'string' ? n : fmt(n)}</span>; };
 
+export const useBack = () => { const nav = useNavigate(); return () => (window.history.state?.idx > 0 ? nav(-1) : nav('/')); };
 export function Page({ title, back, actions, children, className = '' }) {
-  const nav = useNavigate();
+  const goBack = useBack();
   return (
     <main className={`page ${className}`}>
       {title && <header className="top">
-        {back && <button className="icon" onClick={() => (window.history.state?.idx > 0 ? nav(-1) : nav('/'))} aria-label="Back"><ArrowLeft /></button>}
+        {back && <button className="icon" onClick={goBack} aria-label="Back"><ArrowLeft /></button>}
         <h1>{title}</h1><div className="actions">{actions}</div>
       </header>}
       {children}
@@ -76,17 +77,23 @@ export function Go({ onClick, children, className = 'btn', disabled, ...p }) {
 }
 export function useLoad(path, deps = []) {
   const [data, setData] = useState(null), [error, setError] = useState('');
-  const latest = useRef('');
+  const latest = useRef(''), shown = useRef('');
   const reload = useCallback(async () => {
     latest.current = path;
-    try { const d = await get(path); if (latest.current === path) { setData(d); setError(''); } } catch (e) { if (latest.current === path) setError(e.message); }
+    try { const d = await get(path); if (latest.current === path) { shown.current = path; setData(d); setError(''); } } catch (e) { if (latest.current === path) { if (shown.current !== path) setData(null); setError(e.message); } }
   }, [path]);
   useEffect(() => { reload(); }, [reload, ...deps]);
   return { data, error, reload, setData };
 }
-export function Loaded({ load, children }) {
+/** Grey shapes the size of what's coming, so the page doesn't jump. */
+const SHAPES = { rows: ['sk-row', 6], rooms: ['sk-row tall', 5], covers: ['sk-cover', 6], world: ['sk-row tall', 4], profile: ['sk-row', 5] };
+export function Skeleton({ kind = 'rows' }) {
+  const [shape, n] = SHAPES[kind], items = Array.from({ length: n }, (_, i) => <div key={i} className={shape}><i /><span><b /><b /></span></div>);
+  return <div className={`sk sk-${kind}`} role="status" aria-label="Loading">{(kind === 'world' || kind === 'profile') && <div className="sk-hero" />}{kind === 'covers' ? <div className="covers">{items}</div> : items}</div>;
+}
+export function Loaded({ load, children, skeleton }) {
   if (load.error && !load.data) return <Empty title="Couldn’t load this"><p>{load.error}</p><button className="btn" onClick={load.reload}>Try again</button></Empty>;
-  if (!load.data) return <div className="loading" role="status" aria-label="Loading" />;
+  if (!load.data) return <Skeleton kind={skeleton} />;
   return children(load.data);
 }
 export const Tabs = ({ value, onChange, items }) => (

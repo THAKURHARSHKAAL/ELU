@@ -40,6 +40,13 @@ export const PREMIUM_AVATARS = ['c:draco', 'c:nova'];
 const RESERVED = /^(elu|admin|support|help|official|moderator|staff|team|system)|elu[._]?(official|support|team|admin)/;
 export const handleProblem = (h) => (!/^[a-z0-9](?:[a-z0-9._]{1,18})[a-z0-9]$/.test(h) || /[._]{2}/.test(h) ? 'Usernames are 3 to 20 letters, numbers, dots or underscores' : RESERVED.test(h) ? 'This username is reserved' : '');
 
+export const ROOM_THEMES = ['ocean', 'dusk', 'forest', 'ember', 'night', 'berry'];
+export const ROOM_NAME = 24, ROOM_RULES = 100;
+/** A room's level, from all the diamonds ever gifted in it: 500 for level 2, 2,000 for level 3, 4,500 for level 4 and so on. */
+export const roomLevel = (diamonds) => Math.min(50, 1 + Math.floor(Math.sqrt(diamonds / 500)));
+/** Room heat. Gifts fade over a day and chat over half an hour; one person's chat counts once every 20 seconds. */
+export const HEAT = { person: 10, chat: 2, giftMs: 864e5, chatMs: 18e5, chatEveryMs: 2e4 };
+
 // ---- Economy. Change prices here; the app reads everything from the server. ----
 export const economy = {
   currency: 'INR',

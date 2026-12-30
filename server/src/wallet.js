@@ -27,7 +27,7 @@ export function sendGift(fromId, toId, giftId, qty, roomId = null) {
     const note = `${gift.name} ×${qty}`;
     move(fromId, 'diamonds', -cost, 'gift_sent', note);
     move(toId, 'beans', Math.floor(cost * economy.giftShare), 'gift_received', note);
-    run('INSERT INTO gifts (from_id, to_id, room_id, cost, created_at) VALUES (?,?,?,?,?)', fromId, toId, roomId, cost, Date.now());
+    run('INSERT INTO gifts (from_id, to_id, room_id, cost, gift, qty, created_at) VALUES (?,?,?,?,?,?,?)', fromId, toId, roomId, cost, gift.id, qty, Date.now());
     run('UPDATE users SET gift_sent = gift_sent + ? WHERE id = ?', cost, fromId);
     return { gift, qty, cost };
   });
