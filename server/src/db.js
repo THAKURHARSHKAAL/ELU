@@ -1,0 +1,103 @@
+import Database from 'better-sqlite3';
+import { mkdirSync } from 'node:fs';
+import { dirname } from 'node:path';
+import { config } from './config.js';
+
+if (config.dbPath !== ':memory:') mkdirSync(dirname(config.dbPath), { recursive: true });
+export const db = new Database(config.dbPath);
+db.pragma('journal_mode = WAL');
+db.pragma('foreign_keys = ON');
+
+db.exec(`
+CREATE TABLE IF NOT EXISTS users (
+  id INTEGER PRIMARY KEY, auth_uid TEXT NOT NULL UNIQUE, elu_id TEXT NOT NULL UNIQUE,
+  name TEXT NOT NULL DEFAULT '', avatar TEXT NOT NULL DEFAULT '🙂', bio TEXT NOT NULL DEFAULT '',
+  country TEXT NOT NULL DEFAULT '', birthdate TEXT, onboarded INTEGER NOT NULL DEFAULT 0,
+  role TEXT NOT NULL DEFAULT 'user' CHECK (role IN ('user','seller','admin')),
+  banned INTEGER NOT NULL DEFAULT 0, deleted INTEGER NOT NULL DEFAULT 0,
+  diamonds INTEGER NOT NULL DEFAULT 0 CHECK (diamonds >= 0),
+  beans INTEGER NOT NULL DEFAULT 0 CHECK (beans >= 0),
+  coins INTEGER NOT NULL DEFAULT 0 CHECK (coins >= 0),
+  stock INTEGER NOT NULL DEFAULT 0 CHECK (stock >= 0),
+  gift_sent INTEGER NOT NULL DEFAULT 0, vip_until INTEGER NOT NULL DEFAULT 0,
+  frame TEXT, last_daily TEXT, created_at INTEGER NOT NULL
+);
+CREATE TABLE IF NOT EXISTS ledger (
+  id INTEGER PRIMARY KEY, user_id INTEGER NOT NULL REFERENCES users(id), currency TEXT NOT NULL,
+  delta INTEGER NOT NULL, balance INTEGER NOT NULL, kind TEXT NOT NULL, note TEXT NOT NULL DEFAULT '', created_at INTEGER NOT NULL
+);
+CREATE INDEX IF NOT EXISTS ledger_user ON ledger(user_id, id);
+CREATE INDEX IF NOT EXISTS ledger_kind ON ledger(kind, created_at);
+CREATE TABLE IF NOT EXISTS orders (
+  id TEXT PRIMARY KEY, user_id INTEGER NOT NULL REFERENCES users(id), pack_id TEXT NOT NULL,
+  diamonds INTEGER NOT NULL, price INTEGER NOT NULL, currency TEXT NOT NULL, provider TEXT NOT NULL,
+  provider_ref TEXT, status TEXT NOT NULL DEFAULT 'pending', created_at INTEGER NOT NULL
+);
+CREATE TABLE IF NOT EXISTS withdrawals (
+  id INTEGER PRIMARY KEY, user_id INTEGER NOT NULL REFERENCES users(id), beans INTEGER NOT NULL, paise INTEGER NOT NULL,
+  method TEXT NOT NULL, account TEXT NOT NULL, status TEXT NOT NULL DEFAULT 'pending', created_at INTEGER NOT NULL
+);
+CREATE TABLE IF NOT EXISTS owned_items (user_id INTEGER NOT NULL, item_id TEXT NOT NULL, PRIMARY KEY (user_id, item_id));
+CREATE TABLE IF NOT EXISTS follows (user_id INTEGER NOT NULL, target_id INTEGER NOT NULL, PRIMARY KEY (user_id, target_id));
+CREATE INDEX IF NOT EXISTS follows_target ON follows(target_id);
+CREATE TABLE IF NOT EXISTS blocks (user_id INTEGER NOT NULL, target_id INTEGER NOT NULL, PRIMARY KEY (user_id, target_id));
+CREATE TABLE IF NOT EXISTS rooms (
+  id INTEGER PRIMARY KEY, code TEXT NOT NULL UNIQUE, title TEXT NOT NULL, category TEXT NOT NULL, emoji TEXT NOT NULL,
+  host_id INTEGER NOT NULL REFERENCES users(id), password TEXT, closed INTEGER NOT NULL DEFAULT 0, created_at INTEGER NOT NULL
+);
+CREATE TABLE IF NOT EXISTS messages (
+  id INTEGER PRIMARY KEY, from_id INTEGER NOT NULL, to_id INTEGER NOT NULL, text TEXT NOT NULL,
+  read INTEGER NOT NULL DEFAULT 0, created_at INTEGER NOT NULL
+);
+CREATE INDEX IF NOT EXISTS messages_from ON messages(from_id, to_id, id);
+CREATE INDEX IF NOT EXISTS messages_to ON messages(to_id, from_id, id);
+CREATE TABLE IF NOT EXISTS moments (id INTEGER PRIMARY KEY, user_id INTEGER NOT NULL, text TEXT NOT NULL, created_at INTEGER NOT NULL);
+CREATE TABLE IF NOT EXISTS moment_likes (moment_id INTEGER NOT NULL, user_id INTEGER NOT NULL, PRIMARY KEY (moment_id, user_id));
+CREATE TABLE IF NOT EXISTS notifications (
+  id INTEGER PRIMARY KEY, user_id INTEGER NOT NULL, text TEXT NOT NULL, link TEXT, read INTEGER NOT NULL DEFAULT 0, created_at INTEGER NOT NULL
+);
+CREATE INDEX IF NOT EXISTS notifications_user ON notifications(user_id, id);
+CREATE TABLE IF NOT EXISTS reports (
+  id INTEGER PRIMARY KEY, reporter_id INTEGER NOT NULL, target_type TEXT NOT NULL, target_id INTEGER NOT NULL,
+  reason TEXT NOT NULL, details TEXT NOT NULL DEFAULT '', status TEXT NOT NULL DEFAULT 'open', created_at INTEGER NOT NULL
+);
+CREATE TABLE IF NOT EXISTS games (
+  id TEXT PRIMARY KEY, type TEXT NOT NULL, stake INTEGER NOT NULL, players TEXT NOT NULL, status TEXT NOT NULL, created_at INTEGER NOT NULL
+);
+CREATE TABLE IF NOT EXISTS gifts (id INTEGER PRIMARY KEY, from_id INTEGER NOT NULL, to_id INTEGER NOT NULL, room_id INTEGER, cost INTEGER NOT NULL, created_at INTEGER NOT NULL);
+CREATE INDEX IF NOT EXISTS gifts_from ON gifts(from_id, created_at);
+CREATE INDEX IF NOT EXISTS gifts_time ON gifts(created_at, room_id);
+CREATE TABLE IF NOT EXISTS families (id INTEGER PRIMARY KEY, name TEXT NOT NULL UNIQUE COLLATE NOCASE, emoji TEXT NOT NULL, notice TEXT NOT NULL DEFAULT '', owner_id INTEGER NOT NULL, created_at INTEGER NOT NULL);
+CREATE TABLE IF NOT EXISTS family_members (user_id INTEGER PRIMARY KEY, family_id INTEGER NOT NULL, status TEXT NOT NULL, joined_at INTEGER NOT NULL);
+CREATE INDEX IF NOT EXISTS family_members_family ON family_members(family_id);
+CREATE TABLE IF NOT EXISTS couples (id INTEGER PRIMARY KEY, a INTEGER NOT NULL, b INTEGER NOT NULL, status TEXT NOT NULL, created_at INTEGER NOT NULL);
+CREATE TABLE IF NOT EXISTS photos (id TEXT PRIMARY KEY, user_id INTEGER NOT NULL, data TEXT NOT NULL, created_at INTEGER NOT NULL);
+CREATE INDEX IF NOT EXISTS photos_user ON photos(user_id);
+CREATE TABLE IF NOT EXISTS room_visits (user_id INTEGER NOT NULL, room_id INTEGER NOT NULL, at INTEGER NOT NULL, PRIMARY KEY (user_id, room_id));
+CREATE TABLE IF NOT EXISTS room_members (user_id INTEGER NOT NULL, room_id INTEGER NOT NULL, at INTEGER NOT NULL, PRIMARY KEY (user_id, room_id));
+CREATE INDEX IF NOT EXISTS room_members_room ON room_members(room_id);
+CREATE TABLE IF NOT EXISTS admin_log (id INTEGER PRIMARY KEY, admin_id INTEGER NOT NULL, action TEXT NOT NULL, created_at INTEGER NOT NULL);
+`);
+
+const cache = new Map();
+const prep = (sql) => cache.get(sql) || (cache.set(sql, db.prepare(sql)), cache.get(sql));
+export const one = (sql, ...a) => prep(sql).get(...a);
+export const all = (sql, ...a) => prep(sql).all(...a);
+export const run = (sql, ...a) => prep(sql).run(...a);
+export const tx = (fn) => db.transaction(fn).immediate();
+
+// Columns added after the first release, so older databases keep working.
+const have = new Set(all("SELECT name FROM pragma_table_info('users')").map((c) => c.name));
+for (const [table, columns] of Object.entries({ rooms: ['photo', 'rules', 'country', 'theme'], gifts: ['gift', 'qty'] })) {
+  const old = new Set(all('SELECT name FROM pragma_table_info(?)', table).map((c) => c.name));
+  for (const c of columns) if (!old.has(c)) db.exec(`ALTER TABLE ${table} ADD COLUMN ${c} ${c === 'qty' ? 'INTEGER NOT NULL DEFAULT 1' : "TEXT NOT NULL DEFAULT ''"}`);
+}
+db.exec('CREATE INDEX IF NOT EXISTS gifts_room ON gifts(room_id, created_at)');
+for (const [name, type] of [['gender', "TEXT NOT NULL DEFAULT ''"], ['invited_by', 'INTEGER'], ['handle', 'TEXT'], ['profession', "TEXT NOT NULL DEFAULT ''"], ['link', "TEXT NOT NULL DEFAULT ''"], ['cover', "TEXT NOT NULL DEFAULT 'aqua'"],
+  ['verified_until', 'INTEGER NOT NULL DEFAULT 0'], ['verify_blocked', 'INTEGER NOT NULL DEFAULT 0']]) if (!have.has(name)) db.exec(`ALTER TABLE users ADD COLUMN ${name} ${type}`);
+db.exec('CREATE UNIQUE INDEX IF NOT EXISTS users_handle ON users(handle)');
+
+/** An error whose message is safe to show to the user. */
+export class AppError extends Error {
+  constructor(message, status = 400) { super(message); this.status = status; }
+}

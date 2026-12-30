@@ -1,0 +1,11 @@
+{
+  "name": "elu",
+  "private": true,
+  "workspaces": ["server", "web"],
+  "scripts": {
+    "dev": "npm run build -w web && npm start -w server",
+    "build": "npm run build -w web",
+    "start": "npm start -w server",
+    "test": "npm test -w server"
+  }
+}

@@ -1,0 +1,29 @@
+import { Sheet } from './ui.jsx';
+
+// First drafts. A lawyer should check them, and the contact details must be filled in, before ELU is published.
+const TEXT = {
+  terms: ['Terms of Service', [
+    ['Who can use ELU', 'You must be 18 or older. One person, one account. Don’t pretend to be someone else.'],
+    ['Be decent', 'No abuse, hate, sexual content, threats, scams or spam, in rooms, chats, photos, names or anywhere else. We can remove content and suspend accounts that break this.'],
+    ['Your content', 'What you post stays yours. You let ELU show it to other people so the app can work.'],
+    ['Diamonds, beans and coins', 'Diamonds are bought and spent inside ELU. Beans come from gifts and can be cashed out once we have checked the request. Coins are free, only for games, and are never worth money.'],
+    ['Paid badges', 'VIP and the verified badge last for the days shown and don’t renew by themselves. The verified badge doesn’t prove who someone is.'],
+  ]],
+  privacy: ['Privacy Policy', [
+    ['What we keep', 'Your login ID, name, photo or character, country, gender if you choose to share it, date of birth, posts, chats, gifts and payments.'],
+    ['Who sees it', 'People on ELU see your profile, posts and what you say in rooms. Nobody else sees your date of birth. Private chats are not end-to-end encrypted.'],
+    ['Voice', 'Room voice is passed on live. ELU does not record it.'],
+    ['Who helps us run ELU', 'Google Firebase for login, LiveKit for voice and Razorpay for payments.'],
+    ['Deleting your account', 'Settings, then Delete account, removes your profile, photos, posts and chats. We keep money records because accounting rules ask for them.'],
+  ]],
+  help: ['Having problems?', [
+    ['Google, Facebook or X closes without logging in', 'Check your internet, then try again. In a browser, allow pop-ups for ELU.'],
+    ['The SMS code doesn’t arrive', 'Check the country code and number, and wait a minute before asking again. Too many tries can block SMS for a few hours.'],
+    ['I forgot my email password', 'Tap the email button, enter your email, then tap Forgot password.'],
+    ['I see a new, empty profile', 'You probably used another login last time. Log out and pick the one you used first.'],
+  ]],
+};
+export function Legal({ page, onClose }) {
+  const [title, parts] = TEXT[page];
+  return <Sheet title={title} onClose={onClose}>{parts.map(([h, t]) => <div key={h}><b>{h}</b><p>{t}</p></div>)}</Sheet>;
+}

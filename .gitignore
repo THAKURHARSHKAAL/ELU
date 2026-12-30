@@ -1,0 +1,13 @@
+node_modules/
+dist/
+dist-test/
+.env
+data/
+*.db
+*.db-shm
+*.db-wal
+google-services.json
+*.keystore
+*.jks
+local.properties
+.gradle/
