@@ -25,6 +25,6 @@ export function usePhoto(userId, id) {
 }
 export function removePhotos(userId) {
   run('DELETE FROM photos WHERE user_id = ?', userId);
-  run("UPDATE users SET avatar = 'c:miko' WHERE id = ? AND avatar LIKE 'p:%'", userId);
+  run("UPDATE users SET avatar = 'c:meera' WHERE id = ? AND avatar LIKE 'p:%'", userId);
   run("UPDATE rooms SET photo = '' WHERE host_id = ?", userId);
 }

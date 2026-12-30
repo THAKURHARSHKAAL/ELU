@@ -1,12 +1,13 @@
 import { createRoot } from 'react-dom/client';
 import { BrowserRouter, Link, Navigate, NavLink, Route, Routes, useLocation, useNavigate } from 'react-router-dom';
-import { useEffect, useState } from 'react';
+import { Suspense, lazy, useEffect, useState } from 'react';
 import { Gamepad2, House, MessageCircle, Mic, MicOff, Sparkles, UserRound, PhoneOff } from 'lucide-react';
 import '@fontsource-variable/baloo-2';
-import '@fontsource-variable/figtree';
+import '@fontsource-variable/fredoka';
+import '@fontsource-variable/nunito';
 import './style.css';
 import { AppProvider, useApp } from './store.jsx';
-import { Empty, Go } from './ui.jsx';
+import { Empty, Go, Sheet, Skeleton } from './ui.jsx';
 import { Login, Setup } from './screens/Login.jsx';
 import { Home } from './screens/Home.jsx';
 import { RoomScreen } from './screens/Room.jsx';
@@ -15,15 +16,17 @@ import { Play } from './games/Play.jsx';
 import { Moments } from './screens/Moments.jsx';
 import { Chats, Chat, Alerts } from './screens/Chats.jsx';
 import { EditProfile, Me, MyProfile, Profile, Settings, Verified } from './screens/Profile.jsx';
-import { Leaderboard, Store, Wallet } from './screens/Wallet.jsx';
+import { Leaderboard, Wallet } from './screens/Wallet.jsx';
+import { Pass, Store, Vip } from './screens/Store.jsx';
+import { Arcade } from './games/Arcade.jsx';
 import { Couples, Families, Family } from './screens/Social.jsx';
-import { Admin } from './screens/Admin.jsx';
 import { Opening } from './screens/Opening.jsx';
 import { TestStart } from './screens/TestStart.jsx';
 import { Search } from './screens/Search.jsx';
 import { TEST_BUILD, choose, chosen } from './api.js';
 import { setNight } from './theme.js';
 
+const Panel = import.meta.env.VITE_PANEL !== '0' ? lazy(() => import('./panel/Panel.jsx')) : null;
 const NAV = [['/', 'Rooms', House], ['/games', 'Games', Gamepad2], ['/moments', 'Moments', Sparkles], ['/chats', 'Chats', MessageCircle], ['/me', 'Me', UserRound]];
 
 function Dock() {
@@ -35,7 +38,7 @@ function Dock() {
       {game && game.status !== 'done' && <Link to="/play" className="mini"><Gamepad2 size={20} /><b>{game.status === 'waiting' ? 'Waiting for players' : myTurn ? 'Your turn' : 'Game in progress'}</b><span>Open</span></Link>}
       {room && <div className="mini">
         <Link to={`/room/${room.state.id}`}><i>{room.state.emoji}</i><b>{room.state.title}</b></Link>
-        {seat && <Go className="icon" onClick={() => setMic(!audio.mic)} aria-label={audio.mic ? 'Mute' : 'Unmute'}>{audio.mic ? <Mic /> : <MicOff />}</Go>}
+        {seat && <Go className="icon" disabled={audio.state !== 'on' && !audio.mic} onClick={() => setMic(!audio.mic)} aria-label={audio.mic ? 'Mute' : 'Unmute'}>{audio.mic ? <Mic /> : <MicOff />}</Go>}
         <button className="icon" onClick={leaveRoom} aria-label="Leave room"><PhoneOff /></button>
       </div>}
       <nav aria-label="Main">{NAV.map(([to, label, Icon]) => (
@@ -43,6 +46,17 @@ function Dock() {
       ))}</nav>
     </div>
   );
+}
+/** Before the phone asks for the microphone the first time, say why. */
+function MicSheet() {
+  const { askMic, setAskMic, setMic, config } = useApp();
+  if (!askMic) return null;
+  return <Sheet title="Turn on your microphone" onClose={() => setAskMic(false)}>
+    <div className="mic-why"><i><Mic size={34} /></i><p>ELU uses your microphone so people in the room can hear you. It’s only on while you’re in a seat and the mic button is lit. ELU doesn’t record rooms.</p></div>
+    {config.voice === 'demo' && <p className="notice">This is the demo on your phone. Your mic opens and your ring lights up, but nobody else can hear you.</p>}
+    <Go onClick={async () => { localStorage.setItem('elu-mic', '1'); setAskMic(false); await setMic(true); }}>Continue</Go>
+    <button className="btn quiet" onClick={() => setAskMic(false)}>Not now</button>
+  </Sheet>;
 }
 // Popovers sit above open sheets.
 const showOnTop = (el) => { el?.showPopover?.(); };
@@ -61,7 +75,7 @@ function BackButton() {
 }
 function Shell() {
   const { config, me, fatal, boot, toast, online } = useApp(), { pathname } = useLocation();
-  useEffect(() => { window.scrollTo(0, 0); }, [pathname]);
+  useEffect(() => { window.scrollTo(0, 0); }, [pathname, me?.onboarded]);
   // The 3D opening plays after login and when the app starts on the home page.
   const [opened, setOpened] = useState(pathname !== '/');
   useEffect(() => { if (me === null) setOpened(false); }, [me]);
@@ -71,19 +85,20 @@ function Shell() {
   else if (!config || me === undefined) body = <div className="splash"><img src="/mascot.png" alt="ELU" width="140" /></div>;
   else if (!me) body = <Login />;
   else if (!me.onboarded) body = <Setup />;
+  else if (Panel && /^\/panel(\/|$)/.test(pathname)) body = <Suspense fallback={<main className="page"><Skeleton /></main>}><Routes><Route path="/panel/*" element={<Panel />} /></Routes></Suspense>;
   else body = (
     <div className="shell">
       <Routes>
         <Route path="/" element={<Home />} /><Route path="/room/:id" element={<RoomScreen />} />
-        <Route path="/games" element={<Games />} /><Route path="/games/spin" element={<Spin />} /><Route path="/play" element={<Play />} />
+        <Route path="/games" element={<Games />} /><Route path="/games/spin" element={<Spin />} /><Route path="/games/slash" element={<Arcade key="slash" type="slash" />} /><Route path="/games/match" element={<Arcade key="match" type="match" />} /><Route path="/play" element={<Play />} />
         <Route path="/moments" element={<Moments />} /><Route path="/chats" element={<Chats />} /><Route path="/chats/:id" element={<Chat />} />
         <Route path="/alerts" element={<Alerts />} /><Route path="/search" element={<Search />} />
         <Route path="/me" element={<Me />} /><Route path="/me/profile" element={<MyProfile />} /><Route path="/me/edit" element={<EditProfile />} /><Route path="/u/:id" element={<Profile />} />
-        <Route path="/wallet" element={<Wallet />} /><Route path="/store" element={<Store />} /><Route path="/cp" element={<Couples />} /><Route path="/families" element={<Families />} /><Route path="/family/:id" element={<Family />} /><Route path="/verified" element={<Verified />} /><Route path="/top" element={<Leaderboard />} />
-        <Route path="/settings" element={<Settings />} />{me.role === 'admin' && <Route path="/admin" element={<Admin />} />}
+        <Route path="/wallet" element={<Wallet />} /><Route path="/store" element={<Store />} /><Route path="/vip" element={<Vip />} /><Route path="/pass" element={<Pass />} /><Route path="/cp" element={<Couples />} /><Route path="/families" element={<Families />} /><Route path="/family/:id" element={<Family />} /><Route path="/verified" element={<Verified />} /><Route path="/top" element={<Leaderboard />} />
+        <Route path="/settings" element={<Settings />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
-      <Dock />
+      <Dock /><MicSheet />
       {!online && <div className="offline" role="status">Reconnecting…</div>}
     </div>
   );

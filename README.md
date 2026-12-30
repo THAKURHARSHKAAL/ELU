@@ -18,17 +18,18 @@ npm install
 npm run dev
 ```
 
-Open http://localhost:3000 and type any name. Type `admin` to get the admin screens. Buying is free in this test mode.
+Open http://localhost:3000 and type any name. Type `admin` to get the admin panel (Me > Admin panel, or /panel). Buying is free in this test mode.
 Open a second private window to be a second person.
 
-For voice, run a LiveKit test server too, then start ELU with its test keys:
+For voice, download the LiveKit server for your computer from https://github.com/livekit/livekit/releases, set `LIVEKIT_BIN` to the program (or put it in `~/dev/tools/livekit/`), then:
 
 ```
-docker run --rm -p 7880:7880 -p 7881:7881 -p 7882:7882/udp livekit/livekit-server:v1.9.11 --dev --bind 0.0.0.0
-LIVEKIT_URL=ws://localhost:7880 LIVEKIT_API_KEY=devkey LIVEKIT_API_SECRET=secret npm run dev
+npm run live
 ```
 
-`npm test` checks the money, room and game rules.
+It starts the voice server and ELU together and prints the address to type into ELU Test on phones on the same Wi-Fi. If Windows asks, allow both programs on private networks. A browser only allows the microphone on `localhost` or `https`, so on phones use the app.
+
+`npm test` checks the money, room, store, pass and game rules.
 
 ## Go live
 
@@ -39,19 +40,19 @@ You need a server (2 GB is enough to start) and a domain. Point `example.com` an
 3. **Admin.** Put your Google email in `ADMIN_EMAILS` and log in.
 4. **Backups.** Copy the `elu-data` volume every day. It holds everyone's balance.
 
-Prices, gifts, packs and cash-out rates are all in `server/src/config.js`. Money is in paise: `8900` is ₹89.
+Gifts, packs and cash-out rates are in `server/src/config.js`. Store items, VIP levels and the ELU Pass are in `server/src/catalog.js`. Money is in paise: `8900` is ₹89.
 
 ## Money
 
 | | How you get it | What it does | Turns into |
 | --- | --- | --- | --- |
-| Diamonds | Bought by card or from a seller | Gifts, VIP, avatar rings | Beans for the person you gift |
+| Diamonds | Bought by card or from a seller | Gifts, VIP, store items, Pass Plus | Beans for the person you gift |
 | Beans | Received gifts (half the diamond price) | Cash out or swap to diamonds | Money, after an admin pays it |
-| Coins | Free, daily | Game entry, Lucky Spin | Nothing, ever |
+| Coins | Free: daily, solo games, the ELU Pass | Game entry, Lucky Spin | Nothing, ever |
 
 Coins stay separate on purpose. If bought tokens could be staked in games and winnings cashed out, that is gambling and is illegal or licensed in many countries. Don't connect them without a lawyer.
 
-**Sellers:** Admin > Users > Manage > Make seller, then add Seller stock. The seller collects payment outside the app and sends diamonds by ELU ID. Payouts are also paid by hand: Admin > Payouts shows the details, and Mark as paid closes the request.
+**Sellers:** Admin panel > People > a person > Make seller, then add Seller stock. The seller collects payment outside the app and sends diamonds by ELU ID. Payouts are also paid by hand: Admin panel > Payouts shows the details, and Mark as paid closes the request.
 
 ## Android app
 
@@ -80,3 +81,13 @@ cd android && ./gradlew assembleDebug -PeluTest
 ```
 
 Run `npx cap sync android` afterwards to go back to the normal app. For voice on a phone, start ELU with `LIVEKIT_URL=ws://<your computer's address>:7880`. Never publish the test APK.
+
+## Admin panel
+
+At `/panel`, only for accounts with the admin role; the server checks this on every request. People (search by name or ELU ID, VIP days, verified badge, pass, inventory, balances, suspend), Inventory (prices, on sale or not), Rooms, Posts, Reports and Payouts. Everything admins do is logged.
+
+It is in the app for testing. To leave it out of the app, build with `VITE_PANEL=0`; the server can keep serving it on the website. In the on-phone demo everyone is an admin of their own demo.
+
+## ELU IDs
+
+Everyone gets a random ID like `#K7M2P9XQ` (no 0, O, 1, I or L). The 7-digit numbers from before still work in search, invitations and seller transfers.

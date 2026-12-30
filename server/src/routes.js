@@ -2,8 +2,13 @@ import { Router } from 'express';
 import { z } from 'zod';
 import { all, one, run, tx, AppError } from './db.js';
 import { config, COVERS, economy, handleProblem, PREMIUM_AVATARS, PROFESSIONS, ROOM_NAME, ROOM_RULES, ROOM_THEMES, today } from './config.js';
-import { getUser, loginDev, loginWithFirebase, publicUser, userFromToken } from './auth.js';
+import { getUser, loginDev, loginWithFirebase, publicUser, userByEluId, userFromToken } from './auth.js';
 import * as wallet from './wallet.js';
+import { buyItem, wear } from './store.js';
+import { itemOf, PREMIUM_THEMES } from './catalog.js';
+import { ownedItems, vipUntils } from './items.js';
+import { buyPass, onReward, passOf, progress } from './pass.js';
+import { arcadeBoard, finishArcade, startArcade } from './games/arcade.js';
 import { checkout, confirmPayment, payProvider } from './payments.js';
 import { voiceEnabled } from './voice.js';
 import { CATEGORIES } from './rooms.js';
@@ -30,6 +35,7 @@ export function createRoutes({ io, rooms, games }) {
     run('INSERT INTO notifications (user_id, text, link, created_at) VALUES (?,?,?,?)', userId, msg, link || null, Date.now());
     io.to(`user:${userId}`).emit('me:changed');
   };
+  onReward((id, msg) => notify(id, msg, '/pass'));
   const target = (id) => {
     const u = getUser(Number(id));
     if (!u || u.deleted) throw new AppError('User not found', 404);
@@ -52,9 +58,9 @@ export function createRoutes({ io, rooms, games }) {
   const me = (id) => {
     const u = getUser(id);
     return {
-      ...publicUser(u), name: u.name, onboarded: !!u.onboarded, diamonds: u.diamonds, beans: u.beans, coins: u.coins, stock: u.stock, vipUntil: u.vip_until, verifiedUntil: u.verified_until, link: u.link, cover: u.cover,
+      ...publicUser(u), name: u.name, onboarded: !!u.onboarded, diamonds: u.diamonds, beans: u.beans, coins: u.coins, stock: u.stock, vipUntil: Math.max(...vipUntils(u)), vipUntils: vipUntils(u), verifiedUntil: u.verified_until, link: u.link, cover: u.cover,
       dailyReady: u.last_daily !== today(),
-      items: all('SELECT item_id FROM owned_items WHERE user_id = ?', id).map((x) => x.item_id),
+      items: ownedItems(id),
       blocked: all('SELECT target_id FROM blocks WHERE user_id = ?', id).map((x) => x.target_id),
       unread: one('SELECT COUNT(*) AS n FROM messages WHERE to_id = ? AND read = 0', id).n,
       alerts: one('SELECT COUNT(*) AS n FROM notifications WHERE user_id = ? AND read = 0', id).n,
@@ -81,8 +87,8 @@ export function createRoutes({ io, rooms, games }) {
       if (!b.birthdate) throw new AppError('Enter your date of birth');
       const cutoff = new Date(); cutoff.setUTCFullYear(cutoff.getUTCFullYear() - MIN_AGE);
       if (new Date(b.birthdate) > cutoff) throw new AppError(`You must be ${MIN_AGE} or older to use ELU`, 403);
-      const friend = b.inviteCode && one('SELECT * FROM users WHERE elu_id = ? AND onboarded = 1 AND deleted = 0 AND banned = 0', b.inviteCode);
-      if (b.inviteCode && !friend) throw new AppError('No one has this invitation code. Check it or leave it empty');
+      const friend = b.inviteCode && userByEluId(b.inviteCode);
+      if (b.inviteCode && (!friend?.onboarded || friend.banned || friend.id === now.id)) throw new AppError('No one has this invitation code. Check it or leave it empty');
       tx(() => {
         run('UPDATE users SET birthdate = ?, onboarded = 1 WHERE id = ?', b.birthdate, req.user.id);
         if (!friend) return;
@@ -102,7 +108,8 @@ export function createRoutes({ io, rooms, games }) {
     for (const x of all('SELECT id FROM rooms WHERE host_id = ? AND closed = 0', id)) rooms.close(x.id);
     tx(() => {
       // Money records stay for accounting; everything personal goes.
-      run(`UPDATE users SET deleted = 1, auth_uid = 'deleted:' || id, name = 'Deleted user', avatar = '👤', bio = '', country = '', birthdate = NULL, handle = NULL, profession = '', link = '', cover = 'aqua', gender = '', verified_until = 0 WHERE id = ?`, id);
+      run(`UPDATE users SET deleted = 1, auth_uid = 'deleted:' || id, name = 'Deleted user', avatar = '👤', bio = '', country = '', birthdate = NULL, handle = NULL, profession = '', link = '', cover = 'aqua', gender = '', verified_until = 0, frame = NULL, entry = NULL, bubble = NULL WHERE id = ?`, id);
+      for (const t of ['pass', 'pass_daily', 'pass_rewards', 'arcade']) run(`DELETE FROM ${t} WHERE user_id = ?`, id);
       run('DELETE FROM moment_likes WHERE user_id = ? OR moment_id IN (SELECT id FROM moments WHERE user_id = ?)', id, id);
       run('DELETE FROM moments WHERE user_id = ?', id);
       run('DELETE FROM messages WHERE from_id = ? OR to_id = ?', id, id);
@@ -117,7 +124,7 @@ export function createRoutes({ io, rooms, games }) {
 
   // Everything below needs a finished, age-checked profile.
   r.use((req, res, next) => { if (!req.user.onboarded) throw new AppError('Finish your profile first', 403); next(); });
-  r.post('/me/daily', (req, res) => res.json({ coins: wallet.claimDaily(req.user.id) }));
+  r.post('/me/daily', (req, res) => { const coins = wallet.claimDaily(req.user.id); progress(req.user.id, 'daily'); res.json({ coins }); });
 
   /** Numbers for people with a professional account. */
   r.get('/me/insights', (req, res) => {
@@ -190,7 +197,7 @@ export function createRoutes({ io, rooms, games }) {
   });
   r.post('/rooms', (req, res) => {
     const b = parse({ title: text(ROOM_NAME, 'Room name'), category: z.enum(CATEGORIES).default('chat'), emoji: text(16, 'Icon').default('💬'),
-      rules: z.string().trim().max(ROOM_RULES, `Use ${ROOM_RULES} letters or fewer for the rules`).optional(), country: z.string().max(40).optional(), theme: z.enum(ROOM_THEMES).optional(), password: z.string().max(32).optional(), photo: z.string().max(40).optional() }, req.body);
+      rules: z.string().trim().max(ROOM_RULES, `Use ${ROOM_RULES} letters or fewer for the rules`).optional(), country: z.string().max(40).optional(), theme: z.enum([...ROOM_THEMES, ...PREMIUM_THEMES]).optional(), password: z.string().max(32).optional(), photo: z.string().max(40).optional() }, req.body);
     res.json({ id: rooms.create(req.user, b) });
   });
 
@@ -237,6 +244,7 @@ export function createRoutes({ io, rooms, games }) {
     : moments('1 = 1', req.user.id)));
   r.post('/moments', rateLimit(10, 60_000, (req) => `moment:${req.user.id}`), (req, res) => {
     run('INSERT INTO moments (user_id, text, created_at) VALUES (?,?,?)', req.user.id, parse({ text: text(500, 'Text') }, req.body).text, Date.now());
+    progress(req.user.id, 'moment');
     res.json({ ok: true });
   });
   r.post('/moments/:id/like', (req, res) => {
@@ -280,23 +288,34 @@ export function createRoutes({ io, rooms, games }) {
     res.json({ ok: true });
   });
   r.post('/wallet/transfer', (req, res) => {
-    const b = parse({ eluId: text(10, 'ELU ID'), diamonds: posInt('an amount') }, req.body);
-    const u = one('SELECT * FROM users WHERE elu_id = ? AND deleted = 0', b.eluId);
+    const b = parse({ eluId: text(12, 'ELU ID'), diamonds: posInt('an amount') }, req.body);
+    const u = userByEluId(b.eluId);
     if (!u) throw new AppError('No user has this ELU ID', 404);
     wallet.sellerTransfer(req.user, u, b.diamonds);
     notify(u.id, `You received ${b.diamonds} diamonds from ${req.user.name}`, '/wallet');
     res.json({ name: u.name });
   });
-  r.post('/store/buy', (req, res) => { wallet.buyItem(req.user.id, parse({ id: z.string() }, req.body).id); res.json(me(req.user.id)); });
-  r.post('/store/wear', (req, res) => {
-    const { id } = parse({ id: z.string().nullable() }, req.body);
-    if (id && !one('SELECT 1 FROM owned_items WHERE user_id = ? AND item_id = ?', req.user.id, id)) throw new AppError('You don’t own this');
-    run('UPDATE users SET frame = ? WHERE id = ?', id, req.user.id);
+  r.post('/store/buy', (req, res) => {
+    const b = parse({ id: z.string().max(40), days: z.number().int().optional(), price: z.number().int().optional(), toId: z.number().int().optional() }, req.body);
+    if (b.toId === req.user.id) delete b.toId;
+    if (b.toId && blocked(req.user.id, b.toId)) throw new AppError('You can’t send this to them', 403);
+    const { item, plan, to } = buyItem(req.user.id, b);
+    if (b.toId) notify(to.id, `${req.user.name} gave you ${item.name}${plan.days ? ` for ${plan.days} days` : ''}`, item.kind === 'vip' ? '/vip' : '/store?tab=mine');
     res.json(me(req.user.id));
   });
+  r.post('/store/wear', (req, res) => {
+    const { id, kind } = parse({ id: z.string().max(40).nullable(), kind: z.string().max(10).optional() }, req.body);
+    wear(req.user.id, kind || itemOf(id)?.kind || 'frame', id);
+    res.json(me(req.user.id));
+  });
+  r.get('/pass', (req, res) => res.json(passOf(req.user.id)));
+  r.post('/pass/buy', (req, res) => { buyPass(req.user.id, parse({ price: z.number().int().optional() }, req.body).price); res.json(passOf(req.user.id)); });
 
   // ---- Games ----
   r.get('/games', (req, res) => res.json(games.list()));
+  r.get('/arcade/:type', (req, res) => res.json(arcadeBoard(req.user.id, req.params.type)));
+  r.post('/arcade/start', rateLimit(20, 60_000, (req) => `arcade:${req.user.id}`), (req, res) => res.json(startArcade(req.user.id, parse({ type: z.string() }, req.body).type)));
+  r.post('/arcade/finish', (req, res) => { const b = parse({ id: z.string().max(60), moves: z.array(z.array(z.number())).max(600) }, req.body); res.json(finishArcade(req.user.id, b.id, b.moves)); });
   r.post('/games/spin', (req, res) => res.json(spin(req.user.id, parse({ bet: posInt('a bet') }, req.body).bet)));
 
   r.use('/admin', adminRoutes({ io, rooms, notify }));

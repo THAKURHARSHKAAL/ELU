@@ -1,4 +1,5 @@
 // What people can find: the World tab, suggested rooms and search.
+import { cleanId } from './ids.js';
 import { all } from './db.js';
 import { getUser, publicUser } from './auth.js';
 
@@ -21,9 +22,9 @@ export function world(userId, country = '') {
 
 /** People by name, username or ELU ID. Without words, the newest members. Anyone who blocked you stays out of sight. */
 export function findPeople(userId, words) {
-  const q = String(words || '').trim();
+  const q = String(words || '').trim(), id = cleanId(q);
   const rows = q
-    ? all("SELECT * FROM users WHERE deleted = 0 AND banned = 0 AND onboarded = 1 AND (elu_id = ? OR handle = ? OR name LIKE ? ESCAPE '\\') ORDER BY elu_id = ? DESC, verified_until > ? DESC LIMIT 60", q, q.replace(/^@/, '').toLowerCase(), `%${q.replace(/[\\%_]/g, '\\$&')}%`, q, Date.now())
+    ? all("SELECT * FROM users WHERE deleted = 0 AND banned = 0 AND onboarded = 1 AND (hash_id = ? OR elu_id = ? OR handle = ? OR name LIKE ? ESCAPE '\\') ORDER BY hash_id = ? DESC, elu_id = ? DESC, verified_until > ? DESC LIMIT 60", id, id, q.replace(/^@/, '').toLowerCase(), `%${q.replace(/[\\%_]/g, '\\$&')}%`, id, id, Date.now())
     : all('SELECT * FROM users WHERE deleted = 0 AND banned = 0 AND onboarded = 1 AND id != ? ORDER BY id DESC LIMIT 60', userId);
   const blockedMe = new Set(all('SELECT user_id AS id FROM blocks WHERE target_id = ?', userId).map((x) => x.id));
   return rows.filter((u) => !blockedMe.has(u.id)).slice(0, 30).map(publicUser);

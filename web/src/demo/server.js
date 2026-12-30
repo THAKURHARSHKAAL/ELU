@@ -1,5 +1,5 @@
 // The real ELU server code, running inside the phone with an in-memory database.
-// One person only: no other phones, no voice, no real login or payments.
+// One person only: no other phones, no voice sent anywhere, no real login or payments.
 import './shims.js';
 import { run as sql, one, all } from '../../../server/src/db.js';
 import { getUser, loginDev, userFromToken } from '../../../server/src/auth.js';
@@ -44,6 +44,9 @@ export async function request(method, path, body, token) {
   const res = { sent: false, json: (x) => { res.sent = true; out = copy(x); } };
   await routes.run(req, res);
   if (!res.sent) throw new Error('Not found');
+  if (url.pathname === '/config') out.voice = 'demo';
+  // In the demo you are the admin, so the panel can be tried. A real server checks who you are.
+  if (url.pathname === '/auth/dev') sql("UPDATE users SET role = 'admin' WHERE id = ?", (await userFromToken(out.token)).id);
   const dm = method === 'POST' && /^\/chats\/(\d+)$/.exec(url.pathname);
   if (dm) reply(Number(dm[1]), token);
   if (method === 'POST' && url.pathname === '/cp/ask') sayYes(token);
@@ -57,7 +60,7 @@ export async function openSocket(token) {
   const listeners = new Map();
   const fire = (e, d) => { for (const fn of [...(listeners.get(e) || [])]) fn(copy(d)); };
   const s = serverSocket(id, (e, d) => setTimeout(() => fire(e, d)));
-  const emit = (e, d, cb) => s.handlers[e]?.(copy(d), (r) => { setTimeout(() => cb?.(null, copy(r))); if (e === 'room:gift' && r.ok) thank(d.toId); });
+  const emit = (e, d, cb) => s.handlers[e]?.(copy(d), (r) => { setTimeout(() => cb?.(null, copy(r))); if (e === 'room:join' && r.ok) walkIn(d.roomId); if (e === 'room:gift' && r.ok) thank(d.toId); });
   setTimeout(() => fire('connect'));
   return {
     on: (e, fn) => { if (!listeners.has(e)) listeners.set(e, new Set()); listeners.get(e).add(fn); },
@@ -68,8 +71,8 @@ export async function openSocket(token) {
 
 // ---- Demo friends, so the app isn't empty ----
 const friends = [];
-for (const [name, avatar, text, country] of [['Riya', 'c:tara', 'Chai and music tonight?', 'India'], ['Kabir', 'c:dev', 'Who wants a Ludo match?', 'India'], ['Meera', 'c:luna', 'First day on ELU!', 'India'],
-  ['Dewi', 'c:rusty', 'Karaoke later?', 'Indonesia'], ['Omar', 'c:draco', 'Good evening all', 'Egypt'], ['Lina', 'c:popo', 'New here, say hi', 'Egypt'], ['Joao', 'c:bolt', 'Dominoes, anyone?', 'Brazil']]) {
+for (const [name, avatar, text, country] of [['Riya', 'c:ella', 'Chai and music tonight?', 'India'], ['Kabir', 'c:kabir', 'Who wants a Ludo match?', 'India'], ['Meera', 'c:meera', 'First day on ELU!', 'India'],
+  ['Dewi', 'c:sana', 'Karaoke later?', 'Indonesia'], ['Omar', 'c:rayan', 'Good evening all', 'Egypt'], ['Lina', 'c:zoya', 'New here, say hi', 'Egypt'], ['Joao', 'c:malik', 'Dominoes, anyone?', 'Brazil']]) {
   const { token } = await loginDev(`${name} (demo)`), { id } = await userFromToken(token);
   sql("UPDATE users SET onboarded = 1, avatar = ?, bio = 'Demo friend, not a real person', country = ? WHERE id = ?", avatar, country, id);
   sql('INSERT INTO moments (user_id, text, created_at) VALUES (?,?,?)', id, text, Date.now() - 36e5);
@@ -78,6 +81,11 @@ for (const [name, avatar, text, country] of [['Riya', 'c:tara', 'Chai and music 
 }
 sql("UPDATE users SET verified_until = ?, profession = 'Voice host', handle = 'omar.demo', cover = 'violet' WHERE id = ?", Date.now() + 30 * 864e5, friends[4].id);
 sql("UPDATE users SET profession = 'Dancer', handle = 'riya.demo', cover = 'sunset' WHERE id = ?", friends[0].id);
+const MONTH = Date.now() + 30 * 864e5;
+sql("UPDATE users SET vip2_until = ?, frame = 'frame-vip2', bubble = 'bubble-gold' WHERE id = ?", MONTH, friends[0].id);
+sql("UPDATE users SET vip3_until = ?, frame = 'frame-vip3', entry = 'entry-nova', bubble = 'bubble-gold' WHERE id = ?", MONTH, friends[5].id);
+for (const [i, item] of [[1, 'frame-ember'], [2, 'frame-petal'], [3, 'frame-wave'], [4, 'frame-star']]) { sql('INSERT INTO owned_items (user_id, item_id, until) VALUES (?,?,?)', friends[i].id, item, MONTH); sql('UPDATE users SET frame = ? WHERE id = ?', item, friends[i].id); }
+for (const [i, a, b] of [[0, 420, 1310], [1, 780, 960], [2, 350, 1740], [3, 610, 880]]) for (const [type, score] of [['slash', a], ['match', b]]) sql('INSERT INTO arcade (id, user_id, type, seed, score, created_at) VALUES (?,?,?,1,?,?)', crypto.randomUUID(), friends[i].id, type, score, Date.now());
 const act = (f, event, data = {}) => new Promise((ok) => f.socket.handlers[event](data, ok));
 const [riya, kabir, meera, dewi, omar, lina, joao] = friends;
 const roomId = rooms.create(getUser(riya.id), { title: 'Demo room', category: 'music', emoji: '🎵', theme: 'berry', rules: 'A demo room. Say hi and send a gift.' });
@@ -109,6 +117,9 @@ async function welcome(family, token) {
   const me = await userFromToken(token), f = friends.find((x) => x.id === one('SELECT owner_id FROM families WHERE id = ?', family)?.owner_id);
   if (f) later(() => as(f, 'POST', `/family/${family}/member`, { userId: me.id, accept: true }));
 }
+/** Lina walks into the first room you open, so you can see an entry effect. */
+let walked = false;
+function walkIn(id) { if (walked || id !== roomId) return; walked = true; setTimeout(() => act(lina, 'room:join', { roomId: id }).then(() => act(lina, 'room:chat', { text: 'Hello everyone! 👋' })), 3500); }
 function thank(id) { const f = friends.find((x) => x.id === id); if (f) later(() => act(f, 'room:chat', { text: 'Wow, thank you! 🎉' })); }
 async function reply(id, token) {
   if (!friends.some((f) => f.id === id)) return;

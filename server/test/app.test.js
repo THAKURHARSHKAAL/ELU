@@ -153,7 +153,7 @@ test('profile: username, profession, link and the paid verified badge', async ()
 
 test('sign-up: gender and invitation code', async () => {
   const host = await person('Inviter');
-  const { body: { token } } = await call('', 'POST', '/auth/dev', { name: 'Newt' }), form = { name: 'Newt', avatar: 'c:miko', birthdate: '1995-01-01', gender: 'male' };
+  const { body: { token } } = await call('', 'POST', '/auth/dev', { name: 'Newt' }), form = { name: 'Newt', avatar: 'c:meera', birthdate: '1995-01-01', gender: 'male' };
   assert.equal((await call(token, 'PUT', '/me', { ...form, inviteCode: '0000000' })).status, 400);
   assert.equal((await call(token, 'GET', '/me')).body.onboarded, false, 'a wrong code changes nothing');
   const before = host.bal().coins, { body } = await call(token, 'PUT', '/me', { ...form, inviteCode: host.eluId });
@@ -175,7 +175,7 @@ test('photos: only your own real JPEGs, and admins can remove them', async () =>
   assert.equal((await ben.post('/rooms', { title: 'T', category: 'chat', emoji: '🎵', photo: id })).status, 400);
   await admin.post(`/admin/users/${ana.id}`, { removePhotos: true });
   assert.equal((await fetch(`${base}/img/${id}`)).status, 404);
-  assert.equal((await ana.get('/me')).body.avatar, 'c:miko');
+  assert.equal((await ana.get('/me')).body.avatar, 'c:meera');
 });
 
 test('families, couples and room heat', async () => {
@@ -306,15 +306,16 @@ test('friends, World, search and blocks', async () => {
 
 test('a database from the first release still opens', () => {
   const dir = mkdtempSync(join(tmpdir(), 'elu-')), path = join(dir, 'old.db'), old = new Database(path);
-  old.exec(`CREATE TABLE users (id INTEGER PRIMARY KEY, auth_uid TEXT NOT NULL UNIQUE, elu_id TEXT NOT NULL UNIQUE, name TEXT NOT NULL DEFAULT '', gift_sent INTEGER NOT NULL DEFAULT 0);
+  old.exec(`CREATE TABLE users (id INTEGER PRIMARY KEY, auth_uid TEXT NOT NULL UNIQUE, elu_id TEXT NOT NULL UNIQUE, name TEXT NOT NULL DEFAULT '', avatar TEXT NOT NULL DEFAULT '🙂', gift_sent INTEGER NOT NULL DEFAULT 0);
     CREATE TABLE rooms (id INTEGER PRIMARY KEY, code TEXT NOT NULL UNIQUE, title TEXT NOT NULL, category TEXT NOT NULL, emoji TEXT NOT NULL, host_id INTEGER NOT NULL, password TEXT, closed INTEGER NOT NULL DEFAULT 0, created_at INTEGER NOT NULL);
     CREATE TABLE gifts (id INTEGER PRIMARY KEY, from_id INTEGER NOT NULL, to_id INTEGER NOT NULL, room_id INTEGER, cost INTEGER NOT NULL, created_at INTEGER NOT NULL);
-    INSERT INTO users (id, auth_uid, elu_id, name) VALUES (1, 'a', '1', 'Old'); INSERT INTO rooms VALUES (1, '123456', 'A long room name from the first release', 'chat', 'x', 1, NULL, 0, 1); INSERT INTO gifts VALUES (1, 1, 1, 1, 50, 1);`);
+    INSERT INTO users (id, auth_uid, elu_id, name) VALUES (1, 'a', '1', 'Old'); INSERT INTO rooms VALUES (1, '123456', 'A long room name from the first release', 'chat', 'x', 1, NULL, 0, 1); INSERT INTO gifts VALUES (1, 1, 1, 1, 50, 1);
+    CREATE TABLE owned_items (user_id INTEGER NOT NULL, item_id TEXT NOT NULL, PRIMARY KEY (user_id, item_id)); INSERT INTO owned_items VALUES (1, 'frame-gold');`);
   old.close();
   const code = `const { one } = await import(${JSON.stringify(new URL('../src/db.js', import.meta.url).href)}); await import(${JSON.stringify(new URL('../src/db.js?again', import.meta.url).href)});
-    console.log(JSON.stringify([one('SELECT title, rules, theme, country FROM rooms'), one('SELECT gift, qty, cost FROM gifts')]));`;
+    console.log(JSON.stringify([one('SELECT title, rules, theme, country FROM rooms'), one('SELECT gift, qty, cost FROM gifts'), one('SELECT * FROM owned_items'), one('SELECT vip2_until, entry FROM users')]));`;
   const out = JSON.parse(execFileSync(process.execPath, ['--input-type=module', '-e', code], { env: { ...process.env, DB_PATH: path }, encoding: 'utf8', cwd: fileURLToPath(new URL('..', import.meta.url)) }));
-  assert.deepEqual(out, [{ title: 'A long room name from the first release', rules: '', theme: '', country: '' }, { gift: '', qty: 1, cost: 50 }]);
+  assert.deepEqual(out, [{ title: 'A long room name from the first release', rules: '', theme: '', country: '' }, { gift: '', qty: 1, cost: 50 }, { user_id: 1, item_id: 'frame-gold', until: 0 }, { vip2_until: 0, entry: null }]);
   rmSync(dir, { recursive: true });
 });
 

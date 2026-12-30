@@ -36,7 +36,7 @@ export function Play() {
         <Avatar user={info[x.id]} size={42} /><small>{x.id === me.id ? 'You' : info[x.id].name}</small>
         {x.count !== undefined && <em aria-label={`${x.count} left`}>{x.count}</em>}{x.id === turnId && g.status === 'playing' && !info[x.id].bot && <Timer endsAt={g.endsAt} />}</div>)}</div>
       <Board s={s} me={me} mine={mine} act={act} info={info} />
-      {g.status === 'done' && <div className="result" role="status"><div><img src="/mascot.png" alt="" width="110" />
+      {g.status === 'done' && <div className="result" role="status"><div><Avatar user={info[g.result?.winners[0]] || me} size={104} />
         <h2>{won ? (g.result.winners.length > 1 ? 'It’s a draw' : 'You won') : `${g.result.winners.map((w) => info[w].name).join(' and ')} won`}</h2>
         {won && g.result.share > 0 && <p><Amount kind="coins" n={`+${fmt(g.result.share)}`} /></p>}<button className="btn" onClick={out}>Done</button></div></div>}
     </Page>

@@ -1,17 +1,21 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { ImagePlus } from 'lucide-react';
+import { ImagePlus, Lock } from 'lucide-react';
 import { post } from '../api.js';
 import { COUNTRIES, flag } from '../countries.js';
 import { photoUrl } from '../photo.js';
 import { useApp } from '../store.jsx';
 import { Go, PhotoButton, Sheet } from '../ui.jsx';
+import { mine } from './Store.jsx';
 
 export const CAT = { chat: 'Chat', music: 'Music', games: 'Games', karaoke: 'Karaoke', friends: 'Friends', pk: 'PK battle' };
 const ICONS = ['☕', '🎵', '🎮', '🎤', '💬', '🌙', '🔥', '🌈', '🏏', '⚽', '📚', '🎬'];
 const THEMES = { ocean: 'Ocean', dusk: 'Dusk', forest: 'Forest', ember: 'Ember', night: 'Night', berry: 'Berry' };
 
-export const ThemePick = ({ value, onChange }) => <fieldset><legend>Theme</legend><div className="themes">{Object.entries(THEMES).map(([id, l]) => <button type="button" key={id} className={`th-${id}`} aria-pressed={id === value} onClick={() => onChange(id)}>{l}</button>)}</div></fieldset>;
+export function ThemePick({ value, onChange }) {
+  const { me, config } = useApp(), nav = useNavigate(), extra = config.economy.store.filter((x) => x.kind === 'theme').map((x) => [x.id.slice(6), x.name, !mine(me, x)]);
+  return <fieldset><legend>Theme</legend><div className="themes">{[...Object.entries(THEMES), ...extra].map(([id, l, locked]) => <button type="button" key={id} className={`th-${id}`} aria-pressed={id === value} aria-label={locked ? `${l}, in the store` : l} onClick={() => (locked ? nav('/store?tab=theme') : onChange(id))}>{locked && <Lock size={14} />}{l}</button>)}</div></fieldset>;
+}
 export const RoomCountry = ({ value, onChange }) => <label>Country<select value={value} onChange={(e) => onChange(e.target.value)}><option value="">My country</option>{COUNTRIES.map(([c]) => <option key={c} value={c}>{flag(c)} {c}</option>)}</select></label>;
 /** Choose, change or remove a room's cover photo. */
 export const RoomPhoto = ({ value, onChange }) => <div className="room-photo">{value && <img src={photoUrl(value)} alt="Room cover" />}<PhotoButton onDone={onChange}>{value ? 'Change cover' : 'Add a cover photo'}</PhotoButton>{value && <button type="button" className="btn quiet small" onClick={() => onChange('')}>Remove</button>}</div>;

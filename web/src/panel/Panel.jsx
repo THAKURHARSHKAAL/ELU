@@ -1,0 +1,143 @@
+// The ELU team's own panel, apart from the app. Its own file in the build: VITE_PANEL=0 leaves it out completely.
+import { useEffect, useState } from 'react';
+import { NavLink, Navigate, Route, Routes, useLocation, useNavigate, useParams } from 'react-router-dom';
+import { ArrowLeft, Banknote, Flag, Gauge, House, LogOut, MessageSquareText, Package, Search, Users } from 'lucide-react';
+import { api, post } from '../api.js';
+import { useApp } from '../store.jsx';
+import { photoUrl } from '../photo.js';
+import { Amount, Avatar, Empty, Go, Loaded, Name, ago, day, fmt, money, useLoad } from '../ui.jsx';
+import { Preview } from '../looks.jsx';
+import './panel.css';
+
+const NAV = [['', 'Overview', Gauge], ['people', 'People', Users], ['inventory', 'Inventory', Package], ['rooms', 'Rooms', House], ['posts', 'Posts', MessageSquareText], ['reports', 'Reports', Flag], ['payouts', 'Payouts', Banknote]];
+const lasts = (d) => (d ? `${d} days` : 'For good');
+const KINDS = { frame: 'Frames', entry: 'Entries', bubble: 'Chat bubbles', theme: 'Room themes' };
+
+export default function Panel() {
+  const { me } = useApp(), nav = useNavigate(), { pathname } = useLocation();
+  useEffect(() => { document.querySelector('.panel aside a.active')?.scrollIntoView({ block: 'nearest', inline: 'center' }); }, [pathname]);
+  if (me.role !== 'admin') return <main className="panel-stop"><Empty title="Only for the ELU team"><p>{me.name} isn’t an admin. Log in with an admin account to open the panel.</p><button className="btn" onClick={() => nav('/', { replace: true })}>Back to the app</button></Empty></main>;
+  return (
+    <div className="panel">
+      <aside>
+        <header><b>ELU admin</b><small>{me.name}</small></header>
+        <nav aria-label="Admin">{NAV.map(([to, l, Icon]) => <NavLink key={l} to={`/panel/${to}`} end={!to}><Icon size={20} />{l}</NavLink>)}</nav>
+        <button className="leave" onClick={() => nav('/me')}><LogOut size={18} />Back to the app</button>
+      </aside>
+      <main>
+        <Routes>
+          <Route index element={<Overview />} /><Route path="people" element={<People />} /><Route path="people/:id" element={<Person />} /><Route path="inventory" element={<Inventory />} />
+          <Route path="rooms" element={<Rooms />} /><Route path="posts" element={<Posts />} /><Route path="reports" element={<Reports />} /><Route path="payouts" element={<Payouts />} />
+          <Route path="*" element={<Navigate to="/panel" replace />} />
+        </Routes>
+      </main>
+    </div>
+  );
+}
+const Who = ({ user, sub, children }) => <div className="p-row"><NavLink to={`/panel/people/${user.id}`} className="row-main"><Avatar user={user} size={42} /><span><Name user={{ ...user, family: null }} /><small>{sub ?? user.eluId}</small></span></NavLink>{children}</div>;
+const Log = ({ list }) => (list.length ? <ul className="p-log">{list.map((l) => <li key={l.id}><span>{l.action}</span><small>{l.name}, {ago(l.at)}</small></li>)}</ul> : <p className="muted">Nothing yet.</p>);
+
+function Overview() {
+  const { say } = useApp(), load = useLoad('/admin/stats'), [text, setText] = useState('');
+  return <><h1>Overview</h1><Loaded load={load}>{(s) => <>
+    <dl className="p-stats">{[['People', fmt(s.users)], ['New today', fmt(s.newUsers)], ['Online now', fmt(s.online)], ['VIP members', fmt(s.vip)], ['Open rooms', fmt(s.rooms)], ['Sales', money(s.revenue)], ['Sales today', money(s.revenueDay)], ['Open reports', fmt(s.reports), 'reports'], ['Payouts waiting', fmt(s.withdrawals), 'payouts']].map(([k, v, to]) => <div key={k}><dt>{k}</dt><dd>{to ? <NavLink to={`/panel/${to}`}>{v}</NavLink> : v}</dd></div>)}</dl>
+    <section className="p-card"><h2>Send a notice to everyone</h2><label>Message<textarea rows="2" maxLength="300" value={text} onChange={(e) => setText(e.target.value)} placeholder="It arrives in everyone’s Notifications" /></label>
+      <Go disabled={text.trim().length < 3} onClick={async () => { if (!confirm(`Send this to all ${fmt(s.users)} people?\n\n${text.trim()}`)) return; const r = await post('/admin/announce', { text }); setText(''); say(`Sent to ${fmt(r.sent)} people`); await load.reload(); }}>Send notice</Go></section>
+    <section className="p-card"><h2>What admins did</h2><Log list={s.log} /></section></>}</Loaded></>;
+}
+
+const FILTERS = [['all', 'Everyone'], ['new', 'New this week'], ['vip', 'VIP'], ['verified', 'Verified'], ['sellers', 'Sellers'], ['banned', 'Suspended']];
+function People() {
+  const [q, setQ] = useState(''), [filter, setFilter] = useState('all'), [older, setOlder] = useState({ key: '', users: [], more: null }), key = `${filter}|${q.trim()}`;
+  const path = `/admin/users?${new URLSearchParams({ q: q.trim(), filter })}`, load = useLoad(path), extra = older.key === key ? older : { users: [], more: null };
+  return <><h1>People</h1>
+    <div className="search"><Search size={18} /><input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Name, @username or ELU ID" aria-label="Search people" /></div>
+    <div className="p-chips">{FILTERS.map(([id, l]) => <button key={id} aria-pressed={id === filter} onClick={() => setFilter(id)}>{l}</button>)}</div>
+    <Loaded load={load}>{(d) => { const list = [...d.users, ...extra.users]; return list.length ? <section className="p-card">{list.map((u) => <Who key={u.id} user={u} sub={u.eluId}>
+      <span className="p-marks">{u.role !== 'user' && <i>{u.role}</i>}{u.banned && <i className="bad">suspended</i>}{!u.onboarded && <i>signing up</i>}</span><Amount kind="diamonds" n={u.diamonds} /></Who>)}
+      {(extra.more ?? d.more) && <Go className="btn ghost" onClick={async () => { const r = await api('GET', `${path}&before=${list.at(-1).id}`); setOlder({ key, users: [...extra.users, ...r.users], more: r.more }); }}>Show more</Go>}</section> : <Empty title="No one found"><p>Try another name or ID.</p></Empty>; }}</Loaded></>;
+}
+
+function Person() {
+  const { id } = useParams(), { me, say, refreshMe, config } = useApp(), load = useLoad(`/admin/users/${id}`), nav = useNavigate();
+  const save = async (b, done = 'Saved') => { load.setData(await post(`/admin/users/${id}`, b)); if (Number(id) === me.id) await refreshMe(); say(done); };
+  return <><button className="p-back" onClick={() => nav('/panel/people')}><ArrowLeft size={18} />People</button><Loaded load={load} skeleton="profile">{(u) => <>
+    <section className="p-card p-head"><Avatar user={u} size={76} /><div><h1><Name user={{ ...u, family: null }} /></h1>
+      <button className="pill" onClick={() => navigator.clipboard.writeText(u.eluId).then(() => say('ELU ID copied'), () => say(u.eluId))}>{u.eluId}</button> <small>Old number {u.oldId}</small>
+      <p className="p-marks">{u.role !== 'user' && <i>{u.role}</i>}{u.banned && <i className="bad">suspended</i>}{u.family && <i>{u.family.emoji} {u.family.name}</i>}</p></div></section>
+    <div className="p-cols"><Vip u={u} save={save} /><Items u={u} save={save} store={config.economy.store} /><Balance u={u} save={save} /><Account u={u} save={save} />
+      <section className="p-card"><h2>About</h2><dl className="p-facts">{[['Joined', day(u.createdAt)], ['Log in', u.login], ['Age', u.age ?? 'Not given'], ['Country', u.country || 'Not given'], ['Username', u.handle ? `@${u.handle}` : 'None'], ['Profession', u.profession || 'None'], ['Followers', fmt(u.counts.followers)], ['Posts', fmt(u.counts.posts)], ['Friends invited', fmt(u.counts.invited)], ['Spent', money(u.counts.paid)], ['Reports about them', fmt(u.counts.reports)], ['Blocked by', fmt(u.counts.blockedBy)]].map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
+        {u.invitedBy && <p>Invited by <NavLink className="strong" to={`/panel/people/${u.invitedBy.id}`}>{u.invitedBy.name} {u.invitedBy.eluId}</NavLink></p>}{u.bio && <blockquote>{u.bio}</blockquote>}{u.link && <p className="muted">{u.link}</p>}
+        {u.rooms.length > 0 && <p>Rooms: {u.rooms.map((r) => `${r.emoji} ${r.title} (${r.code})`).join(', ')}</p>}</section>
+      <section className="p-card"><h2>Balance history</h2>{u.ledger.length ? <div className="p-table"><table><thead><tr><th>What</th><th>Change</th><th>Left</th><th>When</th></tr></thead><tbody>{u.ledger.map((l) => <tr key={l.id}><td>{l.note || l.kind}</td><td className={l.delta < 0 ? 'minus' : 'plus'}>{l.delta > 0 && '+'}{fmt(l.delta)} {l.currency}</td><td>{fmt(l.balance)}</td><td>{ago(l.at)}</td></tr>)}</tbody></table></div> : <p className="muted">Nothing yet.</p>}</section>
+      <section className="p-card"><h2>What admins did here</h2><Log list={u.log} /></section></div></>}</Loaded></>;
+}
+const Days = ({ value, onChange, label = 'Days', forever }) => <label>{label}<select value={value} onChange={(e) => onChange(Number(e.target.value))}>{[1, 7, 30, 90, 365, ...(forever ? [0] : [])].map((d) => <option key={d} value={d}>{d === 1 ? '1 day' : lasts(d)}</option>)}</select></label>;
+
+function Vip({ u, save }) {
+  const [level, setLevel] = useState(1), [days, setDays] = useState(30), [tick, setTick] = useState(30), now = Date.now();
+  return <section className="p-card"><h2>VIP, badge and pass</h2>
+    <div className="p-list">{u.vipUntils.map((t, i) => t > now && <div className="p-row" key={i}><span className="grow"><b>VIP {i + 1}</b><small>{u.vip > i + 1 ? 'Waits, then runs to' : 'Active until'} {day(t)}</small></span><Go className="btn small ghost" onClick={async () => { if (confirm(`Remove VIP ${i + 1} from ${u.name}?`)) await save({ vip: { level: i + 1, days: 0 } }, 'VIP removed'); }}>Remove</Go></div>)}
+      {!u.vip && <p className="muted">Not a VIP member.</p>}</div>
+    <div className="p-form"><label>Level<select value={level} onChange={(e) => setLevel(Number(e.target.value))}>{[1, 2, 3].map((l) => <option key={l} value={l}>VIP {l}</option>)}</select></label><Days value={days} onChange={setDays} /><Go onClick={() => save({ vip: { level, days } }, `VIP ${level} added`)}>Give VIP</Go></div>
+    <div className="p-list"><div className="p-row"><span className="grow"><b>Verified badge</b><small>{u.verifyBlocked ? 'Blocked for this person' : u.verified ? `Until ${day(u.verifiedUntil)}` : 'Not active'}</small></span>{u.verified && <Go className="btn small ghost" onClick={() => save({ verifyDays: 0 }, 'Badge removed')}>Remove</Go>}<Go className="btn small ghost" onClick={() => save({ verifyBlocked: !u.verifyBlocked })}>{u.verifyBlocked ? 'Allow' : 'Block'}</Go></div></div>
+    {!u.verifyBlocked && <div className="p-form"><Days label="Badge for" value={tick} onChange={setTick} /><Go className="btn ghost" onClick={() => save({ verifyDays: tick }, 'Badge added')}>Give badge</Go></div>}
+    <div className="p-list"><div className="p-row"><span className="grow"><b>ELU Pass, {u.pass.season}</b><small>Level {u.pass.level} of {u.pass.levels}, {fmt(u.pass.points)} points{u.pass.hasPlus && ', has Plus'}</small></span>{!u.pass.hasPlus && <Go className="btn small ghost" onClick={() => save({ passPlus: true }, 'Pass Plus added')}>Give Plus</Go>}</div></div></section>;
+}
+function Items({ u, save, store }) {
+  const [id, setId] = useState('frame-petal'), [days, setDays] = useState(30), has = u.items.map((x) => ({ ...x, item: store.find((s) => s.id === x.id) })).filter((x) => x.item), pick = store.find((x) => x.id === id);
+  return <section className="p-card"><h2>Inventory</h2>
+    {has.length ? <div className="p-list">{has.map(({ item, until }) => <div className="p-row" key={item.id}><span className={`p-pic k-${item.kind}`}><Preview item={item} me={{ ...u, frame: null }} Avatar={Avatar} size={38} /></span><span className="grow"><b>{item.name}</b><small>{until ? `Until ${day(until)}` : 'For good'}{u.wearing[item.kind] === item.id && ', wearing it'}</small></span><Go className="btn small ghost" onClick={async () => { if (confirm(`Take ${item.name} from ${u.name}?`)) await save({ take: item.id }, 'Item taken back'); }}>Take</Go></div>)}</div> : <p className="muted">No items yet{u.vip > 0 && '. Things that come with VIP aren’t listed here'}.</p>}
+    <div className="p-form"><label className="wide">Item<select value={id} onChange={(e) => setId(e.target.value)}>{Object.entries(KINDS).map(([k, l]) => <optgroup key={k} label={l}>{store.filter((x) => x.kind === k).map((x) => <option key={x.id} value={x.id}>{x.name}</option>)}</optgroup>)}</select></label><Days value={days} onChange={setDays} forever /><Go onClick={() => save({ give: { id, days } }, `${pick.name} given`)}>Give item</Go></div></section>;
+}
+const MONEY = [['diamonds', 'Diamonds'], ['coins', 'Coins'], ['stock', 'Seller stock']];
+function Balance({ u, save }) {
+  const [cur, setCur] = useState('diamonds'), [amt, setAmt] = useState(''), [why, setWhy] = useState(''), n = Number(amt), ok = Number.isInteger(n) && n > 0;
+  const go = (sign) => async () => { await save({ adjust: { currency: cur, amount: sign * n }, reason: why }, 'Balance changed'); setAmt(''); setWhy(''); };
+  return <section className="p-card"><h2>Balances</h2><div className="p-money">{['diamonds', 'beans', 'coins', ...(u.role === 'seller' ? ['stock'] : [])].map((k) => <span key={k}><Amount kind={k} n={u[k]} size={18} /><small>{k === 'stock' ? 'seller stock' : k}</small></span>)}</div>
+    <div className="p-form"><label>Balance<select value={cur} onChange={(e) => setCur(e.target.value)}>{MONEY.map(([id, l]) => <option key={id} value={id}>{l}</option>)}</select></label><label>Amount<input inputMode="numeric" value={amt} onChange={(e) => setAmt(e.target.value.replace(/\D/g, '').slice(0, 8))} placeholder="500" /></label><label className="wide">Reason<input value={why} maxLength="200" onChange={(e) => setWhy(e.target.value)} placeholder="Only admins see this" /></label></div>
+    <div className="grid2"><Go disabled={!ok} onClick={go(1)}>Add</Go><Go className="btn ghost" disabled={!ok} onClick={go(-1)}>Take away</Go></div></section>;
+}
+function Account({ u, save }) {
+  const [msg, setMsg] = useState(''), ask = (q, b, done) => async () => { if (confirm(q)) await save(b, done); };
+  return <section className="p-card"><h2>Account</h2>
+    <div className="p-form"><label className="wide">Message to {u.name}<input value={msg} maxLength="300" onChange={(e) => setMsg(e.target.value)} placeholder="Arrives in their Notifications" /></label><Go disabled={!msg.trim()} onClick={async () => { await save({ message: msg }, 'Message sent'); setMsg(''); }}>Send</Go></div>
+    <div className="grid2"><Go className="btn ghost" onClick={ask(`Remove ${u.name}’s profile and room photos?`, { removePhotos: true }, 'Photos removed')}>Remove photos</Go><Go className="btn ghost" onClick={ask(`Clear ${u.name}’s name, username, bio and link?`, { clearText: true }, 'Profile text cleared')}>Clear profile text</Go>
+      {u.role !== 'admin' && <><Go className="btn ghost" onClick={() => save({ role: u.role === 'seller' ? 'user' : 'seller' })}>{u.role === 'seller' ? 'Stop being seller' : 'Make seller'}</Go><Go className={`btn ${u.banned ? 'ghost' : 'danger'}`} onClick={ask(u.banned ? `Let ${u.name} back in?` : `Suspend ${u.name}? They are logged out right away.`, { banned: !u.banned })}>{u.banned ? 'Lift suspension' : 'Suspend'}</Go></>}</div></section>;
+}
+
+function Inventory() {
+  const { me, refreshConfig, say } = useApp(), load = useLoad('/admin/inventory'), [kind, setKind] = useState('all'), [edit, setEdit] = useState(null);
+  const save = async () => { const prices = Object.fromEntries(edit.start.map((p) => [p.days, Number(edit.prices[p.days])]).filter(([d, n]) => n !== edit.start.find((p) => p.days === Number(d)).price)); load.setData(await post(`/admin/inventory/${edit.id}`, { off: edit.off, prices })); await refreshConfig(); setEdit(null); say('Store updated'); };
+  return <><h1>Inventory</h1><p className="muted">Everything people can own, how many have it, and what it costs. Price changes start right away; nobody pays a price they didn’t see.</p>
+    <div className="p-chips">{[['all', 'All'], ['vip', 'VIP and badge'], ...Object.entries(KINDS)].map(([id, l]) => <button key={id} aria-pressed={id === kind} onClick={() => setKind(id)}>{l}</button>)}</div>
+    <Loaded load={load}>{(all) => <div className="p-goods">{all.filter((x) => kind === 'all' || x.kind === kind || (kind === 'vip' && x.kind === 'verified')).map((x) => { const on = edit?.id === x.id; return <section key={x.id} className={`p-card ${x.off ? 'off' : ''}`}>
+      <div className="p-row">{KINDS[x.kind] && <span className={`p-pic k-${x.kind}`}><Preview item={x} me={{ ...me, frame: null }} Avatar={Avatar} size={42} /></span>}<span className="grow"><b>{x.name}</b><small>{fmt(x.owners)} {x.owners === 1 ? 'person has' : 'people have'} it{x.vip ? `, comes with VIP ${x.vip}` : ''}{x.pass ? ', from the pass' : ''}</small></span>
+        {x.sold && !on && <button className="btn small ghost" onClick={() => setEdit({ id: x.id, off: !!x.off, start: x.start, prices: Object.fromEntries(x.plans.map((p) => [p.days, String(p.price)])) })}>Edit</button>}</div>
+      {on ? <><div className="p-form">{edit.start.map((p) => <label key={p.days}>{lasts(p.days)}<input inputMode="numeric" value={edit.prices[p.days]} onChange={(e) => setEdit({ ...edit, prices: { ...edit.prices, [p.days]: e.target.value.replace(/\D/g, '').slice(0, 6) } })} /></label>)}</div>
+        <label className="check"><input type="checkbox" checked={!edit.off} onChange={(e) => setEdit({ ...edit, off: !e.target.checked })} />On sale</label>
+        <div className="grid2"><Go disabled={edit.start.some((p) => !Number(edit.prices[p.days]))} onClick={save}>Save</Go><button className="btn ghost" onClick={() => setEdit(null)}>Cancel</button></div></>
+        : <p className="p-prices">{x.off ? <i className="bad">Not on sale</i> : x.plans ? x.plans.map((p) => <span key={p.days}>{lasts(p.days)} <Amount kind="diamonds" n={p.price} size={14} /></span>) : <span>Not sold on its own</span>}</p>}
+    </section>; })}</div>}</Loaded></>;
+}
+function Rooms() {
+  const { say } = useApp(), load = useLoad('/admin/rooms'), act = (r, b, q, done) => async () => { if (confirm(q)) { await post(`/admin/rooms/${r.id}`, b); say(done); await load.reload(); } };
+  return <><h1>Rooms</h1><Loaded load={load} skeleton="rooms">{(l) => l.length ? l.map((r) => <section className="p-card" key={r.id}><div className="p-row"><span className="big">{r.photo ? <img className="p-photo" src={photoUrl(r.photo)} alt="" /> : r.emoji}</span><span className="grow"><b>{r.title}</b><small>Room {r.code}{r.locked && ', locked'}, {fmt(r.live)} here now</small></span></div>{r.rules && <blockquote>{r.rules}</blockquote>}<Who user={r.host} sub={`Host, ${r.host.eluId}`} />
+    <div className="grid2"><Go className="btn ghost" onClick={act(r, { clean: true }, 'Clear this room’s name, rules and cover?', 'Room cleared')}>Clear name and cover</Go><Go className="btn danger" onClick={act(r, { close: true }, `Close ${r.title} for everyone?`, 'Room closed')}>Close room</Go></div></section>) : <Empty title="No open rooms" />}</Loaded></>;
+}
+function Posts() {
+  const { say } = useApp(), load = useLoad('/admin/posts'), [older, setOlder] = useState([]);
+  const reload = async () => { setOlder([]); await load.reload(); };
+  return <><h1>Posts</h1><Loaded load={load}>{(d) => { const l = [...d, ...older]; return l.length ? <>{l.map((m) => <section className="p-card" key={m.id}><Who user={m.user} sub={`${m.user.eluId}, ${ago(m.at)}`}><Go className="btn small danger" onClick={async () => { if (confirm('Remove this post?')) { await api('DELETE', `/admin/posts/${m.id}`); say('Post removed'); await reload(); } }}>Remove</Go></Who><blockquote>{m.text}</blockquote></section>)}
+    {l.length % 30 === 0 && <Go className="btn ghost" onClick={async () => setOlder([...older, ...await api('GET', `/admin/posts?before=${l.at(-1).id}`)])}>Show more</Go>}</> : <Empty title="No posts yet" />; }}</Loaded></>;
+}
+function Reports() {
+  const load = useLoad('/admin/reports'), close = (id, b, q) => async () => { if (!q || confirm(q)) { await post(`/admin/reports/${id}`, b); await load.reload(); } };
+  return <><h1>Reports</h1><Loaded load={load}>{(l) => l.length ? l.map((r) => <section className="p-card" key={r.id}><b>{r.reason}</b><small> {r.type} reported by {r.reporter.name} {r.reporter.eluId}, {ago(r.at)}</small>{r.owner && <Who user={r.owner} />}{r.photo && <img className="report-photo" src={photoUrl(r.photo)} alt="Room cover" />}{r.content && <blockquote>{r.content}</blockquote>}{r.details && <p>{r.details}</p>}
+    <div className="grid2"><Go className="btn ghost" onClick={close(r.id, {})}>Close report</Go>{r.type === 'room' && <Go className="btn ghost" onClick={close(r.id, { clean: true })}>Clear name, rules and cover</Go>}{r.type !== 'user' && <Go className="btn danger" onClick={close(r.id, { remove: true }, `Remove this ${r.type}?`)}>Remove {r.type}</Go>}</div></section>) : <Empty title="No open reports" />}</Loaded></>;
+}
+function Payouts() {
+  const load = useLoad('/admin/withdrawals'), settle = (id, paid) => async () => { if (confirm(paid ? 'Have you already sent the money?' : 'Reject and return the beans?')) { await post(`/admin/withdrawals/${id}`, { paid }); await load.reload(); } };
+  return <><h1>Payouts</h1><Loaded load={load}>{(l) => l.length ? l.map((w) => <section className="p-card" key={w.id}><Who user={w.user}><b>{money(w.paise)}</b></Who><p>{w.method}: <b>{w.account}</b><br /><small>{fmt(w.beans)} beans, {ago(w.at)}</small></p>
+    <div className="grid2"><Go onClick={settle(w.id, true)}>Mark as paid</Go><Go className="btn ghost" onClick={settle(w.id, false)}>Reject</Go></div></section>) : <Empty title="No payouts to review" />}</Loaded></>;
+}

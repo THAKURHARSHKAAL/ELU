@@ -2,6 +2,8 @@ import Database from 'better-sqlite3';
 import { mkdirSync } from 'node:fs';
 import { dirname } from 'node:path';
 import { config } from './config.js';
+import { OLD_AVATARS } from './avatars.js';
+import { newHashId } from './ids.js';
 
 if (config.dbPath !== ':memory:') mkdirSync(dirname(config.dbPath), { recursive: true });
 export const db = new Database(config.dbPath);
@@ -38,6 +40,12 @@ CREATE TABLE IF NOT EXISTS withdrawals (
   method TEXT NOT NULL, account TEXT NOT NULL, status TEXT NOT NULL DEFAULT 'pending', created_at INTEGER NOT NULL
 );
 CREATE TABLE IF NOT EXISTS owned_items (user_id INTEGER NOT NULL, item_id TEXT NOT NULL, PRIMARY KEY (user_id, item_id));
+CREATE TABLE IF NOT EXISTS pass (user_id INTEGER NOT NULL, season TEXT NOT NULL, points INTEGER NOT NULL DEFAULT 0, plus INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (user_id, season));
+CREATE TABLE IF NOT EXISTS pass_daily (user_id INTEGER NOT NULL, day TEXT NOT NULL, task TEXT NOT NULL, n INTEGER NOT NULL, PRIMARY KEY (user_id, day, task));
+CREATE TABLE IF NOT EXISTS pass_rewards (user_id INTEGER NOT NULL, season TEXT NOT NULL, level INTEGER NOT NULL, side TEXT NOT NULL, PRIMARY KEY (user_id, season, level, side));
+CREATE TABLE IF NOT EXISTS arcade (id TEXT PRIMARY KEY, user_id INTEGER NOT NULL, type TEXT NOT NULL, seed INTEGER NOT NULL, score INTEGER, created_at INTEGER NOT NULL);
+CREATE INDEX IF NOT EXISTS arcade_best ON arcade(type, created_at, score);
+CREATE INDEX IF NOT EXISTS arcade_user ON arcade(user_id, type, score);
 CREATE TABLE IF NOT EXISTS follows (user_id INTEGER NOT NULL, target_id INTEGER NOT NULL, PRIMARY KEY (user_id, target_id));
 CREATE INDEX IF NOT EXISTS follows_target ON follows(target_id);
 CREATE TABLE IF NOT EXISTS blocks (user_id INTEGER NOT NULL, target_id INTEGER NOT NULL, PRIMARY KEY (user_id, target_id));
@@ -76,6 +84,7 @@ CREATE INDEX IF NOT EXISTS photos_user ON photos(user_id);
 CREATE TABLE IF NOT EXISTS room_visits (user_id INTEGER NOT NULL, room_id INTEGER NOT NULL, at INTEGER NOT NULL, PRIMARY KEY (user_id, room_id));
 CREATE TABLE IF NOT EXISTS room_members (user_id INTEGER NOT NULL, room_id INTEGER NOT NULL, at INTEGER NOT NULL, PRIMARY KEY (user_id, room_id));
 CREATE INDEX IF NOT EXISTS room_members_room ON room_members(room_id);
+CREATE TABLE IF NOT EXISTS store_edits (item_id TEXT PRIMARY KEY, edit TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS admin_log (id INTEGER PRIMARY KEY, admin_id INTEGER NOT NULL, action TEXT NOT NULL, created_at INTEGER NOT NULL);
 `);
 
@@ -94,8 +103,19 @@ for (const [table, columns] of Object.entries({ rooms: ['photo', 'rules', 'count
 }
 db.exec('CREATE INDEX IF NOT EXISTS gifts_room ON gifts(room_id, created_at)');
 for (const [name, type] of [['gender', "TEXT NOT NULL DEFAULT ''"], ['invited_by', 'INTEGER'], ['handle', 'TEXT'], ['profession', "TEXT NOT NULL DEFAULT ''"], ['link', "TEXT NOT NULL DEFAULT ''"], ['cover', "TEXT NOT NULL DEFAULT 'aqua'"],
-  ['verified_until', 'INTEGER NOT NULL DEFAULT 0'], ['verify_blocked', 'INTEGER NOT NULL DEFAULT 0']]) if (!have.has(name)) db.exec(`ALTER TABLE users ADD COLUMN ${name} ${type}`);
+  ['verified_until', 'INTEGER NOT NULL DEFAULT 0'], ['verify_blocked', 'INTEGER NOT NULL DEFAULT 0'],
+  ['vip2_until', 'INTEGER NOT NULL DEFAULT 0'], ['vip3_until', 'INTEGER NOT NULL DEFAULT 0'], ['entry', 'TEXT'], ['bubble', 'TEXT'], ['hash_id', 'TEXT']]) if (!have.has(name)) db.exec(`ALTER TABLE users ADD COLUMN ${name} ${type}`);
+if (!one("SELECT 1 FROM pragma_table_info('owned_items') WHERE name = 'until'")) db.exec('ALTER TABLE owned_items ADD COLUMN until INTEGER NOT NULL DEFAULT 0'); // 0 = for good
 db.exec('CREATE UNIQUE INDEX IF NOT EXISTS users_handle ON users(handle)');
+db.exec('CREATE UNIQUE INDEX IF NOT EXISTS users_hash ON users(hash_id)');
+if (!one("SELECT 1 FROM pragma_table_info('admin_log') WHERE name = 'user_id'")) db.exec('ALTER TABLE admin_log ADD COLUMN user_id INTEGER');
+/** A hash ID nobody has yet. */
+export function freeHashId() { let id; do id = newHashId(); while (one('SELECT 1 FROM users WHERE hash_id = ?', id)); return id; }
+tx(() => {
+  for (const u of all('SELECT id FROM users WHERE hash_id IS NULL')) run('UPDATE users SET hash_id = ? WHERE id = ?', freeHashId(), u.id);
+  // The first cartoon characters became people.
+  for (const [old, now] of Object.entries(OLD_AVATARS)) run('UPDATE users SET avatar = ? WHERE avatar = ?', `c:${now}`, `c:${old}`);
+});
 
 /** An error whose message is safe to show to the user. */
 export class AppError extends Error {

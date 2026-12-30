@@ -4,6 +4,9 @@ import { publicUser, getUser } from './auth.js';
 import { sendGift } from './wallet.js';
 import { hiddenFrom } from './discover.js';
 import { HEAT, ROOM_NAME, ROOM_THEMES, roomLevel } from './config.js';
+import { itemOf, PREMIUM_THEMES } from './catalog.js';
+import { owns } from './items.js';
+import { progress } from './pass.js';
 import { usePhoto } from './photos.js';
 import { voiceToken, setSpeaker, dropFromVoice, voiceEnabled } from './voice.js';
 
@@ -39,12 +42,14 @@ export function createRooms(io) {
     return Math.round((scores().day.get(id) || 0) + talk + HEAT.person * (s?.members.size || 0));
   }
   const level = (id) => roomLevel(scores().total.get(id) || 0);
-  const theme = (t) => (ROOM_THEMES.includes(t) ? t : ROOM_THEMES[0]);
+  /** The room's look. A store theme shows while the host still has it. */
+  const theme = (r) => (ROOM_THEMES.includes(r.theme) || (PREMIUM_THEMES.includes(r.theme) && owns(getUser(r.host_id), `theme-${r.theme}`)) ? r.theme : ROOM_THEMES[0]);
+  const mayUse = (user, t) => { if (PREMIUM_THEMES.includes(t) && !owns(user, `theme-${t}`)) throw new AppError('Get this theme in the store first', 403); };
 
   function state(r) {
     const s = live.get(r.id);
     return {
-      id: r.id, code: r.code, title: r.title, category: r.category, emoji: r.emoji, hostId: r.host_id, locked: !!r.password, photo: r.photo, rules: r.rules, theme: theme(r.theme), country: r.country, level: level(r.id), heat: heat(r.id),
+      id: r.id, code: r.code, title: r.title, category: r.category, emoji: r.emoji, hostId: r.host_id, locked: !!r.password, photo: r.photo, rules: r.rules, theme: theme(r), country: r.country, level: level(r.id), heat: heat(r.id),
       members: [...s.members.values()].map((m) => m.user),
       seats: s.seats.map((x) => x && { userId: x.userId, muted: x.muted, hostMuted: x.hostMuted }),
       pk: s.pk && { a: s.pk.a, b: s.pk.b, endsAt: s.pk.endsAt, over: s.pk.over }, now: Date.now(),
@@ -67,6 +72,7 @@ export function createRooms(io) {
   }
 
   function create(user, { title, category, emoji, password, photo, rules = '', country = '', theme = '' }) {
+    mayUse(user, theme);
     let code;
     do code = String(randomInt(100000, 1000000)); while (one('SELECT 1 FROM rooms WHERE code = ?', code));
     if (one('SELECT COUNT(*) AS n FROM rooms WHERE host_id = ? AND closed = 0', user.id).n >= 5) throw new AppError('You can have up to 5 rooms. Close one first');
@@ -78,7 +84,7 @@ export function createRooms(io) {
   const SELECT = "SELECT r.*, u.name AS host_name, COALESCE(NULLIF(r.country, ''), u.country) AS place FROM rooms r JOIN users u ON u.id = r.host_id";
   function card(r) {
     const s = live.get(r.id), members = [...(s?.members.values() || [])];
-    return { id: r.id, code: r.code, title: r.title, category: r.category, emoji: r.emoji, photo: r.photo, rules: r.rules, theme: theme(r.theme), heat: heat(r.id), level: level(r.id), locked: !!r.password,
+    return { id: r.id, code: r.code, title: r.title, category: r.category, emoji: r.emoji, photo: r.photo, rules: r.rules, theme: theme(r), heat: heat(r.id), level: level(r.id), locked: !!r.password,
       hostName: r.host_name, hostId: r.host_id, country: r.place, pk: !!s?.pk && !s.pk.over, count: members.length, faces: members.slice(0, 4).map((m) => m.user.avatar) };
   }
   const withHost = ({ hostId, ...r }) => ({ ...r, host: publicUser(getUser(hostId)) });
@@ -137,7 +143,10 @@ export function createRooms(io) {
     if (r.host_id === user.id && !s.seats[0]) s.seats[0] = { userId: user.id, muted: true, hostMuted: false };
     socket.join(chan(roomId));
     if (fresh) {
-      system(roomId, `${m.user.name} joined`);
+      const entry = m.user.entry && itemOf(m.user.entry);
+      if (entry) chat(roomId, { system: true, text: `${m.user.name} ${entry.line}`, entry: { id: entry.id, line: entry.line, user: m.user } });
+      else system(roomId, `${m.user.name} joined`);
+      if (r.host_id !== user.id) progress(user.id, 'room');
       run('INSERT OR REPLACE INTO room_visits VALUES (?,?,?)', user.id, roomId, Date.now());
       run('DELETE FROM room_visits WHERE user_id = ? AND room_id NOT IN (SELECT room_id FROM room_visits WHERE user_id = ? ORDER BY at DESC LIMIT 30)', user.id, user.id);
     }
@@ -172,6 +181,8 @@ export function createRooms(io) {
 
   const on = {
     'room:leave': (u) => leave(u.id),
+    /** A fresh pass into the room's audio, for when the connection was lost. */
+    'voice:token': (u) => voiceToken(ctx(u.id).id, u),
     'voice:ready': (u) => { const { id, s } = ctx(u.id); return syncVoice(id, s, u.id); },
     'room:sit': async (u, { seat }) => {
       const { id, r, s } = ctx(u.id);
@@ -181,6 +192,7 @@ export function createRooms(io) {
       const from = seatOf(s, u.id);
       s.seats[seat] = from >= 0 ? s.seats[from] : { userId: u.id, muted: true, hostMuted: false };
       if (from >= 0) s.seats[from] = null;
+      progress(u.id, 'seat');
       push(id); await syncVoice(id, s, u.id);
     },
     'room:stand': async (u, { userId = u.id }) => {
@@ -209,7 +221,7 @@ export function createRooms(io) {
     'room:chat': (u, { text }) => {
       const { id, s } = ctx(u.id), t = String(text || '').trim().slice(0, 300), now = Date.now();
       if (!t) return;
-      if (now - (s.spoke.get(u.id) || 0) > HEAT.chatEveryMs) { s.spoke.set(u.id, now); s.talk.push(now); }
+      if (now - (s.spoke.get(u.id) || 0) > HEAT.chatEveryMs) { s.spoke.set(u.id, now); s.talk.push(now); progress(u.id, 'talk'); }
       chat(id, { user: publicUser(u), text: t });
     },
     'room:gift': (u, { toId, giftId, qty }) => {
@@ -252,7 +264,8 @@ export function createRooms(io) {
       if (t !== r.title && t.length > ROOM_NAME) throw new AppError(`Use ${ROOM_NAME} letters or fewer for the name`);
       if (rules !== undefined) run('UPDATE rooms SET rules = ? WHERE id = ?', String(rules).trim().slice(0, 100), id);
       if (country !== undefined) run('UPDATE rooms SET country = ? WHERE id = ?', String(country).slice(0, 40), id);
-      if (ROOM_THEMES.includes(look)) run('UPDATE rooms SET theme = ? WHERE id = ?', look, id);
+      if (look !== undefined && look !== theme(r)) mayUse(u, look);
+      if (ROOM_THEMES.includes(look) || PREMIUM_THEMES.includes(look)) run('UPDATE rooms SET theme = ? WHERE id = ?', look, id);
       if (photo !== undefined) run('UPDATE rooms SET photo = ? WHERE id = ?', usePhoto(u.id, photo), id);
       run('UPDATE rooms SET title = ? WHERE id = ?', t, id);
       if (password !== undefined) run('UPDATE rooms SET password = ? WHERE id = ?', password ? hash(String(password).slice(0, 32)) : null, id);
@@ -267,5 +280,6 @@ export function createRooms(io) {
   }
   /** An admin takes down a room's words and picture but leaves it open. */
   function clean(id) { run("UPDATE rooms SET rules = '', photo = '', title = 'Room ' || code WHERE id = ?", id); push(id); }
-  return { chat, roomOf, create, list, home, mine, suggested, clean, join, leave, disconnect, on, close };
+  const count = (id) => live.get(id)?.members.size || 0;
+  return { chat, count, roomOf, create, list, home, mine, suggested, clean, join, leave, disconnect, on, close };
 }

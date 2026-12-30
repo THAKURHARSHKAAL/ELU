@@ -5,48 +5,87 @@ import { getUser, publicUser } from './auth.js';
 import { move, settleWithdrawal } from './wallet.js';
 import { removePhotos } from './photos.js';
 import { removeFamily } from './social.js';
+import { itemOf } from './catalog.js';
+import { detail, editStore, findUsers, grant, inventory, openRooms, posts } from './panel.js';
 
 export function adminRoutes({ io, rooms, notify }) {
   const r = Router();
   r.use((req, res, next) => { if (req.user.role !== 'admin') throw new AppError('Not found', 404); next(); });
-  const log = (req, action) => run('INSERT INTO admin_log (admin_id, action, created_at) VALUES (?,?,?)', req.user.id, action, Date.now());
-  const full = (u) => ({ ...publicUser(u), banned: !!u.banned, verifyBlocked: !!u.verify_blocked, diamonds: u.diamonds, beans: u.beans, coins: u.coins, stock: u.stock, createdAt: u.created_at });
+  const log = (req, action, userId = null) => run('INSERT INTO admin_log (admin_id, action, user_id, created_at) VALUES (?,?,?,?)', req.user.id, action, userId, Date.now());
+  const check = (schema, body) => { const p = schema.safeParse(body); if (!p.success) throw new AppError('Check the values and try again'); return p.data; };
 
   r.get('/stats', (req, res) => {
     const day = Date.now() - 864e5, n = (sql, ...a) => one(sql, ...a).n || 0;
     res.json({
-      users: n('SELECT COUNT(*) AS n FROM users WHERE deleted = 0'), newUsers: n('SELECT COUNT(*) AS n FROM users WHERE created_at > ?', day),
+      users: n('SELECT COUNT(*) AS n FROM users WHERE deleted = 0'), vip: n('SELECT COUNT(*) AS n FROM users WHERE deleted = 0 AND MAX(vip_until, vip2_until, vip3_until) > ?', Date.now()), rooms: n('SELECT COUNT(*) AS n FROM rooms WHERE closed = 0'), newUsers: n('SELECT COUNT(*) AS n FROM users WHERE created_at > ?', day),
       online: io.engine.clientsCount, revenue: n("SELECT SUM(price) AS n FROM orders WHERE status = 'paid' AND provider != 'test'"),
       revenueDay: n("SELECT SUM(price) AS n FROM orders WHERE status = 'paid' AND provider != 'test' AND created_at > ?", day),
       reports: n("SELECT COUNT(*) AS n FROM reports WHERE status = 'open'"), withdrawals: n("SELECT COUNT(*) AS n FROM withdrawals WHERE status = 'pending'"),
-      log: all('SELECT l.id, l.action, l.created_at AS at, u.name FROM admin_log l JOIN users u ON u.id = l.admin_id ORDER BY l.id DESC LIMIT 30'),
+      log: all('SELECT l.id, l.action, l.created_at AS at, u.name FROM admin_log l JOIN users u ON u.id = l.admin_id ORDER BY l.id DESC LIMIT 60'),
     });
   });
-  r.get('/users', (req, res) => {
-    const q = String(req.query.q || '').trim();
-    res.json(all('SELECT * FROM users WHERE deleted = 0 AND (? = ? OR elu_id = ? OR name LIKE ?) ORDER BY id DESC LIMIT 50', q, '', q, `%${q}%`).map(full));
+  r.get('/users', (req, res) => res.json(findUsers({ q: String(req.query.q || ''), filter: String(req.query.filter || 'all'), before: Number(req.query.before) || 0 })));
+  r.get('/users/:id', (req, res) => res.json(detail(Number(req.params.id))));
+  const days = z.number().int().min(1).max(3650);
+  const CHANGE = z.object({
+    banned: z.boolean().optional(), verifyBlocked: z.boolean().optional(), removePhotos: z.literal(true).optional(), clearText: z.literal(true).optional(), role: z.enum(['user', 'seller']).optional(),
+    adjust: z.object({ currency: z.enum(['diamonds', 'coins', 'stock']), amount: z.number().int().min(-1e8).max(1e8) }).optional(),
+    vip: z.object({ level: z.number().int().min(1).max(3), days: days.or(z.literal(0)) }).optional(), verifyDays: days.or(z.literal(0)).optional(),
+    give: z.object({ id: z.string().max(40), days: days.or(z.literal(0)) }).optional(), take: z.string().max(40).optional(), passPlus: z.literal(true).optional(),
+    message: z.string().trim().min(1).max(300).optional(), reason: z.string().trim().max(200).default(''),
   });
   r.post('/users/:id', (req, res) => {
     const u = getUser(Number(req.params.id));
     if (!u || u.deleted) throw new AppError('User not found', 404);
-    const p = z.object({
-      banned: z.boolean().optional(), verifyBlocked: z.boolean().optional(), removePhotos: z.literal(true).optional(), role: z.enum(['user', 'seller']).optional(),
-      adjust: z.object({ currency: z.enum(['diamonds', 'coins', 'stock']), amount: z.number().int().min(-1e8).max(1e8) }).optional(),
-    }).safeParse(req.body);
-    if (!p.success) throw new AppError('Check the values and try again');
-    const b = p.data;
+    const b = check(CHANGE, req.body);
     if (u.role === 'admin' && (b.banned || b.role)) throw new AppError('Admins can’t be changed here');
     tx(() => {
-      const who = `${u.name} (${u.elu_id})`;
-      if (b.banned !== undefined) { run('UPDATE users SET banned = ? WHERE id = ?', +b.banned, u.id); log(req, `${b.banned ? 'Suspended' : 'Restored'} ${who}`); }
-      if (b.verifyBlocked !== undefined) { run('UPDATE users SET verify_blocked = ?, verified_until = CASE WHEN ? THEN 0 ELSE verified_until END WHERE id = ?', +b.verifyBlocked, +b.verifyBlocked, u.id); log(req, `${b.verifyBlocked ? 'Removed the verified badge from' : 'Allowed the verified badge for'} ${who}`); }
-      if (b.removePhotos) { removePhotos(u.id); log(req, `Removed the photos of ${who}`); }
-      if (b.role) { run('UPDATE users SET role = ? WHERE id = ?', b.role, u.id); log(req, `Set ${who} as ${b.role}`); }
-      if (b.adjust?.amount) { move(u.id, b.adjust.currency, b.adjust.amount, 'admin', 'Adjusted by ELU team'); log(req, `${b.adjust.amount > 0 ? '+' : ''}${b.adjust.amount} ${b.adjust.currency} for ${who}`); }
+      const who = `${u.name} (#${u.hash_id})`, note = (text) => log(req, `${text} ${who}${b.reason ? `. ${b.reason}` : ''}`, u.id);
+      if (b.banned !== undefined) { run('UPDATE users SET banned = ? WHERE id = ?', +b.banned, u.id); note(b.banned ? 'Suspended' : 'Restored'); }
+      if (b.verifyBlocked !== undefined) { run('UPDATE users SET verify_blocked = ?, verified_until = CASE WHEN ? THEN 0 ELSE verified_until END WHERE id = ?', +b.verifyBlocked, +b.verifyBlocked, u.id); note(b.verifyBlocked ? 'Removed and blocked the verified badge of' : 'Allowed the verified badge for'); }
+      if (b.removePhotos) { removePhotos(u.id); note('Removed the photos of'); }
+      if (b.clearText) { run("UPDATE users SET name = 'ELU member', bio = '', link = '', handle = NULL WHERE id = ?", u.id); note('Cleared the name, username, bio and link of'); }
+      if (b.role) { run('UPDATE users SET role = ? WHERE id = ?', b.role, u.id); note(b.role === 'seller' ? 'Made a seller:' : 'Ended selling for'); }
+      if (b.adjust?.amount) { move(u.id, b.adjust.currency, b.adjust.amount, 'admin', 'Adjusted by ELU team'); note(`${b.adjust.amount > 0 ? 'Added' : 'Took'} ${Math.abs(b.adjust.amount)} ${b.adjust.currency === 'stock' ? 'seller stock' : b.adjust.currency} ${b.adjust.amount > 0 ? 'to' : 'from'}`); }
+      for (const text of grant(u, b)) note(text);
+      if (b.message) { notify(u.id, `ELU team: ${b.message}`); note('Sent a notice to'); }
     });
     if (b.banned) { rooms.leave(u.id); io.in(`user:${u.id}`).disconnectSockets(true); } else io.to(`user:${u.id}`).emit('me:changed');
-    res.json(full(getUser(u.id)));
+    res.json(detail(u.id));
   });
+
+  r.get('/inventory', (req, res) => res.json(inventory()));
+  r.post('/inventory/:id', (req, res) => {
+    const b = check(z.object({ off: z.boolean(), prices: z.record(z.string(), z.number().int().min(1).max(1e6)) }), req.body), id = String(req.params.id);
+    editStore(id, b);
+    log(req, `Changed ${itemOf(id).name} in the store: ${b.off ? 'not on sale' : itemOf(id).plans.map((p) => `${p.days ? `${p.days} days` : 'for good'} ${p.price}`).join(', ')}`);
+    res.json(inventory());
+  });
+  r.get('/rooms', (req, res) => res.json(openRooms().map((x) => ({ ...x, live: rooms.count(x.id) })).sort((a, b) => b.live - a.live)));
+  r.post('/rooms/:id', (req, res) => {
+    const x = one('SELECT * FROM rooms WHERE id = ? AND closed = 0', Number(req.params.id));
+    if (!x) throw new AppError('This room is closed', 404);
+    if (req.body?.close) { rooms.close(x.id, 'This room was closed by the ELU team'); log(req, `Closed the room ${x.title} (${x.code})`, x.host_id); }
+    else if (req.body?.clean) { rooms.clean(x.id); log(req, `Cleared the name, rules and cover of room ${x.code}`, x.host_id); }
+    res.json({ ok: true });
+  });
+  const dropPost = (id) => { run('DELETE FROM moment_likes WHERE moment_id = ?', id); return run('DELETE FROM moments WHERE id = ?', id).changes; };
+  r.get('/posts', (req, res) => res.json(posts(Number(req.query.before) || 0)));
+  r.delete('/posts/:id', (req, res) => {
+    const m = one('SELECT * FROM moments WHERE id = ?', Number(req.params.id));
+    if (!m) throw new AppError('This post is already gone', 404);
+    dropPost(m.id); log(req, `Removed a post: ${m.text.slice(0, 80)}`, m.user_id);
+    res.json({ ok: true });
+  });
+  /** A notice to everyone. It arrives in Notifications. */
+  r.post('/announce', (req, res) => {
+    const { text } = check(z.object({ text: z.string().trim().min(3).max(300) }), req.body), at = Date.now();
+    const { changes } = run("INSERT INTO notifications (user_id, text, link, created_at) SELECT id, ?, NULL, ? FROM users WHERE deleted = 0 AND banned = 0 AND onboarded = 1", `ELU team: ${text}`, at);
+    io.emit('me:changed');
+    log(req, `Sent a notice to ${changes} people: ${text}`);
+    res.json({ sent: changes });
+  });
+
   r.get('/reports', (req, res) => res.json(all("SELECT * FROM reports WHERE status = 'open' ORDER BY id LIMIT 100").map((x) => {
     const m = x.target_type === 'moment' ? one('SELECT * FROM moments WHERE id = ?', x.target_id) : null;
     const room = x.target_type === 'room' ? one('SELECT * FROM rooms WHERE id = ?', x.target_id) : null;
@@ -58,7 +97,7 @@ export function adminRoutes({ io, rooms, notify }) {
     const x = one('SELECT * FROM reports WHERE id = ?', Number(req.params.id));
     if (!x) throw new AppError('Report not found', 404);
     if (req.body?.remove) {
-      if (x.target_type === 'moment') { run('DELETE FROM moment_likes WHERE moment_id = ?', x.target_id); run('DELETE FROM moments WHERE id = ?', x.target_id); }
+      if (x.target_type === 'moment') dropPost(x.target_id);
       if (x.target_type === 'family') removeFamily(x.target_id);
       if (x.target_type === 'room') rooms.close(x.target_id, 'This room was closed by the ELU team');
     }

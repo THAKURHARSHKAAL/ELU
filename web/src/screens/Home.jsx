@@ -71,7 +71,7 @@ function Mine({ create }) {
   const load = useLoad('/rooms/mine'), [list, setList] = useState('recent');
   usePoll(load);
   return <>
-    <button className="create-card" onClick={create}><span className="btn"><Plus size={22} /></span><span><b>Create my room</b><small>Pick a cover, set your rules and invite friends</small></span><Face avatar="c:luna" moving /></button>
+    <button className="create-card" onClick={create}><span className="btn"><Plus size={22} /></span><span><b>Create my room</b><small>Pick a cover, set your rules and invite friends</small></span><Face avatar="c:meera" moving /></button>
     <Loaded load={load} skeleton="rooms">{(d) => { const [, , hint] = MINE.find((x) => x[0] === list), rooms = d[list]; return <>
       {d.own.length > 0 && <><h2>{d.own.length > 1 ? 'My rooms' : 'My room'}</h2><div className="list">{d.own.map((r) => <RoomRow key={r.id} r={r} />)}</div></>}
       <div className="big-tabs">{MINE.map(([id, l]) => <button key={id} aria-pressed={list === id} onClick={() => setList(id)}>{l}</button>)}</div>
@@ -91,11 +91,11 @@ function All({ around, create }) {
   const { friends = [], countries = [], top = [], families = [], couple } = around.data || {}, ranked = !cat && !country && sort !== 'new';
   return <>
     <Slides>
-      {year > 0 && <button key="ny" className="slide s-year" onClick={create}><span className="sparks" aria-hidden="true"><i /><i /><i /></span><span><b>Hello, {year}!</b><small>Start a New Year party room</small><span className="btn small">Open a room</span></span><i><Face avatar="c:froggo" moving /></i></button>}
+      {year > 0 && <button key="ny" className="slide s-year" onClick={create}><span className="sparks" aria-hidden="true"><i /><i /><i /></span><span><b>Hello, {year}!</b><small>Start a New Year party room</small><span className="btn small">Open a room</span></span><i><Face avatar="c:jay" moving /></i></button>}
       <div key="coins" className="slide s-coins"><span><b>{me.dailyReady ? 'Your daily coins are ready' : 'Coins claimed today'}</b><small>{me.dailyReady ? 'Free coins for games, every day' : 'Come back tomorrow for more'}</small>
         {me.dailyReady ? <Go className="btn small" onClick={async () => { await post('/me/daily'); await refreshMe(); say('Coins added'); }}>Claim</Go> : <Link className="btn small" to="/games">Play now</Link>}</span><i>🪙</i></div>
       <Link key="play" className="slide s-play" to="/games"><span><b>Ludo with friends</b><small>Two to four players, or practise with bots</small><span className="btn small">Open games</span></span><i>🎲</i></Link>
-      <Link key="tick" className="slide s-tick" to="/verified"><span><b>{me.verified ? 'You’re verified' : 'Get the blue badge'}</b><small>With two exclusive characters</small><span className="btn small">See more</span></span><i><Face avatar="c:draco" moving /></i></Link>
+      <Link key="tick" className="slide s-tick" to="/verified"><span><b>{me.verified ? 'You’re verified' : 'Get the blue badge'}</b><small>With two exclusive avatars</small><span className="btn small">See more</span></span><i><Face avatar="c:nova" moving /></i></Link>
     </Slides>
     <nav className="trio" aria-label="Rankings">
       <Link to="/cp" className="t-cp"><b>Couples</b><i className="gem">💖</i><span>{couple ? <><Avatar user={couple.a} size={38} /><Avatar user={couple.b} size={38} /></> : around.data && 'Find yours'}</span></Link>

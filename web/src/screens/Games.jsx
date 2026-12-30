@@ -2,11 +2,13 @@ import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { post } from '../api.js';
 import { useApp } from '../store.jsx';
+import { SOLO } from '../games/Arcade.jsx';
 import { Amount, Go, Loaded, Page, Sheet, useLoad, fmt } from '../ui.jsx';
 
+const Domino = () => <svg width="1em" height="1em" viewBox="0 0 48 48" aria-hidden="true"><g transform="rotate(24 24 24)"><rect x="13" y="3" width="22" height="43" rx="5" fill="#b9c9cc" /><rect x="13" y="2" width="22" height="41" rx="5" fill="#fffdf5" /><path d="M16 22.500h16" stroke="#c3d0d1" strokeWidth="1.600" />{[[19, 8, '#e5679c'], [24, 12.5, '#e5679c'], [29, 17, '#e5679c'], [19, 28, '#0f6fa8'], [29, 28, '#0f6fa8'], [24, 32.5, '#0f6fa8'], [19, 37, '#0f6fa8'], [29, 37, '#0f6fa8']].map(([x, y, c]) => <circle key={`${x}${y}`} cx={x} cy={y} r="2.300" fill={c} />)}</g></svg>;
 export const GAMES = {
   ludo: { name: 'Ludo', icon: '🎲', text: 'First to bring 2 tokens home wins', max: 4 },
-  domino: { name: 'Dominoes', icon: '🁫', text: 'Match the ends, empty your hand first', max: 4 },
+  domino: { name: 'Dominoes', icon: <Domino />, text: 'Match the ends, empty your hand first', max: 4 },
   cards: { name: 'Color Clash', icon: '🃏', text: 'Match colour or symbol, last card wins', max: 4 },
 };
 export function NewGame({ type, inRoom = false }) {
@@ -28,6 +30,8 @@ export function Games() {
   return (
     <Page title="Games" actions={<Amount kind="coins" n={me.coins} />}>
       {me.dailyReady && <div className="banner"><span><b>Your daily coins are ready</b><small>Coins are free and only for games</small></span><Go onClick={async () => { await post('/me/daily'); await refreshMe(); say('Coins added'); }}>Claim</Go></div>}
+      <div className="solo-row">{Object.entries(SOLO).map(([id, g]) => <Link key={id} className={`solo a-${id}`} to={`/games/${id}`}><img src={g.art} alt="" /><span><b>{g.name}</b><small>{{ slash: 'Swipe, slice, combo', match: 'Swap and pop' }[id]}</small></span></Link>)}</div>
+      <h2>Play with friends</h2>
       <div className="game-grid">
         {Object.entries(GAMES).map(([id, g]) => <button key={id} className={`game-card g-${id}`} onClick={() => setPick(id)}><span>{g.icon}</span><b>{g.name}</b><small>{g.text}</small></button>)}
         <Link className="game-card g-spin" to="/games/spin"><span>🎰</span><b>Lucky Spin</b><small>Three in a row pays the most</small></Link>

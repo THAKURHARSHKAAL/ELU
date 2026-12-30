@@ -15,11 +15,11 @@ export function TestStart() {
   };
   return (
     <main className="login">
-      <div className="hero"><span className="orb a" /><span className="orb b" /><span className="orb c" /><img src="/mascot.png" alt="" /></div>
+      <div className="hero"><span className="orb a" /><span className="orb b" /><span className="orb c" /><img src="/c/hosts.webp" alt="" /></div>
       <h1>ELU</h1><p>Test version</p>
       <div className="stack">
         <button className="btn" onClick={() => choose('demo')}>Try the demo on this phone</button>
-        <small>Works without internet. Only you, some demo friends and game bots. No voice. Resets when the app closes.</small>
+        <small>Works without internet. Only you, some demo friends and game bots. Your mic works, but there’s nobody to hear it. You can open the admin panel from the Me tab. Resets when the app closes.</small>
         <form className="dev" onSubmit={connect}>
           <label>Or connect to your ELU server<input value={url} onChange={(e) => setUrl(e.target.value)} placeholder="192.168.1.5:3000" inputMode="url" autoCapitalize="none" autoCorrect="off" required /></label>
           {err && <p role="alert">{err}</p>}

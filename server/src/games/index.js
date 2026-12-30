@@ -2,6 +2,7 @@ import { randomUUID } from 'node:crypto';
 import { all, one, run, tx, AppError } from '../db.js';
 import { economy } from '../config.js';
 import { move } from '../wallet.js';
+import { progress } from '../pass.js';
 import { getUser, publicUser } from '../auth.js';
 import * as ludo from './ludo.js';
 import * as domino from './domino.js';
@@ -112,6 +113,7 @@ export function createGames(io) {
       run("UPDATE games SET status = 'done' WHERE id = ?", t.id);
     });
     t.result = { winners, share };
+    for (const p of t.players) if (!p.bot && !p.left) progress(p.id, 'game');
     setTimeout(() => tables.delete(t.id), 60_000).unref();
     lobbyChanged();
   }
