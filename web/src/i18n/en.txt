@@ -345,3 +345,4 @@ Joined. Find this room under Mine
 Friends are people who follow each other.
 That card doesn’t match
 It’s not your turn
+Avatars with a badge are for verified members.

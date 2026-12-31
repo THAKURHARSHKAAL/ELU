@@ -21,7 +21,6 @@ import { Arcade } from './games/Arcade.jsx';
 import { Couples, Families, Family } from './screens/Social.jsx';
 import { Opening } from './screens/Opening.jsx';
 import { TestStart } from './screens/TestStart.jsx';
-import { Toon } from './Toons.jsx';
 import { Search } from './screens/Search.jsx';
 import { TEST_BUILD, choose, chosen } from './api.js';
 import { setNight } from './theme.js';
@@ -85,7 +84,7 @@ function Shell() {
   useEffect(() => { setNight(!me?.onboarded || !opened || pathname.startsWith('/room/')); }, [me?.onboarded, opened, pathname]);
   let body;
   if (fatal) body = <main className="page"><Empty title="Can’t reach ELU"><p>{fatal}</p><button className="btn" onClick={boot}>Try again</button>{TEST_BUILD && <button className="btn ghost" onClick={() => choose(null)}>Change demo or server</button>}</Empty></main>;
-  else if (!config || me === undefined) body = <div className="splash"><Toon id="berry" does="wave" /></div>;
+  else if (!config || me === undefined) body = <div className="splash"><img src="/mascot.png" alt="ELU" width="140" /></div>;
   else if (!me) body = <Login />;
   else if (!me.onboarded) body = <Setup />;
   else if (Panel && /^\/panel(\/|$)/.test(pathname)) body = <Suspense fallback={<main className="page"><Skeleton /></main>}><Routes><Route path="/panel/*" element={<Panel />} /></Routes></Suspense>;

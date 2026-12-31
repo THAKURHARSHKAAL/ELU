@@ -1,31 +1,11 @@
-/* ---- The fruit band: start, login, opening ---- */
-.band { position: relative; width: 100%; height: 100%; min-height: 230px; overflow: hidden; display: grid; place-items: end center; direction: ltr; }
-.band .floor { position: absolute; left: -10%; right: -10%; bottom: 0; height: 26%; border-radius: 50% 50% 0 0 / 60% 60% 0 0; background: linear-gradient(#2a8f9f, #0c3f56); box-shadow: 0 -3px 0 rgb(142 233 216 / .5); }
-.band .beam { position: absolute; top: -8%; left: 50%; width: 120px; height: 105%; transform-origin: 50% 0; background: linear-gradient(rgb(255 240 180 / .42), #0000 88%); clip-path: polygon(44% 0, 56% 0, 100% 100%, 0 100%); animation: beam 3.6s infinite alternate ease-in-out; }
-.band .beam.a { left: 12%; --to: 26deg; --from: -8deg; } .band .beam.b { left: 38%; --to: -20deg; --from: 16deg; animation-duration: 4.8s; background: linear-gradient(rgb(255 150 200 / .38), #0000 88%); } .band .beam.c { left: 66%; --to: -28deg; --from: 6deg; background: linear-gradient(rgb(142 233 216 / .4), #0000 88%); }
-@keyframes beam { from { transform: rotate(var(--from)); } to { transform: rotate(var(--to)); } }
-.row-back, .row-front { position: absolute; left: 0; right: 0; display: flex; justify-content: center; align-items: end; } .row-back { bottom: 21%; gap: 7%; } .row-front { bottom: 3%; gap: 1%; }
-.row-back .toon { width: 21%; max-width: 104px; } .row-front .toon { width: 29%; max-width: 140px; } .row-front .toon.star { width: 36%; max-width: 172px; }
-.toon { display: block; cursor: pointer; pointer-events: auto; touch-action: manipulation; } .toon svg { display: block; width: 100%; overflow: visible; }
-.toon-all, .arm, .leg, .toon-eyes, .toon-sing, .toon-shade { transform-box: fill-box; }
-.toon-all { transform-origin: 50% 100%; animation: bop .6s var(--beat, 0s) infinite ease-in-out; } @keyframes bop { 0%, 100% { transform: scale(1.04, .95); } 50% { transform: translateY(-7px) scale(.98, 1.03); } }
-.does-dance .toon-all { animation: sway 1.2s var(--beat, 0s) infinite ease-in-out; } @keyframes sway { 0%, 100% { transform: rotate(-7deg); } 25%, 75% { transform: translateY(-8px); } 50% { transform: rotate(7deg); } }
-.toon-shade { transform-origin: center; animation: shade .6s var(--beat, 0s) infinite ease-in-out; } @keyframes shade { 50% { transform: scale(.8); } }
-.arm.l { transform-origin: 92% 62%; animation: arm-l .6s var(--beat, 0s) infinite alternate ease-in-out; } .arm.r { transform-origin: 8% 62%; animation: arm-r .6s var(--beat, 0s) infinite alternate ease-in-out; }
-@keyframes arm-l { to { transform: rotate(34deg); } } @keyframes arm-r { to { transform: rotate(-34deg); } } .does-sing .arm.r { transform-origin: 90% 0; animation-name: mic; } @keyframes mic { to { transform: rotate(-7deg); } }
-.does-shake .arm { animation-duration: .15s; } .does-wave .arm.r { animation-duration: .35s; }
-.toon-eyes { transform-origin: center; animation: blink 3.8s calc(var(--beat, 0s) * 6) infinite; } @keyframes blink { 0%, 94%, 100% { transform: none; } 97% { transform: scaleY(.08); } }
-.toon-sing { transform-origin: center; animation: sing .3s infinite alternate ease-in-out; } @keyframes sing { from { transform: scale(.8, .35); } }
-.toon svg.hop { animation: hop .62s cubic-bezier(.3, 0, .5, 1); } @keyframes hop { 20% { transform: scale(1.12, .84); } 55% { transform: translateY(-34%) rotate(14deg) scale(.96, 1.06); } 88% { transform: scale(1.08, .9); } }
-.notes i { position: absolute; bottom: 45%; left: calc(6% + var(--i) * 12%); font-size: 1.5rem; color: #ffe08a; opacity: 0; animation: note 3.4s calc(var(--i) * -1.27s) infinite linear; } .notes i:nth-child(3n) { color: #ff9ec4; } .notes i:nth-child(3n + 1) { color: #8ee9d8; } @keyframes note { 15% { opacity: 1; } 100% { transform: translate(18px, -170px) rotate(26deg); opacity: 0; } }
-.eq { position: absolute; left: 0; right: 0; bottom: 0; height: 20px; display: flex; align-items: end; justify-content: center; gap: 5px; opacity: .8; } .eq i { width: 9px; height: 100%; border-radius: 4px 4px 0 0; background: linear-gradient(#8ee9d8, #5bc9e8); transform-origin: bottom; animation: eq .6s calc(var(--i) * -.23s) infinite alternate ease-in-out; } @keyframes eq { from { transform: scaleY(.15); } }
-.band.big { position: absolute; inset: 8% 0 38%; height: auto; } .opening-word { bottom: 19%; } .opening-hi { bottom: 13%; }
-.welcome .stage { margin-bottom: 14px; min-height: 230px; max-height: 330px; } .welcome .stage .band { pointer-events: none; } .welcome h1 { font-weight: 800; letter-spacing: -.03em; }
+/* ---- The ELU bubble: start, login, opening ---- */
+.mascot3d { display: block; width: 100%; height: 100%; } .stage .mascot3d { min-height: 200px; } .mascot-flat { width: 200px; margin: auto; } .splash img, .mascot-flat { animation: bob 3s infinite ease-in-out; } @keyframes bob { 50% { transform: translateY(-9px); } }
+.opening .mascot3d { position: absolute; inset: 0 0 auto; height: 78%; } .opening .mascot-flat { position: absolute; inset: 0; height: auto; }
+.welcome h1 { font-weight: 800; letter-spacing: -.03em; }
 .corner { align-self: stretch; display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; } .corner .pill { background: rgb(255 255 255 / .15); min-height: 36px; font-size: .84rem; }
-.lang-pill { position: relative; font-weight: 600; display: inline-flex; } .welcome .lang-pill select, .lang-pill select { appearance: none; border: 0; background: none; padding: 0; width: auto; max-width: 128px; font-weight: 600; } .splash .toon { width: 150px; }
+.lang-pill { position: relative; font-weight: 600; display: inline-flex; } .welcome .lang-pill select, .lang-pill select { appearance: none; border: 0; background: none; padding: 0; width: auto; max-width: 128px; font-weight: 600; }
 .lang-pick > div { display: flex; flex-wrap: wrap; gap: 8px; } .lang-pick button { min-height: 40px; padding: 6px 15px; border-radius: 20px; background: var(--cell); font-weight: 600; } .lang-pick button[aria-pressed=true] { background: var(--deep); color: var(--on); }
 .stick { gap: 8px; } .lang-here { padding: 10px 12px; border-radius: 20px; background: #0d3b50; box-shadow: 0 -8px 22px rgb(4 22 34 / .5); } .lang-here legend { margin-bottom: 4px; }
-.toon-face { display: block; width: 100%; height: 100%; } .toon-face * { animation: none; } .toon-face.moving .toon-eyes { animation: blink 3.8s infinite; } .toon-face.moving .toon-body { transform-box: fill-box; transform-origin: 50% 90%; animation: nod 1.6s infinite ease-in-out; } @keyframes nod { 0%, 100% { transform: rotate(-4deg); } 50% { transform: rotate(4deg); } }
 
 /* ---- Fruit Party: one look for all six games ---- */
 .juicy, .arena { --juice: radial-gradient(90% 55% at 50% 14%, #2f9c86, #0000), linear-gradient(#15566f, #0b2b45); background: var(--juice); color: #fff; }
@@ -66,3 +46,4 @@
 .lands button { font-size: .92rem; overflow-wrap: break-word; padding: 6px 8px 6px 11px; } .lands i { flex: none; }
 [dir=rtl] .series { background: linear-gradient(-105deg, #e8394f, #ff9423 62%, #ffcf3f); } [dir=rtl] .series .drift { inset: 0 54% 0 0; } [dir=rtl] .trio .gem { right: auto; left: 4px; } [dir=rtl] [translate=no] { unicode-bidi: plaintext; }
 .welcome { --muted: #b9dbe2; }
+@keyframes eq { from { transform: scaleY(.15); } }

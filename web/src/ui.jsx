@@ -6,7 +6,6 @@ import { useApp } from './store.jsx';
 import { character } from './characters.js';
 import { photoUrl, uploadPhoto } from './photo.js';
 import { Ornament } from './looks.jsx';
-import { ToonFace, toon } from './Toons.jsx';
 import { locale } from './i18n/index.js';
 
 export const fmt = (n) => Number(n || 0).toLocaleString('en-IN');
@@ -25,9 +24,8 @@ export const typedId = (v) => v.replace(/\D/g, '').slice(0, 8);
 /** An avatar's picture: a photo, one of ELU's people, or an emoji. */
 export function Face({ avatar, moving }) {
   if (avatar?.startsWith('p:')) return <img className="face photo" src={photoUrl(avatar.slice(2))} alt="" draggable="false" />;
-  if (toon(avatar)) return <ToonFace id={toon(avatar)} moving={moving} />;
   const c = character(avatar);
-  return c ? <img className="face" src={`/c/${c.id}${moving && !matchMedia('(prefers-reduced-motion: reduce)').matches ? '-a' : ''}.webp`} alt="" draggable="false" /> : avatar?.startsWith('c:') ? '🙂' : avatar || '🙂';
+  return c ? <img className="face" src={`/c/${c.id}${moving && !matchMedia('(prefers-reduced-motion: reduce)').matches ? '-a' : ''}.webp`} alt="" draggable="false" /> : /^[ct]:/.test(avatar) ? '🙂' : avatar || '🙂';
 }
 export const Avatar = ({ user, size = 44, live }) => (
   <span className={`avatar ${user?.frame || ''} ${live ? 'live' : ''}`} style={{ '--s': `${size}px`, '--tint': `var(--tint-${(Math.abs(user?.id || 0)) % 5})` }} aria-hidden="true">

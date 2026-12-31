@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { choose } from '../api.js';
-import { Band } from '../Toons.jsx';
+import { Mascot3D } from '../Mascot3D.jsx';
 import { LangPill, MusicPill, useLang, useTune } from '../Extras.jsx';
 
 /** First screen of the test APK. */
@@ -20,7 +20,7 @@ export function TestStart() {
     <main className="welcome">
       <div className="corner"><LangPill /><MusicPill /></div>
       <h1>ELU</h1><p>Test version</p>
-      <div className="stage"><Band /></div>
+      <div className="stage"><Mascot3D /></div>
       <div className="stack glass">
         <button className="btn" onClick={() => choose('demo')}>Try the demo on this phone</button>
         <small>Works without internet. Demo friends and game bots play along. Nobody can hear your mic. Everything resets when the app closes.</small>

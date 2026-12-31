@@ -345,3 +345,4 @@ C’est fait. Ce salon est dans À moi
 Les amis sont les personnes qui se suivent mutuellement.
 Cette carte ne va pas
 Ce n’est pas à vous
+Les avatars avec un badge sont réservés aux membres vérifiés.
