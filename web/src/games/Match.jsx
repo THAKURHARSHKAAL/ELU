@@ -4,11 +4,12 @@ import { COLS, GOALS, ROWS, STAR, beside, hint, newBoard, swap } from '../../../
 import { fmt } from '../ui.jsx';
 import { play } from '../sfx.js';
 import { Hud } from './Arcade.jsx';
+import { Fruit } from './Look.jsx';
 
 const wait = (ms) => new Promise((ok) => setTimeout(ok, ms));
-// Each colour also has its own shape, so you don't need to see colour to play.
-const SHAPE = ['M12 20C4 14 3 10 5 7c2-3 6-2 7 1 1-3 5-4 7-1 2 3 1 7-7 13', 'M12 3c5 6 7 9 7 12a7 7 0 0 1-14 0c0-3 2-6 7-12', 'M4 20C3 9 9 4 20 4c1 11-5 16-13 13z', 'M12 3l2.700 6 6.300.700-4.700 4.300 1.300 6.300L12 17l-5.600 3.300 1.300-6.300L3 9.700 9.300 9z', 'M15 3a9 9 0 1 0 6 13A8 8 0 0 1 15 3', 'M13 2L5 13h5l-1 9 9-12h-6z'];
-const NAMES = ['heart', 'drop', 'leaf', 'star', 'moon', 'bolt'];
+// Each fruit also has its own shape, so you don't need to see colour to play.
+const PIECE = [['berry', 'whole'], ['melon', 'cut'], ['kiwi', 'cut'], ['orange', 'whole'], ['plum', 'whole'], ['lemon', 'whole']];
+const NAMES = ['strawberry', 'watermelon', 'kiwi', 'orange', 'plum', 'lemon'];
 
 export function Match({ seed, best, onDone, onQuit }) {
   const [g] = useState(() => newBoard(seed)), moves = useRef([]), alive = useRef(true), busy = useRef(false), done = useRef(onDone), press = useRef(null);
@@ -58,7 +59,7 @@ export function Match({ seed, best, onDone, onQuit }) {
           return <button key={`${v.drop[i] ? v.step : ''}-${i}`} className={`bub b${k} ${x >= STAR ? 'star' : ''} ${v.pop.has(i) && !star ? 'pop' : ''} ${v.drop[i] ? 'drop' : ''} ${pick === i ? 'pick' : ''} ${tip?.includes(i) ? 'tip' : ''}`} aria-label={`${x >= STAR ? 'Star ' : ''}${NAMES[k]}, row ${Math.floor(i / COLS) + 1}, column ${(i % COLS) + 1}`} aria-pressed={pick === i}
             style={{ '--x': i % COLS, '--y': Math.floor(i / COLS), '--dx': dx, '--dy': dy, '--n': v.drop[i] || 0 }}
             onPointerDown={(e) => { e.currentTarget.releasePointerCapture?.(e.pointerId); skip.current = false; press.current = { i, x: e.clientX, y: e.clientY }; }} onClick={() => { if (!skip.current) tap(i); }}>
-            <span><svg viewBox="0 0 24 24" aria-hidden="true"><path d={SHAPE[k]} /></svg></span></button>;
+            <span><Fruit kind={PIECE[k][0]} part={PIECE[k][1]} /></span></button>;
         })}
       </div>
       <p className="cheer" role="status">{cheer && <b key={cheer.id}>{cheer.text}</b>}</p>

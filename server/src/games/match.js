@@ -1,4 +1,4 @@
-// Bubble Match rules. Runs in the app to play, and on the server to replay the same swaps.
+// Fruit Match rules. Runs in the app to play, and on the server to replay the same swaps.
 import { seeded } from './rng.js';
 
 export const COLS = 7, ROWS = 8, KINDS = 6, MOVES = 24, STAR = 10; // a bubble is its colour 0-5, plus STAR if it's a star

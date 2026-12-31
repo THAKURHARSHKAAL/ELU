@@ -6,6 +6,7 @@ import { useApp } from '../store.jsx';
 import { Amount, Avatar, Empty, Go, Loaded, Page, Sheet, Tabs, Tick, day, fmt, useLoad } from '../ui.jsx';
 import { Preview } from '../looks.jsx';
 import { play } from '../sfx.js';
+import { locale } from '../i18n/index.js';
 
 const TABS = [['frame', 'Frames'], ['entry', 'Entries'], ['bubble', 'Chat bubbles'], ['theme', 'Room themes'], ['mine', 'My items']];
 const WHAT = { frame: 'A ring around your picture, everywhere on ELU', entry: 'Plays when you walk into a room', bubble: 'The bubble around what you say in rooms', theme: 'A background for your own rooms. Choose it when you create a room, or in Room settings' };
@@ -22,7 +23,7 @@ export function BuySheet({ item: it, onClose, giftFirst }) {
     setMe(await post('/store/buy', { id: item.id, days: plan.days, price: plan.price, ...(to && { toId: to.id }) }));
     play('win'); say(to ? `${to.name} has your gift` : `${item.name} is yours`); onClose();
   };
-  if (step === 'who') return <Sheet title="Gift to a friend" onClose={onClose}><Loaded load={people}>{(list) => list.length ? <div className="list">{list.map((u) => <button key={u.id} className="row row-main" onClick={() => { setTo(u); setStep('pay'); }}><Avatar user={u} /><span><b>{u.name}</b><small>ID {u.eluId}</small></span><ChevronRight size={18} /></button>)}</div> : <Empty title="No one to choose yet"><p>Follow someone first, then you can send them gifts.</p></Empty>}</Loaded></Sheet>;
+  if (step === 'who') return <Sheet title="Gift to a friend" onClose={onClose}><Loaded load={people}>{(list) => list.length ? <div className="list">{list.map((u) => <button key={u.id} className="row row-main" onClick={() => { setTo(u); setStep('pay'); }}><Avatar user={u} /><span><b translate="no">{u.name}</b><small>ID {u.eluId}</small></span><ChevronRight size={18} /></button>)}</div> : <Empty title="No one to choose yet"><p>Follow someone first, then you can send them gifts.</p></Empty>}</Loaded></Sheet>;
   return (
     <Sheet title={step === 'pay' ? 'Check and pay' : item.name} onClose={onClose}>
       {item.kind === 'vip' ? <VipBadge level={item.level} /> : <div className={`show-item k-${item.kind}`}><Preview item={item} me={me} Avatar={Avatar} size={116} /></div>}
@@ -112,7 +113,7 @@ export function Pass() {
       <Loaded load={load} skeleton="profile">{(p) => {
         const into = p.level >= p.levels ? p.perLevel : p.points % p.perLevel, month = new Date(`${p.ends}T00:00:00`), rows = Array.from({ length: p.levels }, (_, i) => i + 1).filter((l) => p.free[l] || p.plus[l]);
         return <>
-          <section className="pass-hero"><Ticket size={40} /><span><small>{month.toLocaleDateString(undefined, { month: 'long', year: 'numeric' })} season</small><b>Level {p.level} of {p.levels}</b></span>
+          <section className="pass-hero"><Ticket size={40} /><span><small>{month.toLocaleDateString(locale(), { month: 'long', year: 'numeric' })} season</small><b>Level {p.level} of {p.levels}</b></span>
             <div className="meter" role="progressbar" aria-valuenow={into} aria-valuemax={p.perLevel} aria-label="Points to the next level"><i style={{ width: `${(100 * into) / p.perLevel}%` }} /></div>
             <small>{p.level >= p.levels ? 'Every level reached' : `${into} of ${p.perLevel} points to level ${p.level + 1}`}. The season runs to {day(month)}</small></section>
           <h2>Today’s points</h2>

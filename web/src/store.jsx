@@ -21,7 +21,7 @@ export function AppProvider({ children }) {
   const sock = useRef(null), joined = useRef(null), giftTimer = useRef(0), entryTimer = useRef(0), meRef = useRef(null), wantMic = useRef(false), conf = useRef(null);
   meRef.current = me; conf.current = config;
 
-  const say = useCallback((text, tone = 'info') => setToast({ text, tone, id: Math.random() }), []);
+  const say = useCallback((text, tone = 'info') => { if (tone === 'error') play('no'); setToast({ text, tone, id: Math.random() }); }, []);
   /** Run something and show its error to the user. Resolves to undefined on failure. */
   const attempt = useCallback(async (fn) => { try { return await fn(); } catch (e) { say(e.message, 'error'); } }, [say]);
   const refreshMe = useCallback(async () => { const m = await get('/me'); setMe(m); return m; }, []);
@@ -67,7 +67,7 @@ export function AppProvider({ children }) {
     const r = await emit('room:join', { roomId, password });
     const again = joined.current?.roomId === roomId;
     joined.current = { roomId, password };
-    setRoom((old) => ({ state: r.state, member: r.member, chat: r.chat, gift: again ? old?.gift : null, entry: null }));
+    setRoom((old) => ({ clock: r.state.now - Date.now(), state: r.state, member: r.member, chat: r.chat, gift: again ? old?.gift : null, entry: null }));
     const mine = r.chat.findLast((m) => m.entry);
     if (!again && mine?.entry.user.id === meRef.current?.id && Date.now() - mine.at < 5000) welcome(mine);
     if (r.voice || conf.current?.voice === 'demo') hear(r.voice);
@@ -89,6 +89,7 @@ export function AppProvider({ children }) {
       });
       s.on('disconnect', () => setOnline(false));
       s.on('me:changed', () => refreshMe().catch(() => {}));
+      s.on('dm', (m) => { if (m.to === uid) play('msg'); });
       s.on('room:state', (state) => setRoom((r) => (r && r.state.id === state.id ? { ...r, state } : r)));
       s.on('room:message', (m) => {
         setRoom((r) => r && { ...r, chat: [...r.chat, m].slice(-100), gift: m.gift ? m : r.gift });

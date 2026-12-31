@@ -1,7 +1,7 @@
 import { AppError } from '../db.js';
 import { shuffle } from './util.js';
 
-// Color Clash: match colour or symbol, first empty hand wins.
+// Fruit Clash: match colour or symbol, first empty hand wins.
 export const min = 2, max = 4;
 const COLORS = ['r', 'y', 'g', 'b'];
 export function init(ids) {

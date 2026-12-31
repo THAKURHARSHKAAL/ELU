@@ -1,0 +1,347 @@
+# A
+Version de test
+Essayer la démo sur ce téléphone
+Fonctionne sans internet. Des amis de démo et des bots jouent avec vous. Personne n’entend votre micro. Tout est remis à zéro à la fermeture de l’app.
+Ou connectez-vous à votre serveur ELU
+Se connecter
+Changer de démo ou de serveur
+Salons vocaux, jeux et nouveaux amis.
+Continuer avec Google
+Continuer avec Facebook
+ou
+Mobile
+E-mail
+Test
+Un problème ?
+En continuant, vous confirmez avoir 18 ans ou plus et acceptez les
+et la
+Conditions d’utilisation
+Politique de confidentialité
+Autres façons de se connecter
+Numéro de mobile
+Envoyer le code
+Se connecter
+Mot de passe
+Créer un compte
+Mot de passe oublié
+Retour
+Cette connexion fonctionnera une fois les réglages Firebase d’ELU ajoutés
+D’où venez-vous ?
+Rechercher un pays
+Populaires
+Tous les pays
+Choisissez votre pays
+Suivant, {0}
+Langue
+Parlez-nous de vous
+Votre photo ou avatar
+Utiliser ma photo
+Utiliser un emoji
+Genre
+Homme
+Femme
+Secret
+Nom
+Date de naissance
+Jour
+Mois
+Année
+Saisissez-la ou choisissez-la. Vous devez avoir 18 ans ou plus. Personne d’autre ne la voit.
+Saisissez votre date de naissance
+Code d’invitation (facultatif)
+L’ID ELU de votre ami. Vous recevez tous les deux des pièces gratuites.
+Entrer dans ELU
+Bienvenue, {0}
+Entrer
+N’importe quel nom, ou admin
+# B
+Salons
+Jeux
+Moments
+Messages
+Moi
+À moi
+Tous
+Monde
+Tendance
+Top
+Nouveaux
+Musique
+Discussion
+Karaoké
+Amis
+Discuter ensemble
+🌍 Tous les pays
+Couples
+Classements
+Familles
+Bonjour, {0} !
+Ouvrez un salon de fête du Nouvel An
+Ouvrir un salon
+Des pièces gratuites pour jouer, chaque jour
+Revenez demain pour en avoir plus
+Jouer
+Obtenez le badge bleu
+Voir plus
+Mon salon
+Créer mon salon
+Couverture du salon
+Règles (facultatif)
+Thème
+Pays
+Créer
+Récents
+Membre
+Suivis
+Amis dans les salons
+C’est calme ici
+Ouvrez un salon et invitez vos amis.
+Rechercher
+Fermer
+Annuler
+Enregistrer
+Enregistré
+Terminé
+Oui
+Non
+Réessayer
+Continuer
+Pas maintenant
+Chargement
+Impossible de charger
+Reconnexion…
+Envoyer
+Supprimer
+Modifier
+Plus
+Retirer
+Signaler
+Récupérer
+Ouvrir
+Gratuit
+# C
+Fête des Fruits
+Une série, six jeux
+Jouer seul
+Jouer entre amis
+Coupe Fruits
+Fruits Assortis
+Fruits en Folie
+Ludo des Fruits
+Dominos des Fruits
+Duel de Fruits
+Glissez, coupez, combo
+Échangez et éclatez
+Trois pareils paient le plus
+Le premier à rentrer 2 fruits gagne
+Accordez les bouts, videz votre main en premier
+Même fruit ou symbole, la dernière carte gagne
+Vos pièces du jour sont prêtes
+Les pièces sont gratuites et réservées aux jeux
+Pièces ajoutées
+Joueurs
+Chaque joueur mise
+Ouvrir une table
+S’entraîner avec des bots
+Tables ouvertes
+Personne n’attend pour l’instant. Ouvrez une table ci-dessus et vos amis pourront vous rejoindre.
+{0}, {1} joueurs sur {2}
+Rejoindre
+Rejoindre gratuitement
+Jouer
+Rejouer
+Votre record {0}
+Record {0}
+Les meilleurs des 7 derniers jours
+Pas encore de score. Le vôtre peut être le premier.
+Tranchez les fruits avant qu’ils tombent
+Trois fruits ou plus d’un coup font un combo
+Le fruit étoile vaut 50. Trois nuages d’orage terminent la partie
+Échangez deux voisins pour en aligner trois
+Quatre alignés laissent un fruit étoile qui vide sa ligne et sa colonne
+Vous avez 24 coups. Les chaînes rapportent plus
+Prêt
+Orage !
+Combo de {0} +{1}
+coups
+Prochaine étoile à {0}
+Nouveau record
+Bien joué
+Choisissez une mise et lancez
+Lancer
+Vous gagnez {0} pièces
+Pas cette fois
+Pas assez de pièces
+Assortir
+Deux
+Trois
+Les pièces sont de l’argent fictif gratuit. Elles ne peuvent être ni achetées, ni envoyées, ni encaissées.
+En attente de joueurs
+{0} sur {1} sont là. Le jeu commence quand la table est pleine.
+Vous
+À vous
+À {0} de jouer
+Lancer
+Touchez un fruit qui brille
+Vous commencez. Jouez n’importe quel domino
+{0} commence
+{0} à piocher
+Quel bout ?
+Début de la ligne
+Fin de la ligne
+Piocher
+Aucun domino ne va
+Passer
+Choisissez un fruit
+Rien ne va. Touchez la pioche
+La garder et passer
+Fraise
+Citron
+Kiwi
+Prune
+Quitter
+Quitter ce jeu ?
+Match nul
+Vous avez gagné
+{0} a gagné
+Jeu en cours
+# D
+Hôte
+Place {0}
+Dites quelque chose
+Règles du salon
+{0} est là
+{0} est parti
+{0} a mis {1}
+{0} a arrêté la musique
+Mettre de la musique
+Musique du salon
+Tout le salon entend votre choix.
+L’hôte et les personnes assises choisissent la musique. Prenez une place pour choisir.
+Volume pour vous
+La musique baisse toute seule quand quelqu’un parle.
+Arrêter la musique
+Lo-fi
+Danse de fête
+Romantique
+Rythme desi
+Dhol de festival
+Nuit arabe
+Calme
+Jeu rétro
+Envoyer un cadeau
+Envoyer un cadeau
+Vous avez
+Envoyer pour {0}
+Obtenir des diamants
+Rose
+Cœur
+Bague
+Voiture
+Château
+Fusée
+Message
+Quitter la place
+Couper le micro
+Autoriser le micro
+Retirer de la place
+Exclure du salon
+Jouer avec le salon
+{0} ici
+Inviter des amis
+Réglages du salon
+Fermer le salon
+Lancer un duel PK, 3 min
+Terminer le duel PK
+Cette place est à l’hôte
+Connexion de la voix…
+La voix n’est pas connectée.
+Activez votre micro
+ELU utilise votre micro pour que les personnes du salon vous entendent. Il n’est actif que si vous êtes à une place et que le bouton du micro est allumé. ELU n’enregistre pas les salons.
+Ceci est la démo sur votre téléphone. Votre micro s’ouvre et votre anneau s’allume, mais personne d’autre ne vous entend.
+Quitter le salon
+# E
+Abonnés
+Voir mon profil et mes publications
+Devenez membre VIP
+Emblèmes, couleurs et grandes entrées
+Voir VIP
+Portefeuille
+Boutique
+Couple
+Notifications
+Famille
+Badge vérifié
+Vous recevez {0} pièces chacun
+Réglages
+ID {0}
+ID ELU {0}
+ID ELU copié
+Modifier le profil
+Nouvelle publication
+Mon profil
+À propos de vous
+Nom d’utilisateur
+Profession
+Publications
+Suivre
+Bloquer
+Débloquer
+Apparence
+Selon l’heure
+Clair
+Sombre
+Comme le téléphone
+Début du jour
+Début de la nuit
+Clair le jour, sombre la nuit. ELU change tout seul.
+Musique dans l’app
+Sons et vibrations
+Se déconnecter
+Supprimer le compte
+Diamants
+Beans
+Pièces
+Pour les cadeaux et la boutique
+Gagnés avec les cadeaux
+Gratuites, pour les jeux
+Encaisser
+Historique
+Mode test : les achats sont gratuits, aucun argent n’est débité.
+{0} diamants ajoutés
+Meilleure offre
+Retirer de l’argent
+Échanger en diamants
+Trouver des gens
+Pas encore de messages
+Trouvez quelqu’un et dites bonjour.
+Dites bonjour à {0}
+Vous :
+Quoi de neuf ?
+Publier
+Tout le monde
+Pas encore de moments
+Personnes
+Nom ou ID
+Rien trouvé
+{0} vous suit maintenant
+Pas de connexion. Vérifiez votre internet et réessayez
+Un problème est survenu. Réessayez
+Trop vite. Attendez un instant et réessayez
+Prenez une place pour parler
+L’hôte a coupé votre micro
+Mot de passe incorrect
+Pas assez de {0}
+# F
+Acheter
+Soyez aimable, respectez la loi et ne partagez pas d’informations personnelles dans les salons. Signalez les abus.
+E-mail ou mot de passe incorrect
+Ce code n’est pas bon. Vérifiez le SMS et réessayez
+La connexion a échoué. Réessayez
+Code envoyé au {0}
+Changer de numéro
+Vous devez avoir {0} ans ou plus pour utiliser ELU
+C’est fait. Ce salon est dans À moi
+Les amis sont les personnes qui se suivent mutuellement.
+Cette carte ne va pas
+Ce n’est pas à vous

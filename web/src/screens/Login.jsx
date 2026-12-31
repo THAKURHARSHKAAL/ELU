@@ -1,5 +1,5 @@
-import { useEffect, useState } from 'react';
-import { FlaskConical, Mail, Smartphone, Ticket, UserRound, VenetianMask } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
+import { FlaskConical, Mail, Mars, Smartphone, Ticket, UserRound, Venus, VenetianMask } from 'lucide-react';
 import { TEST_BUILD, api, choose, post, session } from '../api.js';
 import { useApp } from '../store.jsx';
 import * as auth from '../login.js';
@@ -9,7 +9,10 @@ import { Legal } from '../legal.jsx';
 import { PEOPLE, character } from '../characters.js';
 import { Person3D } from '../Person3D.jsx';
 import { COUNTRIES, POPULAR, flag } from '../countries.js';
-import { Host } from '../Person3D.jsx';
+import { Band, TOONS } from '../Toons.jsx';
+import { LangPick, LangPill, MusicPill } from '../Extras.jsx';
+import { getLang, langChosen, langsOf, setLang, tr } from '../i18n/index.js';
+import { play } from '../sfx.js';
 
 const G = () => <svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true"><path fill="#4285F4" d="M45 24.5c0-1.6-.1-3.1-.4-4.5H24v8.5h11.8a10 10 0 0 1-4.4 6.6v5.5h7.1C42.700 36.800 45 31.200 45 24.500z" /><path fill="#34A853" d="M24 46c5.900 0 10.900-2 14.500-5.300l-7.100-5.500c-2 1.300-4.500 2.100-7.400 2.100-5.700 0-10.500-3.800-12.200-9H4.500v5.700A22 22 0 0 0 24 46z" /><path fill="#FBBC05" d="M11.800 28.300a13 13 0 0 1 0-8.500v-5.700H4.500a22 22 0 0 0 0 19.900z" /><path fill="#EA4335" d="M24 10.800c3.200 0 6.100 1.100 8.400 3.300l6.300-6.300A22 22 0 0 0 4.500 14.100l7.300 5.700c1.700-5.200 6.500-9 12.200-9z" /></svg>;
 const F = () => <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path fill="#fff" d="M24 12a12 12 0 1 0-13.900 11.900v-8.400H7.100V12h3V9.400c0-3 1.800-4.700 4.500-4.700 1.300 0 2.700.2 2.700.2v3h-1.500c-1.500 0-2 .9-2 1.900V12h3.400l-.5 3.500h-2.900v8.400A12 12 0 0 0 24 12z" /></svg>;
@@ -19,7 +22,7 @@ export function Login() {
   const [mode, setMode] = useState(''), [dial, setDial] = useState('+91 India'), [num, setNum] = useState(''), [code, setCode] = useState(''), [sent, setSent] = useState(null), [name, setName] = useState(''), [mail, setMail] = useState({ a: '', p: '' }), [page, setPage] = useState('');
   const fb = config.firebase, full = `${dial.split(' ')[0]}${num.replace(/\D/g, '').replace(/^0+/, '')}`;
   useEffect(() => { if (fb) auth.plugin(fb).catch(() => {}); }, [fb]); // load early so the login window opens straight from the tap
-  const enter = async (r) => { session.set(r.token); await refreshMe(); };
+  const enter = async (r) => { session.set(r.token); play('login'); await refreshMe(); };
   const run = (fn) => async () => {
     if (!fb) return say('This login starts working once ELU’s Firebase settings are added', 'error');
     try { const t = await fn(); if (t) await enter(await post('/auth/firebase', { idToken: t })); }
@@ -30,9 +33,9 @@ export function Login() {
   const soon = <p>Login isn’t set up on this server yet.</p>;
   return (
     <main className="welcome">
-      {TEST_BUILD && <button className="pill swap" onClick={() => choose(null)}>Change demo or server</button>}
+      <div className="corner"><LangPill />{TEST_BUILD && <button className="pill" onClick={() => choose(null)}>Change demo or server</button>}<MusicPill /></div>
       <h1>ELU</h1><p>Voice rooms, games and new friends.</p>
-      <div className="stage"><Host /></div>
+      <div className="stage"><Band /></div>
       <div className="stack glass">
         {mode === 'phone' ? (sent ? <>
           <label>Code sent to {full}<input className="otp" inputMode="numeric" autoComplete="one-time-code" maxLength="6" value={code} onChange={(e) => setCode(e.target.value.replace(/\D/g, ''))} autoFocus /></label>
@@ -73,22 +76,22 @@ export function Login() {
 }
 
 const FACES = ['🙂', '😎', '🥳', '🤠', '👻', '🐯', '🦁', '🐵', '🐧', '🦄', '🐙', '🦋', '🌸', '🌙', '⚡', '🔥', '🎧', '👑'];
-function PickFace({ value, onPick }) {
+function PickFace({ value, onPick, people = true }) {
   const { me, config } = useApp(), mine = character(value);
   return (
     <fieldset className="pick"><legend>Your photo or avatar</legend>
-      <div className="pick-stage">{mine ? <Person3D avatar={value} /> : value.startsWith('p:') ? <Avatar user={{ avatar: value }} size={170} /> : <span>{value}</span>}<b>{mine ? `${mine.name}, the ${mine.what}` : value.startsWith('p:') ? 'Your photo' : 'Emoji'}</b></div>
+      <div className="pick-stage">{mine ? <Person3D avatar={value} /> : /^[pt]:/.test(value) ? <Avatar user={{ avatar: value }} size={170} /> : <span>{value}</span>}<b>{mine ? `${mine.name}, the ${mine.what}` : value.startsWith('p:') ? 'Your photo' : TOONS.find((x) => value === `t:${x.id}`)?.name || 'Emoji'}</b></div>
       <PhotoButton onDone={(id) => onPick(`p:${id}`)}>Use my photo</PhotoButton>
-      <div className="pick-grid">{PEOPLE.map((c) => {
+      <div className="pick-grid">{TOONS.map((x) => <button type="button" key={x.id} aria-pressed={value === `t:${x.id}`} aria-label={x.name} onClick={() => onPick(`t:${x.id}`)}><Face avatar={`t:${x.id}`} /></button>)}{people && PEOPLE.map((c) => {
         const id = `c:${c.id}`, locked = config.premiumAvatars.includes(id) && !me.verified && me.avatar !== id;
         return <button type="button" key={id} aria-pressed={id === value} disabled={locked} aria-label={`${c.name}, ${c.what}${locked ? ', verified members only' : ''}`} onClick={() => onPick(id)}><Face avatar={id} />{locked && <Tick size={20} />}</button>;
       })}</div>
-      {!me.verified && <small>Avatars with a badge are for verified members.</small>}
+      {people && !me.verified && <small>Avatars with a badge are for verified members.</small>}
       <details><summary>Use an emoji instead</summary><div className="faces">{FACES.map((x) => <button type="button" key={x} aria-pressed={x === value} aria-label={`Avatar ${x}`} onClick={() => onPick(x)}>{x}</button>)}</div></details>
     </fieldset>
   );
 }
-const GENDERS = [['male', 'Male', <Face key="m" avatar="c:kabir" />], ['female', 'Female', <Face key="f" avatar="c:meera" />], ['', 'Secret', <VenetianMask key="s" size={34} />]];
+const GENDERS = [['male', 'Male', <Mars key="m" size={34} />], ['female', 'Female', <Venus key="f" size={34} />], ['', 'Secret', <VenetianMask key="s" size={34} />]];
 const Gender = ({ value, onPick }) => <fieldset className="gender"><legend>Gender</legend><div>{GENDERS.map(([id, l, pic]) => <button type="button" key={l} aria-pressed={id === value} onClick={() => onPick(id)}><i>{pic}</i>{l}</button>)}</div></fieldset>;
 
 export function ProfileForm({ onDone }) {
@@ -114,28 +117,32 @@ export function ProfileForm({ onDone }) {
   );
 }
 /** Two steps after the first login: country, then the rest. */
+// Changing the language draws every screen again, so the sign-up answers are kept here.
+let draft = {};
 export function Setup() {
-  const { me, setMe, say } = useApp(), [step, setStep] = useState(1), [find, setFind] = useState('');
-  const [f, setF] = useState({ name: me.name || '', avatar: me.avatar.startsWith('c:') ? me.avatar : 'c:meera', country: me.country, gender: '', birthdate: '', inviteCode: '' });
+  const { me, setMe, say } = useApp(); if (draft.id !== me.id) draft = { id: me.id };
+  const [step, setStep] = useState(draft.step || 1), shown = useRef(draft.step), [find, setFind] = useState(''), picked = useRef(langChosen());
+  const [f, setF] = useState(draft.f || { name: me.name || '', avatar: /^[pt]:/.test(me.avatar) ? me.avatar : 't:berry', country: me.country, gender: '', birthdate: '', inviteCode: '' });
   const set = (k) => (e) => setF({ ...f, [k]: e.target.value });
-  const pick = (names) => <div className="lands">{names.map((c) => <button type="button" key={c} aria-pressed={c === f.country} onClick={() => setF({ ...f, country: c })}><i>{flag(c)}</i>{c}</button>)}</div>;
+  const pick = (names) => <div className="lands">{names.map((c) => <button type="button" key={c} aria-pressed={c === f.country} onClick={() => { setF({ ...f, country: c }); if (!picked.current) { const [l] = langsOf(c); setLang(l, false); } }}><i>{flag(c)}</i>{c}</button>)}</div>;
   const q = find.trim().toLowerCase(), all = COUNTRIES.map((c) => c[0]);
-  useEffect(() => { scrollTo(0, 0); }, [step]);
+  draft.f = f; draft.step = step;
+  useEffect(() => { if (shown.current !== step) scrollTo(0, 0); shown.current = step; }, [step]);
   return (
     <main className="welcome signup">
       <ol className="steps" aria-label={`Step ${step} of 2`}><li className="on">1</li><li className={step === 2 ? 'on' : ''}>2</li></ol>
       {step === 1 ? <div className="glass stack">
         <h2>Where are you from?</h2>
         <input type="search" value={find} onChange={(e) => setFind(e.target.value)} placeholder="Search countries" aria-label="Search countries" />
-        {q ? pick(all.filter((c) => c.toLowerCase().includes(q))) : <><h3>Popular</h3>{pick(POPULAR)}<h3>All countries</h3>{pick(all.filter((c) => !POPULAR.includes(c)))}</>}
-        <div className="stick"><button className="btn" disabled={!f.country} onClick={() => setStep(2)}>{f.country ? `Next, ${f.country}` : 'Choose your country'}</button></div>
+        {q ? pick(all.filter((c) => c.toLowerCase().includes(q) || tr(c).toLowerCase().includes(q))) : <><h3>Popular</h3>{pick(POPULAR)}<h3>All countries</h3>{pick(all.filter((c) => !POPULAR.includes(c)))}</>}
+        <div className="stick">{f.country && <div className="lang-here"><LangPick key={f.country} country={f.country} /></div>}<button className="btn" disabled={!f.country} onClick={() => { setLang(getLang()); setStep(2); }}>{f.country ? `Next, ${f.country}` : 'Choose your country'}</button></div>
       </div> : <form className="glass stack" onSubmit={async (e) => { e.preventDefault(); if (!f.birthdate) { say('Enter your date of birth', 'error'); e.target.querySelector('.dob input').focus(); return; } try { setMe(await api('PUT', '/me', { ...f, inviteCode: f.inviteCode || undefined })); } catch (x) { say(x.message, 'error'); } }}>
         <h2>Tell us about you</h2>
-        <PickFace value={f.avatar} onPick={(avatar) => setF((o) => ({ ...o, avatar }))} />
+        <PickFace people={false} value={f.avatar} onPick={(avatar) => setF((o) => ({ ...o, avatar }))} />
         <Gender value={f.gender} onPick={(gender) => setF({ ...f, gender })} />
         <label>Name<span className="with"><UserRound size={20} /><input value={f.name} onChange={set('name')} maxLength="24" autoComplete="nickname" required /></span></label>
         <Dob value={f.birthdate} onChange={(birthdate) => setF((o) => ({ ...o, birthdate }))} />
-        <label>Invitation code (optional)<span className="with"><Ticket size={20} /><input value={f.inviteCode} onChange={(e) => setF({ ...f, inviteCode: typedId(e.target.value) })} placeholder="#K7M2P9XQ" autoCapitalize="characters" autoComplete="off" spellCheck="false" /></span><small>Your friend’s ELU ID. You both get free coins.</small></label>
+        <label>Invitation code (optional)<span className="with"><Ticket size={20} /><input value={f.inviteCode} onChange={(e) => setF({ ...f, inviteCode: typedId(e.target.value) })} placeholder="48291057" inputMode="numeric" autoComplete="off" spellCheck="false" /></span><small>Your friend’s ELU ID. You both get free coins.</small></label>
         <button className="btn">Enter ELU</button><button type="button" className="btn quiet" onClick={() => setStep(1)}>Back</button>
       </form>}
     </main>

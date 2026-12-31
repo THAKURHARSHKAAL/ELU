@@ -23,8 +23,8 @@ export function spin(userId, bet) {
   if (!BETS.includes(bet)) throw new AppError('Pick a bet');
   const reels = [reel(), reel(), reel()], win = bet * multiplier(reels);
   const coins = tx(() => {
-    const bal = move(userId, 'coins', -bet, 'spin', 'Lucky Spin');
-    return win ? move(userId, 'coins', win, 'spin_win', 'Lucky Spin') : bal;
+    const bal = move(userId, 'coins', -bet, 'spin', 'Fruit Spin');
+    return win ? move(userId, 'coins', win, 'spin_win', 'Fruit Spin') : bal;
   });
   return { reels: reels.map((i) => SYMBOLS[i]), win, coins };
 }

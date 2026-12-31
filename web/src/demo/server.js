@@ -98,6 +98,7 @@ await act(kabir, 'room:sit', { seat: 1 });
 await act(meera, 'room:sit', { seat: 3 });
 
 await act(riya, 'room:gift', { toId: meera.id, giftId: 'heart', qty: 5 });
+await act(riya, 'room:music', { track: 'lofi' });
 await act(omar, 'room:gift', { toId: lina.id, giftId: 'ring', qty: 1 });
 // Demo friends use the same requests as real people.
 const as = async (f, method, path, body) => { const { token } = await loginDev(`${getUser(f.id).name}`); return request(method, path, body, token); };

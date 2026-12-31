@@ -7,6 +7,7 @@ import { HEAT, ROOM_NAME, ROOM_THEMES, roomLevel } from './config.js';
 import { itemOf, PREMIUM_THEMES } from './catalog.js';
 import { owns } from './items.js';
 import { progress } from './pass.js';
+import { ROOM_MUSIC } from './music.js';
 import { usePhoto } from './photos.js';
 import { voiceToken, setSpeaker, dropFromVoice, voiceEnabled } from './voice.js';
 
@@ -52,7 +53,7 @@ export function createRooms(io) {
       id: r.id, code: r.code, title: r.title, category: r.category, emoji: r.emoji, hostId: r.host_id, locked: !!r.password, photo: r.photo, rules: r.rules, theme: theme(r), country: r.country, level: level(r.id), heat: heat(r.id),
       members: [...s.members.values()].map((m) => m.user),
       seats: s.seats.map((x) => x && { userId: x.userId, muted: x.muted, hostMuted: x.hostMuted }),
-      pk: s.pk && { a: s.pk.a, b: s.pk.b, endsAt: s.pk.endsAt, over: s.pk.over }, now: Date.now(),
+      pk: s.pk && { a: s.pk.a, b: s.pk.b, endsAt: s.pk.endsAt, over: s.pk.over }, music: s.music, now: Date.now(),
     };
   }
   const push = (id) => { const r = getRoom(id); if (r && live.has(id)) io.to(chan(id)).emit('room:state', state(r)); };
@@ -134,7 +135,7 @@ export function createRooms(io) {
       if (!verify(password, r.password)) throw new AppError('Wrong password', 403);
     }
     if (already && already !== roomId) leave(user.id);
-    if (!s) live.set(roomId, s = { members: new Map(), seats: Array(SEATS).fill(null), chat: [], kicked: new Set(), pk: null, talk: [], spoke: new Map() });
+    if (!s) live.set(roomId, s = { members: new Map(), seats: Array(SEATS).fill(null), chat: [], kicked: new Set(), pk: null, music: null, talk: [], spoke: new Map() });
     let m = s.members.get(user.id);
     const fresh = !m;
     if (!m) s.members.set(user.id, m = { sockets: new Set() });
@@ -248,6 +249,17 @@ export function createRooms(io) {
         push(id);
       }, PK_MS);
       system(id, 'PK battle started. Gifts to your side score points'); push(id);
+    },
+    /** Music for everyone in the room. `at` lets every phone play the same bar, also for people who come in later. */
+    'room:music': (u, { track }) => {
+      const { id, r, s } = ctx(u.id);
+      if (r.host_id !== u.id && seatOf(s, u.id) < 0) throw new AppError('Take a seat to change the music');
+      if (!track) { if (s.music) { s.music = null; system(id, `${u.name} stopped the music`); push(id); } return; }
+      const m = ROOM_MUSIC.find((x) => x.id === track);
+      if (!m) throw new AppError('Pick a kind of music');
+      if (s.music?.track === m.id) return;
+      s.music = { track: m.id, at: Date.now(), by: u.name };
+      system(id, `${u.name} is playing ${m.name}`); push(id);
     },
     /** Join or leave the room's members, so it stays in your list. */
     'room:member': (u) => {

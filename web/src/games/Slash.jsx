@@ -4,6 +4,7 @@ import { HEARTS, ROUND, TALL, flights, place, tally } from '../../../server/src/
 import { LOOK, SPRITE, sprites } from './fruit.js';
 import { fmt } from '../ui.jsx';
 import { play } from '../sfx.js';
+import { tr } from '../i18n/index.js';
 import { Hud } from './Arcade.jsx';
 
 export function Slash({ seed, best, onDone, onQuit }) {
@@ -26,7 +27,7 @@ export function Slash({ seed, best, onDone, onQuit }) {
       const r = tally(seed, cuts), before = tally(seed, cuts.slice(0, -1));
       setHud((h) => ({ ...h, score: r.score, hearts: r.hearts }));
       if (f.kind === 'cloud') {
-        play('thunder'); flash = 1; shake = calm ? 0 : 1; word('Storm!', p.x, p.y, '#ffd94a', true);
+        play('thunder'); flash = 1; shake = calm ? 0 : 1; word(tr('Storm!'), p.x, p.y, '#ffd94a', true);
         for (let i = 0; i < 14; i++) bits.push({ x: p.x, y: p.y, vx: (Math.random() - 0.5) * 0.5, vy: (Math.random() - 0.5) * 0.5, r: 5 + Math.random() * 12, c: '#6a6f92', age: 0 });
         if (!r.hearts) end();
         return;
@@ -34,7 +35,7 @@ export function Slash({ seed, best, onDone, onQuit }) {
       const l = LOOK[f.kind], gain = r.score - before.score, base = f.kind === 'gold' ? 50 : 10;
       chain = chain.length && chain[0].s === swipe && gain > base ? [...chain, { s: swipe }] : [{ s: swipe }, ...(gain > base ? [{}, {}] : [])];
       play('slice', f.i % 6);
-      if (gain > base) { word(`${chain.length} combo  +${gain}`, p.x, p.y - p.r, '#ffd94a', true); play('combo', Math.min(5, chain.length - 3)); } else word(`+${gain}`, p.x, p.y - p.r, '#fff');
+      if (gain > base) { word(tr(`${chain.length} combo +${gain}`), p.x, p.y - p.r, '#ffd94a', true); play('combo', Math.min(5, chain.length - 3)); } else word(`+${gain}`, p.x, p.y - p.r, '#fff');
       for (const s of [-1, 1]) halves.push({ kind: f.kind, side: s, x: p.x, y: p.y, r: p.r, a: ang, va: s * 0.0035, vx: -Math.sin(ang) * s * -0.13 + f.vx * K, vy: Math.cos(ang) * s * 0.13 - 0.12, age: 0 });
       for (let i = 0; i < (calm ? 4 : 13); i++) { const a = Math.random() * 6.3, v = 0.08 + Math.random() * 0.38; bits.push({ x: p.x, y: p.y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 0.1, r: 2 + Math.random() * 6, c: l.juice, age: 0 }); }
       stains.push({ x: p.x, y: p.y, r: p.r * (0.8 + Math.random() * 0.5), c: l.juice, a: Math.random() * 6, age: 0 }); if (stains.length > 9) stains.shift();
@@ -76,9 +77,9 @@ export function Slash({ seed, best, onDone, onQuit }) {
         for (const [w, color] of [[15, 'rgba(142,233,216,.4)'], [7, '#e9fffa']]) for (let i = 1; i < trail.length; i++) { x.strokeStyle = color; x.lineWidth = w * (i / trail.length); x.beginPath(); x.moveTo(trail[i - 1].x, trail[i - 1].y); x.lineTo(trail[i].x, trail[i].y); x.stroke(); }
       }
       x.textAlign = 'center';
-      for (const w of words) { w.age += dt; const k = Math.min(1, w.age / 120); x.globalAlpha = Math.max(0, 1 - Math.max(0, w.age - 500) / 400); x.font = `700 ${(w.big ? 27 : 21) * k}px "Fredoka Variable", sans-serif`; x.lineWidth = 5; x.strokeStyle = 'rgba(10,28,40,.7)'; x.strokeText(w.text, w.x, w.y - w.age * 0.04); x.fillStyle = w.color; x.fillText(w.text, w.x, w.y - w.age * 0.04); }
+      for (const w of words) { w.age += dt; const k = Math.min(1, w.age / 120); x.globalAlpha = Math.max(0, 1 - Math.max(0, w.age - 500) / 400); x.font = `700 ${(w.big ? 27 : 21) * k}px "Inter Variable", sans-serif`; x.lineWidth = 5; x.strokeStyle = 'rgba(10,28,40,.7)'; x.strokeText(w.text, w.x, w.y - w.age * 0.04); x.fillStyle = w.color; x.fillText(w.text, w.x, w.y - w.age * 0.04); }
       x.globalAlpha = 1;
-      if (t < 900) { x.font = '700 46px "Fredoka Variable", sans-serif'; x.fillStyle = '#fff'; x.globalAlpha = Math.min(1, (900 - t) / 300); x.fillText('Ready', W / 2, H * 0.45); x.globalAlpha = 1; }
+      if (t < 900) { x.font = '700 46px "Inter Variable", sans-serif'; x.fillStyle = '#fff'; x.globalAlpha = Math.min(1, (900 - t) / 300); x.fillText(tr('Ready'), W / 2, H * 0.45); x.globalAlpha = 1; }
       if (flash > 0) { x.fillStyle = `rgba(235,225,255,${flash * 0.55})`; x.fillRect(-20, -20, W + 40, H + 40); flash -= dt / 260; }
       x.restore();
       for (const a of [halves, bits, words]) for (let i = a.length - 1; i >= 0; i--) if (a[i].age > (a === halves ? 2200 : 900)) a.splice(i, 1);

@@ -90,4 +90,12 @@ It is in the app for testing. To leave it out of the app, build with `VITE_PANEL
 
 ## ELU IDs
 
-Everyone gets a random ID like `#K7M2P9XQ` (no 0, O, 1, I or L). The 7-digit numbers from before still work in search, invitations and seller transfers.
+Everyone gets a random 8-digit ID like `#48207316`. IDs with letters from before become numbers once, when the server starts. The 7-digit numbers from before still work in search, invitations and seller transfers.
+
+## Music and sounds
+
+Every song and sound is made on the phone by `web/src/music.js` and `web/src/sfx.js`, so there are no music files and no music licences. In a room, the host and the people on seats pick one of the 8 kinds in `server/src/music.js`, and everyone hears it at the same point. People can turn off app music and sounds in Settings.
+
+## Languages
+
+English, Hindi, Bengali, Urdu, Arabic, Portuguese, Indonesian, Spanish and French. ELU starts in the phone's language, suggests one when someone picks their country, and Settings has the full list. The words are in `web/src/i18n/`: line 10 of `hi.txt` translates line 10 of `en.txt`, so add lines to every file. Text that isn't listed there shows in English. The admin panel and legal pages are English only.

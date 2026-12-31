@@ -18,6 +18,3 @@ export function Person3D({ avatar }) {
   const c = character(avatar);
   return c ? <Live ids={[c.id]} picture={`/c/${c.id}-a.webp`} className="solo" tap /> : null;
 }
-/** The two who welcome you on the login page and in the opening. */
-export const HOSTS = ['meera', 'kabir'];
-export const Host = ({ intro = false, onReady }) => <Live ids={HOSTS} picture="/c/hosts.webp" intro={intro} onReady={onReady} className={intro ? 'hosts intro' : 'hosts'} />;

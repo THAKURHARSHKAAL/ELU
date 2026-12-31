@@ -16,7 +16,7 @@ export function Chats() {
   return (
     <Page title="Chats" actions={<Link className="icon" to="/search" aria-label="Find people"><UserPlus /></Link>}>
       <Loaded load={load}>{(l) => l.length ? <div className="list">{l.map((c) => (
-        <Link className="row" key={c.user.id} to={`/chats/${c.user.id}`}><span className="row-main"><Avatar user={c.user} /><span><Name user={c.user} /><small className={c.unread ? 'strong' : ''}>{c.mine && 'You: '}{c.text}</small></span></span><span className="meta">{ago(c.at)}{c.unread > 0 && <em>{c.unread}</em>}</span></Link>))}</div>
+        <Link className="row" key={c.user.id} to={`/chats/${c.user.id}`}><span className="row-main"><Avatar user={c.user} /><span><Name user={c.user} /><small className={c.unread ? 'strong' : ''}>{c.mine && 'You: '}<bdi>{c.text}</bdi></small></span></span><span className="meta">{ago(c.at)}{c.unread > 0 && <em>{c.unread}</em>}</span></Link>))}</div>
         : <Empty title="No chats yet"><p>Find someone and say hi.</p><Link className="btn" to="/search">Find people</Link></Empty>}</Loaded>
     </Page>
   );
@@ -28,9 +28,9 @@ export function Chat() {
   const n = load.data?.messages.length;
   useEffect(() => { end.current?.scrollIntoView(); if (n) refreshMe().catch(() => {}); }, [n, refreshMe]);
   return (
-    <Page title={load.data ? <Link to={`/u/${id}`} className="title-user"><Avatar user={load.data.user} size={34} />{load.data.user.name}</Link> : 'Chat'} back className="chat">
+    <Page title={load.data ? <Link to={`/u/${id}`} className="title-user"><Avatar user={load.data.user} size={34} /><bdi>{load.data.user.name}</bdi></Link> : 'Chat'} back className="chat">
       <Loaded load={load}>{(d) => <div className="bubbles">{!d.messages.length && <p className="muted center">Say hi to {d.user.name}</p>}
-        {d.messages.map((m) => <div key={m.id} className={m.from === me.id ? 'mine' : ''}>{m.text}<time>{new Date(m.at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</time></div>)}<span ref={end} /></div>}</Loaded>
+        {d.messages.map((m) => <div key={m.id} className={m.from === me.id ? 'mine' : ''}><bdi>{m.text}</bdi><time>{new Date(m.at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</time></div>)}<span ref={end} /></div>}</Loaded>
       <form className="bar" onSubmit={(e) => { e.preventDefault(); const t = text.trim(); if (!t) return; setText(''); attempt(async () => { try { await post(`/chats/${id}`, { text: t }); } catch (x) { setText(t); throw x; } }); }}>
         <input value={text} onChange={(e) => setText(e.target.value)} maxLength="1000" placeholder="Message" aria-label="Message" enterKeyHint="send" /><button className="icon solid" disabled={!text.trim()} aria-label="Send"><Send size={20} /></button></form>
     </Page>

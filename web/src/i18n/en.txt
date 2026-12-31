@@ -1,0 +1,347 @@
+# A
+Test version
+Try the demo on this phone
+Works without internet. Demo friends and game bots play along. Nobody can hear your mic. Everything resets when the app closes.
+Or connect to your ELU server
+Connect
+Change demo or server
+Voice rooms, games and new friends.
+Continue with Google
+Continue with Facebook
+or
+Mobile
+Email
+Test
+Having problems?
+By continuing you confirm you are 18 or older and agree to the
+and
+Terms of Service
+Privacy Policy
+Other ways to log in
+Mobile number
+Send code
+Log in
+Password
+Create account
+Forgot password
+Back
+This login starts working once ELU’s Firebase settings are added
+Where are you from?
+Search countries
+Popular
+All countries
+Choose your country
+Next, {0}
+Language
+Tell us about you
+Your photo or avatar
+Use my photo
+Use an emoji instead
+Gender
+Male
+Female
+Secret
+Name
+Date of birth
+Day
+Month
+Year
+Type it or pick it. You must be 18 or older. Nobody else sees this.
+Enter your date of birth
+Invitation code (optional)
+Your friend’s ELU ID. You both get free coins.
+Enter ELU
+Welcome, {0}
+Enter
+Any name, or admin
+# B
+Rooms
+Games
+Moments
+Chats
+Me
+Mine
+All
+World
+Hot
+Top
+New
+Music
+Chat
+Karaoke
+Friends
+Chat together
+🌍 All countries
+Couples
+Rankings
+Families
+Hello, {0}!
+Start a New Year party room
+Open a room
+Free coins for games, every day
+Come back tomorrow for more
+Play now
+Get the blue badge
+See more
+My room
+Create my room
+Room cover
+Rules (optional)
+Theme
+Country
+Create
+Recent
+Joined
+Following
+Friends in rooms
+It’s quiet here
+Start a room and invite your friends.
+Search
+Close
+Cancel
+Save
+Saved
+Done
+Yes
+No
+Try again
+Continue
+Not now
+Loading
+Couldn’t load this
+Reconnecting…
+Send
+Delete
+Edit
+More
+Remove
+Report
+Claim
+Open
+Free
+# C
+Fruit Party
+One series, six games
+Play alone
+Play with friends
+Fruit Slash
+Fruit Match
+Fruit Spin
+Fruit Ludo
+Fruit Dominoes
+Fruit Clash
+Swipe, slice, combo
+Swap and pop
+Three alike pays the most
+First to bring 2 fruits home wins
+Match the ends, empty your hand first
+Match fruit or symbol, last card wins
+Your daily coins are ready
+Coins are free and only for games
+Coins added
+Players
+Each player puts in
+Open table
+Practise with bots
+Open tables
+No one is waiting right now. Open a table above and friends can join.
+{0}, {1} of {2} players
+Join
+Join free
+Play
+Play again
+Your best {0}
+Best {0}
+Best of the last 7 days
+No scores yet. Yours could be first.
+Swipe through fruit before it falls
+Three or more in one swipe is a combo
+Star fruit is worth 50. Three storm clouds end the run
+Swap two neighbours to line up three
+Four in a line leaves a star fruit that clears its row and column
+You have 24 moves. Chains score more
+Ready
+Storm!
+{0} combo +{1}
+moves
+Next star at {0}
+New best
+Nicely done
+Pick a bet and spin
+Spin
+You won {0} coins
+No match this time
+Not enough coins
+Match
+Two
+Three
+Coins are free play money. They can’t be bought, sent or cashed out.
+Waiting for players
+{0} of {1} are here. The game starts when the table is full.
+You
+Your turn
+{0} is playing
+Roll
+Tap a glowing fruit
+You start. Play any tile
+{0} starts
+{0} left to draw
+Which end?
+Start of line
+End of line
+Draw a tile
+No tile fits
+Pass
+Pick a fruit
+Nothing fits. Tap the deck to draw
+Keep it and pass
+Berry
+Lemon
+Kiwi
+Plum
+Leave
+Leave this game?
+It’s a draw
+You won
+{0} won
+Game in progress
+# D
+Host
+Seat {0}
+Say something
+Room rules
+{0} joined
+{0} left
+{0} is playing {1}
+{0} stopped the music
+Play music
+Room music
+Everyone in the room hears what you pick.
+The host and people on seats choose the music. Take a seat to pick.
+Volume for you
+Music gets softer by itself when someone talks.
+Stop the music
+Lo-fi
+Party dance
+Romantic
+Desi beat
+Festival dhol
+Arabian night
+Calm
+Retro game
+Send a gift
+Send gift
+You have
+Send for {0}
+Get diamonds
+Rose
+Heart
+Ring
+Car
+Castle
+Rocket
+Message
+Leave seat
+Mute mic
+Allow mic
+Remove from seat
+Remove from room
+Play with the room
+{0} here
+Invite friends
+Room settings
+Close room
+Start PK battle, 3 min
+End PK battle
+This seat is for the host
+Connecting voice…
+Voice isn’t connected.
+Turn on your microphone
+ELU uses your microphone so people in the room can hear you. It’s only on while you’re in a seat and the mic button is lit. ELU doesn’t record rooms.
+This is the demo on your phone. Your mic opens and your ring lights up, but nobody else can hear you.
+Leave room
+# E
+Followers
+See my profile and posts
+Become a VIP member
+Crests, colours and grand entries
+See VIP
+Wallet
+Store
+Couple
+Notifications
+Family
+Verified badge
+You both get {0} coins
+Settings
+ID {0}
+ELU ID {0}
+ELU ID copied
+Edit profile
+New post
+My profile
+About you
+Username
+Profession
+Posts
+Follow
+Block
+Unblock
+Appearance
+By time of day
+Light
+Dark
+Same as phone
+Day starts
+Night starts
+Light by day, dark by night. ELU changes by itself.
+Music in the app
+Sounds and vibration
+Log out
+Delete account
+Diamonds
+Beans
+Coins
+For gifts and the store
+Earned from gifts
+Free, for games
+Cash out
+History
+Test mode: buying is free and no money moves.
+{0} diamonds added
+Best value
+Withdraw money
+Swap to diamonds
+Find people
+No chats yet
+Find someone and say hi.
+Say hi to {0}
+You:
+What’s going on?
+Post
+Everyone
+No moments yet
+People
+Name or ID
+Nothing found
+{0} started following you
+No connection. Check your internet and try again
+Something went wrong. Please try again
+Too fast. Wait a moment and try again
+Take a seat to speak
+The host muted your mic
+Wrong password
+Not enough {0}
+# F
+Buy
+Be kind, keep it legal, and don’t share personal details in rooms. Report anyone who breaks this.
+Wrong email or password
+That code is not right. Check the SMS and try again
+Login didn’t work. Please try again
+Code sent to {0}
+Change number
+You must be {0} or older to use ELU
+Joined. Find this room under Mine
+Friends are people who follow each other.
+That card doesn’t match
+It’s not your turn

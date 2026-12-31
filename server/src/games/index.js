@@ -8,7 +8,7 @@ import * as ludo from './ludo.js';
 import * as domino from './domino.js';
 import * as cards from './cards.js';
 
-export const GAME_NAMES = { ludo: 'Ludo', domino: 'Dominoes', cards: 'Color Clash' };
+export const GAME_NAMES = { ludo: 'Fruit Ludo', domino: 'Fruit Dominoes', cards: 'Fruit Clash' };
 const ENGINES = { ludo, domino, cards };
 const TURN_MS = 25_000, BOT_MS = 900, MAX_MISSED = 3;
 const BOTS = [['Pixel', '🤖'], ['Mochi', '🐼'], ['Ziggy', '🦊']];

@@ -25,7 +25,7 @@ const HERO = { 'entry-comet': 'leo', 'entry-petals': 'claire', 'entry-popo': 'ar
 export const EntryBanner = ({ id, line, user, still }) => (
   <div className={`entry ${id} ${still ? 'still' : ''}`} role={still ? undefined : 'status'}>
     <span className="bits" aria-hidden="true">{Array.from({ length: 12 }, (_, i) => <i key={i} style={{ '--x': `${(i * 37) % 100}%`, '--d': `${(i * 0.23) % 1.6}s`, '--z': 0.6 + (i % 4) * 0.25 }} />)}</span>
-    <Face avatar={`c:${HERO[id]}`} moving /><span><b>{user.name}</b><small>{line}</small></span>
+    <Face avatar={`c:${HERO[id]}`} moving /><span><b translate="no">{user.name}</b><small>{line}</small></span>
   </div>
 );
 /** A small picture of a store item. */

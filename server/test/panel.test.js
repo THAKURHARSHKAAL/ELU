@@ -31,20 +31,31 @@ const DAY = 864e5, days = (t) => Math.round((t - Date.now()) / DAY);
 
 test('hash IDs: unique, easy to type, and the old numbers still work', async () => {
   const { cleanId, newHashId } = await import('../src/ids.js');
-  assert.match(newHashId(), /^[2-9A-HJKMNP-Z]{8}$/);
+  assert.match(newHashId(), /^[1-9][0-9]{7}$/);
   assert.equal(new Set(Array.from({ length: 5000 }, newHashId)).size, 5000);
-  assert.equal(cleanId(' #k7m2-p9xq '), 'K7M2P9XQ');
+  assert.equal(cleanId(' #4829-1057 '), '48291057');
   const ada = await person('Ada'), bo = await person('Bo');
-  assert.match(ada.eluId, /^#[2-9A-HJKMNP-Z]{8}$/);
+  assert.match(ada.eluId, /^#[1-9][0-9]{7}$/);
   const old = one('SELECT elu_id AS id FROM users WHERE id = ?', ada.id).id;
   for (const q of [ada.eluId, ada.eluId.toLowerCase().slice(1), old]) assert.equal((await bo.get(`/search?q=${encodeURIComponent(q)}`)).body.people?.[0]?.id, ada.id, q);
   // Invitations take either kind.
   for (const [name, code] of [['Cam', ada.eluId], ['Dee', old]]) {
     const { body: { token } } = await call('', 'POST', '/auth/dev', { name });
-    assert.equal((await call(token, 'PUT', '/me', { name, avatar: 'c:sana', birthdate: '1995-01-01', inviteCode: '#ZZZZ2222' })).status, 400);
+    assert.equal((await call(token, 'PUT', '/me', { name, avatar: 'c:sana', birthdate: '1995-01-01', inviteCode: '#00000000' })).status, 400);
     assert.equal((await call(token, 'PUT', '/me', { name, avatar: 'c:sana', birthdate: '1995-01-01', inviteCode: code })).status, 200);
   }
   assert.equal(one('SELECT COUNT(*) AS n FROM users WHERE invited_by = ?', ada.id).n, 2);
+});
+
+test('an ID with letters from before becomes a number, once', async () => {
+  const eva = await person('Eva');
+  run('UPDATE users SET hash_id = ? WHERE id = ?', 'K7M2P9XQ', eva.id);
+  const { numberIds } = await import('../src/db.js');
+  numberIds();
+  const id = () => one('SELECT hash_id AS id FROM users WHERE id = ?', eva.id).id, now = id();
+  assert.match(now, /^[1-9][0-9]{7}$/);
+  numberIds();
+  assert.equal(id(), now);
 });
 
 test('admin panel: only for admins, on every route', async () => {

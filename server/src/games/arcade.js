@@ -36,7 +36,7 @@ export function finishArcade(userId, id, moves) {
   const coins = tx(() => {
     run('UPDATE arcade SET score = ? WHERE id = ?', r.score, id);
     const n = Math.min(rules.coins(r.score), Math.max(0, economy.arcadeDaily - paidToday(userId)));
-    if (n) move(userId, 'coins', n, 'arcade', { slash: 'Fruit Slash', match: 'Bubble Match' }[g.type]);
+    if (n) move(userId, 'coins', n, 'arcade', { slash: 'Fruit Slash', match: 'Fruit Match' }[g.type]);
     return n;
   });
   if (r.score >= 100) progress(userId, 'game');

@@ -17,7 +17,7 @@ const Cover = ({ r }) => <><i>{r.emoji}</i>{r.photo && <img src={photoUrl(r.phot
 export const RoomRow = ({ r, go }) => (
   <Link className="row room-row" to={`/room/${r.id}`}>
     <span className={`thumb cat-${r.category}`}><Cover r={r} /></span>
-    <span className="room-text"><b>{r.locked && <Lock size={14} aria-label="Locked" />}{r.title}</b><small>{r.country && `${flag(r.country)} `}{r.rules || `${CAT[r.category]} with ${r.hostName}`}</small></span>
+    <span className="room-text"><b>{r.locked && <Lock size={14} aria-label="Locked" />}<bdi>{r.title}</bdi></b><small>{r.country && `${flag(r.country)} `}{r.rules || `${CAT[r.category]} with ${r.hostName}`}</small></span>
     <span className="room-busy">{r.count > 0 ? <><span className="busy"><Users size={14} />{r.count}</span><Heat n={r.heat} /></> : <small>Empty</small>}</span>
     {go && <span className="btn small">Go</span>}
   </Link>
@@ -29,8 +29,8 @@ const RoomCard = ({ r, place }) => (
       {place > 0 && <span className="medal" aria-label={`Number ${place}`}>{place}</span>}
       <span className="cover-foot"><span className="faces-row">{r.faces.map((f, k) => <i key={k}><Face avatar={f} /></i>)}</span>
         <span className="cover-count">{r.locked ? <Lock size={13} aria-label="Locked" /> : r.count > 0 && <span className="bars" aria-hidden="true"><i /><i /><i /></span>}{r.count}<span className="sr"> people</span></span></span></span>
-    <span className="cover-name"><b>{r.title}</b><Heat n={r.heat} /></span>
-    <small><i className="level">Lv {r.level}</i> {r.country && flag(r.country)} {r.host.family ? <span className="fam-chip">{r.host.family.emoji} {r.host.family.name}</span> : <>{r.hostName}{r.host.verified && <> <Tick size={13} /></>}</>}</small>
+    <span className="cover-name"><b translate="no">{r.title}</b><Heat n={r.heat} /></span>
+    <small><i className="level">Lv {r.level}</i> {r.country && flag(r.country)} {r.host.family ? <span className="fam-chip">{r.host.family.emoji} <bdi>{r.host.family.name}</bdi></span> : <>{r.hostName}{r.host.verified && <> <Tick size={13} /></>}</>}</small>
   </Link>
 );
 const usePoll = (...loads) => useEffect(() => { const t = setInterval(() => { if (!document.hidden) loads.forEach((l) => l.reload()); }, 10_000); return () => clearInterval(t); }, loads.map((l) => l.reload));
@@ -103,7 +103,7 @@ function All({ around, create }) {
       <Link to="/families" className="t-fam"><b>Families</b><i className="gem">👑</i><span>{families.length ? families.map((x) => <i key={x.id} className="crest">{x.emoji}</i>) : around.data && 'Start one'}</span></Link>
     </nav>
     {friends.length > 0 && <section><h2>Friends in rooms</h2><div className="friends">{friends.map((f) => (
-      <button key={f.user.id} onClick={() => nav(`/room/${f.roomId}`)} aria-label={`Join ${f.user.name} in ${f.title}`}><Avatar user={f.user} size={58} live /><b>{f.user.name}</b><small>{f.title}</small></button>))}</div></section>}
+      <button key={f.user.id} onClick={() => nav(`/room/${f.roomId}`)} aria-label={`Join ${f.user.name} in ${f.title}`}><Avatar user={f.user} size={58} live /><b translate="no">{f.user.name}</b><small translate="no">{f.title}</small></button>))}</div></section>}
     <div className="big-tabs">{SORTS.map(([id, l]) => <button key={id} aria-pressed={sort === id} onClick={() => setSort(id)}>{id === 'hot' && <Flame size={20} fill="currentColor" />}{l}</button>)}</div>
     <div className="chips">
       <select className="country" value={country} onChange={(e) => setCountry(e.target.value)} aria-label="Country"><option value="">🌍 All countries</option>{[...new Set([country, ...countries])].filter(Boolean).map((c) => <option key={c} value={c}>{flag(c)} {c}</option>)}</select>
@@ -122,11 +122,11 @@ function World() {
   return <>
     <div className="split world-top"><h2>This week’s stars</h2><select className="country" value={country} onChange={(e) => setCountry(e.target.value)} aria-label="Country"><option value="">🌍 Everywhere</option>{COUNTRIES.map(([c]) => <option key={c} value={c}>{flag(c)} {c}</option>)}</select></div>
     <Loaded load={load} skeleton="world">{({ people, highlights }) => <>
-      <section className="podium">{[1, 0, 2].map((i) => { const x = people[i]; return x ? <Link key={i} className={`step p${i + 1}`} to={`/u/${x.user.id}`}><Avatar user={x.user} size={i ? 66 : 84} live={!i} /><b>{x.user.name}</b><Amount kind="diamonds" n={short(x.score)} size={14} /><span>{i + 1}</span></Link>
+      <section className="podium">{[1, 0, 2].map((i) => { const x = people[i]; return x ? <Link key={i} className={`step p${i + 1}`} to={`/u/${x.user.id}`}><Avatar user={x.user} size={i ? 66 : 84} live={!i} /><b translate="no">{x.user.name}</b><Amount kind="diamonds" n={short(x.score)} size={14} /><span>{i + 1}</span></Link>
         : <div key={i} className={`step p${i + 1} open`}><i className="chair">?</i><b>Open spot</b><span>{i + 1}</span></div>; })}</section>
       {!people.length && <p className="muted center">Send a gift this week to take the top spot{country && ` in ${country}`}.</p>}
       <h2>Highlights</h2>
-      {highlights.length ? <div className="moments-strip">{highlights.map((h) => <Link key={h.id} className="shine" to={`/room/${h.roomId}`}><i>{gifts[h.gift]?.icon || '🎁'}</i><span><b>{h.from.name}</b><small>sent {gifts[h.gift]?.name || 'a gift'}{h.qty > 1 && ` ×${h.qty}`} to {h.to.name}</small><small>{h.room}, {ago(h.at)}</small></span></Link>)}</div>
+      {highlights.length ? <div className="moments-strip">{highlights.map((h) => <Link key={h.id} className="shine" to={`/room/${h.roomId}`}><i>{gifts[h.gift]?.icon || '🎁'}</i><span><b translate="no">{h.from.name}</b><small>sent {gifts[h.gift]?.name || 'a gift'}{h.qty > 1 && ` ×${h.qty}`} to {h.to.name}</small><small>{h.room}, {ago(h.at)}</small></span></Link>)}</div>
         : <p className="muted">Today’s biggest gifts show up here.</p>}
     </>}</Loaded>
   </>;

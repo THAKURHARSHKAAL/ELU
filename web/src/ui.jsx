@@ -6,23 +6,26 @@ import { useApp } from './store.jsx';
 import { character } from './characters.js';
 import { photoUrl, uploadPhoto } from './photo.js';
 import { Ornament } from './looks.jsx';
+import { ToonFace, toon } from './Toons.jsx';
+import { locale } from './i18n/index.js';
 
 export const fmt = (n) => Number(n || 0).toLocaleString('en-IN');
 export const money = (paise) => (paise / 100).toLocaleString('en-IN', { style: 'currency', currency: 'INR', minimumFractionDigits: paise % 100 ? 2 : 0 });
-export const day = (t) => new Date(t).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' });
+export const day = (t) => new Date(t).toLocaleDateString(locale(), { day: 'numeric', month: 'short', year: 'numeric' });
 export function ago(t) {
   const s = (Date.now() - t) / 1000;
   if (s < 60) return 'now';
   if (s < 3600) return `${Math.floor(s / 60)}m`;
   if (s < 86400) return `${Math.floor(s / 3600)}h`;
   if (s < 604800) return `${Math.floor(s / 86400)}d`;
-  return new Date(t).toLocaleDateString();
+  return new Date(t).toLocaleDateString(locale());
 }
-/** An ELU ID as someone types it: #K7M2P9XQ, or an old 7-digit one. */
-export const typedId = (v) => v.toUpperCase().replace(/[^A-Z0-9#]/g, '').slice(0, 9);
+/** An ELU ID as someone types it: only its numbers. */
+export const typedId = (v) => v.replace(/\D/g, '').slice(0, 8);
 /** An avatar's picture: a photo, one of ELU's people, or an emoji. */
 export function Face({ avatar, moving }) {
   if (avatar?.startsWith('p:')) return <img className="face photo" src={photoUrl(avatar.slice(2))} alt="" draggable="false" />;
+  if (toon(avatar)) return <ToonFace id={toon(avatar)} moving={moving} />;
   const c = character(avatar);
   return c ? <img className="face" src={`/c/${c.id}${moving && !matchMedia('(prefers-reduced-motion: reduce)').matches ? '-a' : ''}.webp`} alt="" draggable="false" /> : avatar?.startsWith('c:') ? '🙂' : avatar || '🙂';
 }
@@ -43,7 +46,7 @@ export const Tick = ({ size = 16 }) => <svg className="tick" width={size} height
 export const nameColor = (user) => (user?.vip ? `nm nm${user.vip}` : undefined);
 export const VipMark = ({ level, size = 13 }) => <i className={`vip-mark v${level}`} role="img" aria-label={`VIP ${level}`}><Crown size={size} fill="currentColor" />{level}</i>;
 export const Name = ({ user }) => (
-  <span className="name"><b className={nameColor(user)}>{user.name}</b>{user.verified && <Tick />}{user.vip > 0 && <VipMark level={user.vip} />}{user.level > 1 && <i className="level">Lv {user.level}</i>}{user.family && <i className="fam-chip">{user.family.emoji} {user.family.name}</i>}</span>
+  <span className="name"><b className={nameColor(user)} translate="no">{user.name}</b>{user.verified && <Tick />}{user.vip > 0 && <VipMark level={user.vip} />}{user.level > 1 && <i className="level">Lv {user.level}</i>}{user.family && <i className="fam-chip">{user.family.emoji} <bdi>{user.family.name}</bdi></i>}</span>
 );
 const MONEY = { diamonds: Gem, beans: Bean, coins: Coins, stock: Gem };
 export const Amount = ({ kind, n, size = 16 }) => { const I = MONEY[kind]; return <span className={`amount ${kind}`}><I size={size} aria-label={kind} />{typeof n === 'string' ? n : fmt(n)}</span>; };
@@ -73,7 +76,7 @@ export function Sheet({ title, onClose, children }) {
     </dialog>
   );
 }
-export const Empty = ({ title, children }) => <div className="empty"><span className="empty-face"><Face avatar="c:meera" /></span><b>{title}</b><div>{children}</div></div>;
+export const Empty = ({ title, children }) => <div className="empty"><span className="empty-face"><Face avatar="t:lemon" moving /></span><b>{title}</b><div>{children}</div></div>;
 
 /** Button that disables itself while its action runs and reports failures. */
 export function Go({ onClick, children, className = 'btn', disabled, ...p }) {

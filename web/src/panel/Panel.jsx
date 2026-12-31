@@ -1,3 +1,5 @@
+/** @jsxImportSource react */
+// The admin panel stays in English.
 // The ELU team's own panel, apart from the app. Its own file in the build: VITE_PANEL=0 leaves it out completely.
 import { useEffect, useState } from 'react';
 import { NavLink, Navigate, Route, Routes, useLocation, useNavigate, useParams } from 'react-router-dom';
@@ -63,7 +65,7 @@ function Person() {
   const save = async (b, done = 'Saved') => { load.setData(await post(`/admin/users/${id}`, b)); if (Number(id) === me.id) await refreshMe(); say(done); };
   return <><button className="p-back" onClick={() => nav('/panel/people')}><ArrowLeft size={18} />People</button><Loaded load={load} skeleton="profile">{(u) => <>
     <section className="p-card p-head"><Avatar user={u} size={76} /><div><h1><Name user={{ ...u, family: null }} /></h1>
-      <button className="pill" onClick={() => navigator.clipboard.writeText(u.eluId).then(() => say('ELU ID copied'), () => say(u.eluId))}>{u.eluId}</button> <small>Old number {u.oldId}</small>
+      <button className="pill" onClick={() => navigator.clipboard.writeText(u.eluId).then(() => say('ELU ID copied'), () => say(u.eluId))}>{u.eluId}</button>
       <p className="p-marks">{u.role !== 'user' && <i>{u.role}</i>}{u.banned && <i className="bad">suspended</i>}{u.family && <i>{u.family.emoji} {u.family.name}</i>}</p></div></section>
     <div className="p-cols"><Vip u={u} save={save} /><Items u={u} save={save} store={config.economy.store} /><Balance u={u} save={save} /><Account u={u} save={save} />
       <section className="p-card"><h2>About</h2><dl className="p-facts">{[['Joined', day(u.createdAt)], ['Log in', u.login], ['Age', u.age ?? 'Not given'], ['Country', u.country || 'Not given'], ['Username', u.handle ? `@${u.handle}` : 'None'], ['Profession', u.profession || 'None'], ['Followers', fmt(u.counts.followers)], ['Posts', fmt(u.counts.posts)], ['Friends invited', fmt(u.counts.invited)], ['Spent', money(u.counts.paid)], ['Reports about them', fmt(u.counts.reports)], ['Blocked by', fmt(u.counts.blockedBy)]].map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>

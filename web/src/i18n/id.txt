@@ -1,0 +1,347 @@
+# A
+Versi uji coba
+Coba demo di ponsel ini
+Bisa tanpa internet. Teman demo dan bot ikut bermain. Tidak ada yang bisa mendengar mikrofonmu. Semua diatur ulang saat aplikasi ditutup.
+Atau sambungkan ke server ELU-mu
+Sambungkan
+Ganti demo atau server
+Ruang suara, game, dan teman baru.
+Lanjut dengan Google
+Lanjut dengan Facebook
+atau
+Ponsel
+Email
+Tes
+Ada masalah?
+Dengan melanjutkan, kamu menyatakan berusia 18 tahun atau lebih dan menyetujui
+dan
+Ketentuan Layanan
+Kebijakan Privasi
+Cara masuk lainnya
+Nomor ponsel
+Kirim kode
+Masuk
+Kata sandi
+Buat akun
+Lupa kata sandi
+Kembali
+Cara masuk ini aktif setelah pengaturan Firebase ELU ditambahkan
+Kamu dari mana?
+Cari negara
+Populer
+Semua negara
+Pilih negaramu
+Lanjut, {0}
+Bahasa
+Ceritakan tentang dirimu
+Foto atau avatarmu
+Pakai fotoku
+Pakai emoji saja
+Jenis kelamin
+Pria
+Wanita
+Rahasia
+Nama
+Tanggal lahir
+Hari
+Bulan
+Tahun
+Ketik atau pilih. Kamu harus berusia 18 tahun atau lebih. Orang lain tidak melihat ini.
+Masukkan tanggal lahirmu
+Kode undangan (opsional)
+ID ELU temanmu. Kalian berdua dapat koin gratis.
+Masuk ke ELU
+Selamat datang, {0}
+Masuk
+Nama apa saja, atau admin
+# B
+Ruang
+Game
+Momen
+Obrolan
+Saya
+Milikku
+Semua
+Dunia
+Hangat
+Teratas
+Baru
+Musik
+Ngobrol
+Karaoke
+Teman
+Ngobrol bareng
+🌍 Semua negara
+Pasangan
+Peringkat
+Keluarga
+Halo, {0}!
+Buka ruang pesta Tahun Baru
+Buka ruang
+Koin gratis untuk game, setiap hari
+Kembali besok untuk koin lagi
+Main sekarang
+Dapatkan lencana biru
+Lihat lagi
+Ruangku
+Buat ruangku
+Sampul ruang
+Aturan (opsional)
+Tema
+Negara
+Buat
+Terbaru
+Diikuti
+Mengikuti
+Teman di ruang
+Di sini masih sepi
+Buka ruang dan undang temanmu.
+Cari
+Tutup
+Batal
+Simpan
+Tersimpan
+Selesai
+Ya
+Tidak
+Coba lagi
+Lanjut
+Nanti saja
+Memuat
+Gagal memuat
+Menyambung ulang…
+Kirim
+Hapus
+Ubah
+Lainnya
+Hapus
+Laporkan
+Ambil
+Buka
+Gratis
+# C
+Pesta Buah
+Satu seri, enam game
+Main sendiri
+Main dengan teman
+Tebas Buah
+Cocok Buah
+Putar Buah
+Ludo Buah
+Domino Buah
+Duel Buah
+Geser, tebas, kombo
+Tukar dan letuskan
+Tiga sama hadiahnya terbesar
+Yang pertama memulangkan 2 buah menang
+Cocokkan ujungnya, habiskan kartumu duluan
+Cocokkan buah atau simbol, kartu terakhir menang
+Koin harianmu sudah siap
+Koin gratis dan hanya untuk game
+Koin ditambahkan
+Pemain
+Tiap pemain memasang
+Buka meja
+Latihan dengan bot
+Meja terbuka
+Belum ada yang menunggu. Buka meja di atas dan teman bisa bergabung.
+{0}, {1} dari {2} pemain
+Gabung
+Gabung gratis
+Main
+Main lagi
+Terbaikmu {0}
+Terbaik {0}
+Terbaik 7 hari terakhir
+Belum ada skor. Skormu bisa jadi yang pertama.
+Tebas buah sebelum jatuh
+Tiga atau lebih sekali tebas adalah kombo
+Buah bintang bernilai 50. Tiga awan badai mengakhiri permainan
+Tukar dua buah bersebelahan agar tiga sejajar
+Empat sejajar memberi buah bintang yang membersihkan baris dan kolomnya
+Kamu punya 24 langkah. Rangkaian nilainya lebih besar
+Siap
+Badai!
+Kombo {0} +{1}
+langkah
+Bintang berikutnya di {0}
+Rekor baru
+Bagus sekali
+Pilih taruhan dan putar
+Putar
+Kamu menang {0} koin
+Belum cocok kali ini
+Koin tidak cukup
+Cocok
+Dua
+Tiga
+Koin adalah uang mainan gratis. Tidak bisa dibeli, dikirim, atau diuangkan.
+Menunggu pemain
+{0} dari {1} sudah di sini. Game dimulai saat meja penuh.
+Kamu
+Giliranmu
+Giliran {0}
+Lempar
+Ketuk buah yang bersinar
+Kamu mulai. Mainkan kartu apa saja
+{0} mulai
+Sisa {0} kartu
+Ujung yang mana?
+Awal baris
+Akhir baris
+Ambil kartu
+Tidak ada yang cocok
+Lewat
+Pilih buah
+Tidak ada yang cocok. Ketuk tumpukan untuk mengambil
+Simpan dan lewat
+Stroberi
+Lemon
+Kiwi
+Plum
+Keluar
+Keluar dari game ini?
+Seri
+Kamu menang
+{0} menang
+Game sedang berjalan
+# D
+Tuan rumah
+Kursi {0}
+Tulis sesuatu
+Aturan ruang
+{0} bergabung
+{0} keluar
+{0} memutar {1}
+{0} menghentikan musik
+Putar musik
+Musik ruang
+Semua orang di ruang mendengar pilihanmu.
+Tuan rumah dan orang di kursi memilih musik. Ambil kursi untuk memilih.
+Volume untukmu
+Musik mengecil sendiri saat ada yang bicara.
+Hentikan musik
+Lo-fi
+Dansa pesta
+Romantis
+Irama desi
+Dhol festival
+Malam Arab
+Tenang
+Game retro
+Kirim hadiah
+Kirim hadiah
+Kamu punya
+Kirim seharga {0}
+Dapatkan berlian
+Mawar
+Hati
+Cincin
+Mobil
+Kastil
+Roket
+Pesan
+Tinggalkan kursi
+Bisukan mikrofon
+Izinkan mikrofon
+Turunkan dari kursi
+Keluarkan dari ruang
+Main bersama ruang
+{0} di sini
+Undang teman
+Pengaturan ruang
+Tutup ruang
+Mulai duel PK, 3 mnt
+Akhiri duel PK
+Kursi ini untuk tuan rumah
+Menyambungkan suara…
+Suara belum tersambung.
+Nyalakan mikrofonmu
+ELU memakai mikrofonmu agar orang di ruang bisa mendengarmu. Mikrofon hanya aktif saat kamu di kursi dan tombol mikrofon menyala. ELU tidak merekam ruang.
+Ini demo di ponselmu. Mikrofonmu terbuka dan cincinmu menyala, tetapi tidak ada orang lain yang bisa mendengarmu.
+Keluar dari ruang
+# E
+Pengikut
+Lihat profil dan postinganku
+Jadi anggota VIP
+Lambang, warna, dan kedatangan megah
+Lihat VIP
+Dompet
+Toko
+Pasangan
+Notifikasi
+Keluarga
+Lencana terverifikasi
+Kalian berdua dapat {0} koin
+Pengaturan
+ID {0}
+ID ELU {0}
+ID ELU disalin
+Ubah profil
+Postingan baru
+Profilku
+Tentang kamu
+Nama pengguna
+Profesi
+Postingan
+Ikuti
+Blokir
+Buka blokir
+Tampilan
+Sesuai waktu
+Terang
+Gelap
+Sama dengan ponsel
+Siang mulai
+Malam mulai
+Terang di siang hari, gelap di malam hari. ELU berganti sendiri.
+Musik di aplikasi
+Suara dan getaran
+Keluar akun
+Hapus akun
+Berlian
+Beans
+Koin
+Untuk hadiah dan toko
+Didapat dari hadiah
+Gratis, untuk game
+Cairkan
+Riwayat
+Mode uji: membeli gratis dan tidak ada uang yang terpakai.
+{0} berlian ditambahkan
+Paling hemat
+Tarik uang
+Tukar ke berlian
+Cari orang
+Belum ada obrolan
+Cari seseorang dan sapa.
+Sapa {0}
+Kamu:
+Lagi apa?
+Posting
+Semua orang
+Belum ada momen
+Orang
+Nama atau ID
+Tidak ditemukan
+{0} mulai mengikutimu
+Tidak ada koneksi. Periksa internetmu dan coba lagi
+Terjadi kesalahan. Coba lagi
+Terlalu cepat. Tunggu sebentar dan coba lagi
+Ambil kursi untuk bicara
+Tuan rumah membisukan mikrofonmu
+Kata sandi salah
+{0} tidak cukup
+# F
+Beli
+Bersikap baik, patuhi hukum, dan jangan bagikan data pribadi di ruang. Laporkan yang melanggar.
+Email atau kata sandi salah
+Kode salah. Periksa SMS dan coba lagi
+Gagal masuk. Coba lagi
+Kode dikirim ke {0}
+Ganti nomor
+Kamu harus berusia {0} tahun atau lebih untuk memakai ELU
+Bergabung. Ruang ini ada di Milikku
+Teman adalah orang yang saling mengikuti.
+Kartu itu tidak cocok
+Belum giliranmu

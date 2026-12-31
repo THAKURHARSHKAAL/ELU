@@ -1,11 +1,10 @@
 import { createRoot } from 'react-dom/client';
 import { BrowserRouter, Link, Navigate, NavLink, Route, Routes, useLocation, useNavigate } from 'react-router-dom';
-import { Suspense, lazy, useEffect, useState } from 'react';
+import { Fragment, Suspense, lazy, useEffect, useState } from 'react';
 import { Gamepad2, House, MessageCircle, Mic, MicOff, Sparkles, UserRound, PhoneOff } from 'lucide-react';
-import '@fontsource-variable/baloo-2';
-import '@fontsource-variable/fredoka';
-import '@fontsource-variable/nunito';
+import '@fontsource-variable/inter';
 import './style.css';
+import './extras.css';
 import { AppProvider, useApp } from './store.jsx';
 import { Empty, Go, Sheet, Skeleton } from './ui.jsx';
 import { Login, Setup } from './screens/Login.jsx';
@@ -22,9 +21,13 @@ import { Arcade } from './games/Arcade.jsx';
 import { Couples, Families, Family } from './screens/Social.jsx';
 import { Opening } from './screens/Opening.jsx';
 import { TestStart } from './screens/TestStart.jsx';
+import { Toon } from './Toons.jsx';
 import { Search } from './screens/Search.jsx';
 import { TEST_BUILD, choose, chosen } from './api.js';
 import { setNight } from './theme.js';
+import { Soundtrack, useLang } from './Extras.jsx';
+import { startLang } from './i18n/index.js';
+import './sfx.js';
 
 const Panel = import.meta.env.VITE_PANEL !== '0' ? lazy(() => import('./panel/Panel.jsx')) : null;
 const NAV = [['/', 'Rooms', House], ['/games', 'Games', Gamepad2], ['/moments', 'Moments', Sparkles], ['/chats', 'Chats', MessageCircle], ['/me', 'Me', UserRound]];
@@ -37,7 +40,7 @@ function Dock() {
     <div className="dock">
       {game && game.status !== 'done' && <Link to="/play" className="mini"><Gamepad2 size={20} /><b>{game.status === 'waiting' ? 'Waiting for players' : myTurn ? 'Your turn' : 'Game in progress'}</b><span>Open</span></Link>}
       {room && <div className="mini">
-        <Link to={`/room/${room.state.id}`}><i>{room.state.emoji}</i><b>{room.state.title}</b></Link>
+        <Link to={`/room/${room.state.id}`}><i>{room.state.emoji}</i><b translate="no">{room.state.title}</b></Link>
         {seat && <Go className="icon" disabled={audio.state !== 'on' && !audio.mic} onClick={() => setMic(!audio.mic)} aria-label={audio.mic ? 'Mute' : 'Unmute'}>{audio.mic ? <Mic /> : <MicOff />}</Go>}
         <button className="icon" onClick={leaveRoom} aria-label="Leave room"><PhoneOff /></button>
       </div>}
@@ -74,7 +77,7 @@ function BackButton() {
   return null;
 }
 function Shell() {
-  const { config, me, fatal, boot, toast, online } = useApp(), { pathname } = useLocation();
+  const { config, me, fatal, boot, toast, online } = useApp(), { pathname } = useLocation(), lang = useLang();
   useEffect(() => { window.scrollTo(0, 0); }, [pathname, me?.onboarded]);
   // The 3D opening plays after login and when the app starts on the home page.
   const [opened, setOpened] = useState(pathname !== '/');
@@ -82,7 +85,7 @@ function Shell() {
   useEffect(() => { setNight(!me?.onboarded || !opened || pathname.startsWith('/room/')); }, [me?.onboarded, opened, pathname]);
   let body;
   if (fatal) body = <main className="page"><Empty title="Can’t reach ELU"><p>{fatal}</p><button className="btn" onClick={boot}>Try again</button>{TEST_BUILD && <button className="btn ghost" onClick={() => choose(null)}>Change demo or server</button>}</Empty></main>;
-  else if (!config || me === undefined) body = <div className="splash"><img src="/mascot.png" alt="ELU" width="140" /></div>;
+  else if (!config || me === undefined) body = <div className="splash"><Toon id="berry" does="wave" /></div>;
   else if (!me) body = <Login />;
   else if (!me.onboarded) body = <Setup />;
   else if (Panel && /^\/panel(\/|$)/.test(pathname)) body = <Suspense fallback={<main className="page"><Skeleton /></main>}><Routes><Route path="/panel/*" element={<Panel />} /></Routes></Suspense>;
@@ -102,6 +105,7 @@ function Shell() {
       {!online && <div className="offline" role="status">Reconnecting…</div>}
     </div>
   );
-  return <><BackButton />{body}{me?.onboarded && !fatal && !opened && <Opening name={me.name} onDone={() => setOpened(true)} />}<div aria-live="polite">{toast && <div key={toast.id} popover="manual" ref={showOnTop} className={`toast ${toast.tone}`}>{toast.text}</div>}</div></>;
+  return <Fragment key={lang}><BackButton /><Soundtrack path={pathname} />{body}{me?.onboarded && !fatal && !opened && <Opening name={me.name} onDone={() => setOpened(true)} />}<div aria-live="polite">{toast && <div key={toast.id} popover="manual" ref={showOnTop} className={`toast ${toast.tone}`}>{toast.text}</div>}</div></Fragment>;
 }
+await startLang();
 createRoot(document.getElementById('root')).render(TEST_BUILD && !chosen ? <TestStart /> : <BrowserRouter><AppProvider><Shell /></AppProvider></BrowserRouter>);

@@ -59,7 +59,7 @@ function Swap({ onClose, done }) {
 function Sell({ onClose, done }) {
   const { me } = useApp(), [f, setF] = useState({ eluId: '', diamonds: '' }), n = Number(f.diamonds) || 0;
   return <Sheet title="Sell diamonds" onClose={onClose}><p>Take the customer’s payment first. Transfers can’t be undone.</p>
-    <label>Customer’s ELU ID<input value={f.eluId} onChange={(e) => setF({ ...f, eluId: typedId(e.target.value) })} placeholder="#K7M2P9XQ" autoCapitalize="characters" autoComplete="off" spellCheck="false" /></label>
+    <label>Customer’s ELU ID<input value={f.eluId} onChange={(e) => setF({ ...f, eluId: typedId(e.target.value) })} placeholder="48291057" inputMode="numeric" autoComplete="off" spellCheck="false" /></label>
     <label>Diamonds<input inputMode="numeric" value={f.diamonds} onChange={(e) => setF({ ...f, diamonds: e.target.value.replace(/\D/g, '') })} /><small>{fmt(me.stock)} in stock</small></label>
     <Go disabled={!f.eluId || !n || n > me.stock} onClick={async () => { const r = await post('/wallet/transfer', { eluId: f.eluId, diamonds: n }); await done(`Sent ${fmt(n)} diamonds to ${r.name}`); }}>Send {fmt(n)} diamonds</Go></Sheet>;
 }

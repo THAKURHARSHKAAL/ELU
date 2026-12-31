@@ -383,3 +383,19 @@ test('every balance equals the sum of its ledger', () => {
     assert.deepEqual(db.prepare(`SELECT u.id FROM users u WHERE u.${c} != (SELECT COALESCE(SUM(delta),0) FROM ledger WHERE user_id = u.id AND currency = ?)`).all(c), []);
   }
 });
+
+test('room music: the host and people on seats choose it, and late guests get the same start', async () => {
+  const dj = ana, fan = cy, late = admin;
+  const { body: { id } } = await dj.post('/rooms', { title: 'Tunes', category: 'music', emoji: '🎵' });
+  const enter = async (p) => (await p.emit('room:join', { roomId: id })).data.state.music;
+  assert.equal(await enter(dj), null); await enter(fan);
+  assert.match((await fan.emit('room:music', { track: 'lofi' })).error, /Take a seat/);
+  assert.match((await dj.emit('room:music', { track: 'nope' })).error, /Pick a kind/);
+  assert.equal((await dj.emit('room:music', { track: 'lofi' })).ok, true);
+  const first = await enter(late);
+  assert.equal(first.track, 'lofi'); assert.ok(first.by); assert.ok(Math.abs(Date.now() - first.at) < 5000);
+  await fan.emit('room:sit', { seat: 2 }); await fan.emit('room:music', { track: 'party' });
+  assert.equal((await enter(late)).track, 'party');
+  await fan.emit('room:music', { track: null });
+  assert.equal(await enter(late), null);
+});

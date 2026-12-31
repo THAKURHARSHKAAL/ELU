@@ -1,0 +1,347 @@
+# A
+Versão de teste
+Testar a demo neste celular
+Funciona sem internet. Amigos de demonstração e bots jogam com você. Ninguém ouve seu microfone. Tudo é apagado quando o app fecha.
+Ou conecte ao seu servidor ELU
+Conectar
+Mudar demo ou servidor
+Salas de voz, jogos e novos amigos.
+Continuar com Google
+Continuar com Facebook
+ou
+Celular
+E-mail
+Teste
+Está com problemas?
+Ao continuar, você confirma que tem 18 anos ou mais e concorda com os
+e a
+Termos de Serviço
+Política de Privacidade
+Outras formas de entrar
+Número de celular
+Enviar código
+Entrar
+Senha
+Criar conta
+Esqueci a senha
+Voltar
+Este login vai funcionar quando as configurações do Firebase da ELU forem adicionadas
+De onde você é?
+Buscar países
+Populares
+Todos os países
+Escolha seu país
+Avançar, {0}
+Idioma
+Fale sobre você
+Sua foto ou avatar
+Usar minha foto
+Usar um emoji
+Gênero
+Homem
+Mulher
+Segredo
+Nome
+Data de nascimento
+Dia
+Mês
+Ano
+Digite ou escolha. Você precisa ter 18 anos ou mais. Ninguém mais vê isso.
+Informe sua data de nascimento
+Código de convite (opcional)
+O ID ELU do seu amigo. Vocês dois ganham moedas grátis.
+Entrar na ELU
+Boas-vindas, {0}
+Entrar
+Qualquer nome, ou admin
+# B
+Salas
+Jogos
+Momentos
+Conversas
+Eu
+Minhas
+Todas
+Mundo
+Em alta
+Top
+Novas
+Música
+Conversa
+Karaokê
+Amigos
+Conversar juntos
+🌍 Todos os países
+Casais
+Rankings
+Famílias
+Olá, {0}!
+Abra uma sala de festa de Ano-Novo
+Abrir uma sala
+Moedas grátis para jogos, todo dia
+Volte amanhã para ganhar mais
+Jogar agora
+Ganhe o selo azul
+Ver mais
+Minha sala
+Criar minha sala
+Capa da sala
+Regras (opcional)
+Tema
+País
+Criar
+Recentes
+Membro
+Seguindo
+Amigos nas salas
+Está calmo por aqui
+Abra uma sala e convide seus amigos.
+Buscar
+Fechar
+Cancelar
+Salvar
+Salvo
+Pronto
+Sim
+Não
+Tentar de novo
+Continuar
+Agora não
+Carregando
+Não foi possível carregar
+Reconectando…
+Enviar
+Excluir
+Editar
+Mais
+Remover
+Denunciar
+Pegar
+Abrir
+Grátis
+# C
+Festa das Frutas
+Uma série, seis jogos
+Jogar sozinho
+Jogar com amigos
+Corta Frutas
+Combina Frutas
+Gira Frutas
+Ludo das Frutas
+Dominó das Frutas
+Duelo das Frutas
+Deslize, corte, combo
+Troque e estoure
+Três iguais pagam mais
+Vence quem levar 2 frutas para casa primeiro
+Combine as pontas e esvazie a mão primeiro
+Combine fruta ou símbolo, a última carta vence
+Suas moedas de hoje estão prontas
+As moedas são grátis e só para jogos
+Moedas adicionadas
+Jogadores
+Cada jogador coloca
+Abrir mesa
+Praticar com bots
+Mesas abertas
+Ninguém está esperando agora. Abra uma mesa acima e seus amigos podem entrar.
+{0}, {1} de {2} jogadores
+Entrar
+Entrar grátis
+Jogar
+Jogar de novo
+Seu melhor {0}
+Melhor {0}
+Melhores dos últimos 7 dias
+Ainda não há pontuações. A sua pode ser a primeira.
+Corte a fruta antes que caia
+Três ou mais em um corte é um combo
+A fruta estrela vale 50. Três nuvens de tempestade acabam a partida
+Troque duas vizinhas para alinhar três
+Quatro em linha deixam uma fruta estrela que limpa a linha e a coluna
+Você tem 24 jogadas. Sequências valem mais
+Preparar
+Tempestade!
+Combo de {0} +{1}
+jogadas
+Próxima estrela em {0}
+Novo recorde
+Muito bem
+Escolha uma aposta e gire
+Girar
+Você ganhou {0} moedas
+Não foi desta vez
+Moedas insuficientes
+Combinar
+Duas
+Três
+As moedas são dinheiro de brincadeira grátis. Não podem ser compradas, enviadas nem sacadas.
+Esperando jogadores
+{0} de {1} estão aqui. O jogo começa quando a mesa encher.
+Você
+Sua vez
+Vez de {0}
+Jogar dado
+Toque em uma fruta brilhante
+Você começa. Jogue qualquer peça
+{0} começa
+{0} para comprar
+Qual ponta?
+Início da linha
+Fim da linha
+Comprar peça
+Nenhuma peça encaixa
+Passar
+Escolha uma fruta
+Nada encaixa. Toque no baralho para comprar
+Guardar e passar
+Morango
+Limão
+Kiwi
+Ameixa
+Sair
+Sair deste jogo?
+Empate
+Você venceu
+{0} venceu
+Jogo em andamento
+# D
+Anfitrião
+Lugar {0}
+Diga algo
+Regras da sala
+{0} entrou
+{0} saiu
+{0} colocou {1}
+{0} parou a música
+Tocar música
+Música da sala
+Todos na sala ouvem o que você escolher.
+O anfitrião e quem está sentado escolhem a música. Sente-se para escolher.
+Volume para você
+A música fica mais baixa quando alguém fala.
+Parar a música
+Lo-fi
+Dança de festa
+Romântica
+Batida desi
+Dhol de festival
+Noite árabe
+Calma
+Jogo retrô
+Enviar um presente
+Enviar presente
+Você tem
+Enviar por {0}
+Obter diamantes
+Rosa
+Coração
+Anel
+Carro
+Castelo
+Foguete
+Mensagem
+Deixar o lugar
+Silenciar
+Permitir microfone
+Tirar do lugar
+Tirar da sala
+Jogar com a sala
+{0} aqui
+Convidar amigos
+Ajustes da sala
+Fechar sala
+Começar batalha PK, 3 min
+Encerrar batalha PK
+Este lugar é do anfitrião
+Conectando a voz…
+A voz não está conectada.
+Ligue seu microfone
+A ELU usa seu microfone para que as pessoas da sala ouçam você. Ele só fica ligado quando você está em um lugar e o botão do microfone está aceso. A ELU não grava as salas.
+Esta é a demo no seu celular. Seu microfone abre e seu anel acende, mas ninguém mais ouve você.
+Sair da sala
+# E
+Seguidores
+Ver meu perfil e publicações
+Seja um membro VIP
+Emblemas, cores e grandes entradas
+Ver VIP
+Carteira
+Loja
+Casal
+Notificações
+Família
+Selo verificado
+Vocês dois ganham {0} moedas
+Ajustes
+ID {0}
+ID ELU {0}
+ID ELU copiado
+Editar perfil
+Nova publicação
+Meu perfil
+Sobre você
+Usuário
+Profissão
+Publicações
+Seguir
+Bloquear
+Desbloquear
+Aparência
+Pela hora do dia
+Claro
+Escuro
+Igual ao celular
+O dia começa
+A noite começa
+Claro de dia, escuro à noite. A ELU muda sozinha.
+Música no app
+Sons e vibração
+Sair da conta
+Excluir conta
+Diamantes
+Beans
+Moedas
+Para presentes e a loja
+Ganhos com presentes
+Grátis, para jogos
+Sacar
+Histórico
+Modo de teste: comprar é grátis e nenhum dinheiro é cobrado.
+{0} diamantes adicionados
+Melhor valor
+Sacar dinheiro
+Trocar por diamantes
+Encontrar pessoas
+Ainda não há conversas
+Encontre alguém e diga oi.
+Diga oi para {0}
+Você:
+O que está acontecendo?
+Publicar
+Todos
+Ainda não há momentos
+Pessoas
+Nome ou ID
+Nada encontrado
+{0} começou a seguir você
+Sem conexão. Verifique sua internet e tente de novo
+Algo deu errado. Tente de novo
+Rápido demais. Espere um pouco e tente de novo
+Sente-se para falar
+O anfitrião silenciou seu microfone
+Senha errada
+Você não tem {0} suficientes
+# F
+Comprar
+Seja gentil, respeite a lei e não compartilhe dados pessoais nas salas. Denuncie quem desrespeitar.
+E-mail ou senha incorretos
+O código não está certo. Confira o SMS e tente de novo
+O login não funcionou. Tente de novo
+Código enviado para {0}
+Mudar número
+Você precisa ter {0} anos ou mais para usar a ELU
+Você entrou. A sala fica em Minhas
+Amigos são pessoas que seguem uma à outra.
+Essa carta não combina
+Não é a sua vez

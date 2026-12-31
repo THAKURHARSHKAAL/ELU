@@ -29,7 +29,7 @@ function whole(l) {
 }
 function half(l, side) {
   const c = canvas(), x = c.getContext('2d'); x.translate(C, C);
-  x.beginPath(); x.rect(-C, side > 0 ? 0 : -C, S, C); x.clip();
+  if (side) { x.beginPath(); x.rect(-C, side > 0 ? 0 : -C, S, C); x.clip(); } // side 0 is the whole cut face
   outline(x, l); x.fillStyle = l.skin[1]; x.fill();
   outline(x, l, R - 7); x.fillStyle = l.rim; x.fill();
   const g = x.createRadialGradient(0, 0, 4, 0, 0, R); g.addColorStop(0, l.flesh[0]); g.addColorStop(1, l.flesh[1]);
@@ -52,5 +52,8 @@ function cloud() {
   return c;
 }
 let done;
-export const sprites = () => (done ??= { ...Object.fromEntries(Object.entries(LOOK).map(([k, l]) => [k, { whole: whole(l), top: half(l, -1), low: half(l, 1) }])), cloud: { whole: cloud() } });
+export const sprites = () => (done ??= { ...Object.fromEntries(Object.entries(LOOK).map(([k, l]) => [k, { whole: whole(l), top: half(l, -1), low: half(l, 1), cut: half(l, 0) }])), cloud: { whole: cloud() } });
 export const SPRITE = { size: S, radius: R };
+const urls = {};
+/** A fruit as a picture address, for games built from page elements. part: whole, cut, top or low. */
+export const fruitUrl = (kind, part = 'whole') => (urls[`${kind}-${part}`] ??= sprites()[kind][part].toDataURL());

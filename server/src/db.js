@@ -111,8 +111,12 @@ db.exec('CREATE UNIQUE INDEX IF NOT EXISTS users_hash ON users(hash_id)');
 if (!one("SELECT 1 FROM pragma_table_info('admin_log') WHERE name = 'user_id'")) db.exec('ALTER TABLE admin_log ADD COLUMN user_id INTEGER');
 /** A hash ID nobody has yet. */
 export function freeHashId() { let id; do id = newHashId(); while (one('SELECT 1 FROM users WHERE hash_id = ?', id)); return id; }
+/** Gives a number to everyone without a hash ID, and to everyone whose ID still has letters in it. */
+export function numberIds() {
+  for (const u of all("SELECT id FROM users WHERE hash_id IS NULL OR hash_id GLOB '*[^0-9]*'")) run('UPDATE users SET hash_id = ? WHERE id = ?', freeHashId(), u.id);
+}
 tx(() => {
-  for (const u of all('SELECT id FROM users WHERE hash_id IS NULL')) run('UPDATE users SET hash_id = ? WHERE id = ?', freeHashId(), u.id);
+  numberIds();
   // The first cartoon characters became people.
   for (const [old, now] of Object.entries(OLD_AVATARS)) run('UPDATE users SET avatar = ? WHERE avatar = ?', `c:${now}`, `c:${old}`);
 });

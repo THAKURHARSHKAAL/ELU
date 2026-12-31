@@ -1,15 +1,16 @@
 import { useState } from 'react';
 import { Cake } from 'lucide-react';
+import { locale } from './i18n/index.js';
 
 const pad = (n) => String(n).padStart(2, '0');
-const MONTHS = Array.from({ length: 12 }, (_, i) => new Date(2000, i, 1).toLocaleDateString(undefined, { month: 'long' }));
+const months = () => Array.from({ length: 12 }, (_, i) => new Date(2000, i, 1).toLocaleDateString(locale(), { month: 'long' }));
 const daysIn = (y, m) => (m ? new Date(Date.UTC(y || 2000, m, 0)).getUTCDate() : 31);
 
 /** Says what's wrong with a typed or picked date, or '' when it's fine. */
 export function dobProblem({ d, m, y }, min = 18, now = new Date()) {
   if (!d || !m || !y) return 'Enter the day, month and year';
   if (m > 12) return 'The month goes from 1 to 12';
-  if (d > daysIn(y, m)) return `${MONTHS[m - 1]} ${y} has ${daysIn(y, m)} days`;
+  if (d > daysIn(y, m)) return `${months()[m - 1]} ${y} has ${daysIn(y, m)} days`;
   const had = now.getMonth() + 1 > m || (now.getMonth() + 1 === m && now.getDate() >= d), age = now.getFullYear() - y - (had ? 0 : 1);
   if (age < 0) return 'This date is in the future';
   if (age > 110) return 'Check the year';
@@ -43,7 +44,7 @@ export function Dob({ value, onChange }) {
       <span className="with"><Cake size={20} /><input inputMode="numeric" autoComplete="bday" value={text} onChange={(e) => type(e.target.value)} onBlur={() => setLeft(text !== '')} placeholder="DD / MM / YYYY" aria-label="Type your date of birth, day month year" aria-invalid={!!problem} aria-describedby="dob-help" /></span>
       <div className="dob-pick" role="group" aria-label="Or pick your date of birth">
         <select aria-label="Day" value={pick.d || ''} onChange={choose('d')}><option value="">Day</option>{Array.from({ length: daysIn(pick.y, pick.m) }, (_, i) => <option key={i} value={i + 1}>{i + 1}</option>)}</select>
-        <select aria-label="Month" value={pick.m <= 12 ? pick.m || '' : ''} onChange={choose('m')}><option value="">Month</option>{MONTHS.map((x, i) => <option key={x} value={i + 1}>{x}</option>)}</select>
+        <select aria-label="Month" value={pick.m <= 12 ? pick.m || '' : ''} onChange={choose('m')}><option value="">Month</option>{months().map((x, i) => <option key={x} value={i + 1}>{x}</option>)}</select>
         <select aria-label="Year" value={pick.y || ''} onChange={choose('y')}><option value="">Year</option>{years.map((x) => <option key={x}>{x}</option>)}</select>
       </div>
       {problem ? <small id="dob-help" className="bad" role="alert">{problem}</small> : <small id="dob-help">Type it or pick it. You must be 18 or older. Nobody else sees this.</small>}

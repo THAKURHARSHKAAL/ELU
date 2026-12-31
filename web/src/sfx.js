@@ -1,4 +1,6 @@
 // Small sounds made on the phone, so there are no files to load. One switch in Settings turns them off, with the vibration.
+import { audio, wake } from './audio.js';
+
 const KEY = 'elu-quiet';
 let ctx;
 export const soundOn = () => { try { return localStorage.getItem(KEY) !== '1'; } catch { return true; } };
@@ -26,15 +28,37 @@ const SOUNDS = {
   no: () => tone(0, 220, 150, 0.14, 0.1, 'triangle'),
   win: () => [523, 659, 784, 1047].forEach((f, i) => tone(i * 0.1, f, f, 0.26, 0.11)),
   gift: () => { [784, 988, 1319].forEach((f, i) => tone(i * 0.08, f, f, 0.3, 0.09)); noise(0, 0.25, 6000, 0.05); },
+  tap: () => { tone(0, 1500, 900, 0.045, 0.05, 'triangle'); },
+  toggle: () => { tone(0, 700, 1050, 0.06, 0.06, 'triangle'); },
+  login: () => { [523, 659, 784, 1047, 1319].forEach((f, i) => tone(i * 0.075, f, f, 0.32, 0.09, 'triangle')); noise(0.3, 0.4, 7000, 0.04); },
+  boing: (n) => { tone(0, 240 + n * 60, 620 + n * 80, 0.16, 0.12); tone(0.14, 620 + n * 80, 330 + n * 60, 0.16, 0.08); },
+  msg: () => { tone(0, 880, 880, 0.09, 0.07); tone(0.09, 1175, 1175, 0.16, 0.07); },
+  coin: () => { tone(0, 988, 988, 0.08, 0.08, 'square'); tone(0.08, 1319, 1319, 0.3, 0.06, 'square'); },
+  dice: () => { for (let i = 0; i < 5; i++) noise(i * 0.055, 0.04, 1500 + (i % 3) * 700, 0.22); },
+  hop: (n) => { tone(0, 420 + n * 40, 640 + n * 40, 0.09, 0.1); },
+  card: () => noise(0, 0.09, 4200, 0.16),
+  clack: () => { noise(0, 0.04, 1800, 0.35); tone(0, 520, 300, 0.05, 0.12, 'triangle'); },
+  turn: () => { tone(0, 660, 660, 0.1, 0.07); tone(0.11, 880, 880, 0.16, 0.07); },
+  reel: () => { for (let i = 0; i < 9; i++) tone(i * 0.095, 500 + (i % 3) * 140, 460 + (i % 3) * 140, 0.05, 0.06, 'square'); },
+  lose: () => [440, 392, 330].forEach((f, i) => tone(i * 0.14, f, f * 0.97, 0.24, 0.08, 'triangle')),
   enter: () => { tone(0, 330, 880, 0.35, 0.07); tone(0.2, 880, 1320, 0.3, 0.05); },
 };
-const BUZZ = { slice: 12, combo: [12, 30, 20], thunder: [60, 40, 90], win: [20, 40, 20, 40, 40], gift: 25 };
+const BUZZ = { slice: 12, combo: [12, 30, 20], dice: 18, boing: 10, thunder: [60, 40, 90], win: [20, 40, 20, 40, 40], gift: 25 };
 export function play(name, n = 0) {
   if (!soundOn()) return;
   try {
-    ctx ??= new AudioContext();
-    if (ctx.state === 'suspended') ctx.resume();
+    ctx = audio();
+    if (!ctx) return;
+    wake();
     SOUNDS[name](n);
     if (BUZZ[name] && navigator.userActivation?.hasBeenActive) navigator.vibrate?.(BUZZ[name]);
   } catch { /* no sound on this device */ }
 }
+
+// A soft click for every button and link. Buttons with their own sound have data-sfx.
+document.addEventListener('click', (e) => {
+  const el = e.target.closest?.('button, a, summary, select, label.check, [role=button]');
+  if (!el || el.disabled || !e.isTrusted) return;
+  const own = el.closest('[data-sfx]')?.dataset.sfx;
+  if (own !== 'none') play(own || (el.hasAttribute('aria-pressed') || el.matches('label.check') ? 'toggle' : 'tap'));
+}, true);

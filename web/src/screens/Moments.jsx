@@ -12,7 +12,7 @@ export function Moment({ m, reload }) {
       <header><Link to={`/u/${m.user.id}`} className="row-main"><Avatar user={m.user} /><span><Name user={m.user} /><small>{ago(m.at)}</small></span></Link>
         {m.user.id === me.id ? <Go className="icon" aria-label="Delete" onClick={async () => { if (confirm('Delete this moment?')) { await api('DELETE', `/moments/${m.id}`); await reload(); } }}><Trash2 size={18} /></Go>
           : <button className="icon" aria-label="Report" onClick={() => setReport(true)}><Flag size={18} /></button>}</header>
-      <p>{m.text}</p>
+      <p translate="no" dir="auto">{m.text}</p>
       <Go className={`like ${m.liked ? 'on' : ''}`} aria-pressed={m.liked} aria-label={`Like, ${m.likes}`} onClick={async () => { await post(`/moments/${m.id}/like`); await reload(); }}><Heart size={18} fill={m.liked ? 'currentColor' : 'none'} />{m.likes}</Go>
       {report && <ReportSheet type="moment" id={m.id} onClose={() => setReport(false)} />}
     </article>
