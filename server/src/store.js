@@ -4,6 +4,7 @@ import { addVip, give, owns, vipLevel } from './items.js';
 import { getUser } from './auth.js';
 import { move } from './wallet.js';
 
+const WEAR = ['frame', 'entry', 'bubble'];
 const lasts = (days) => (days ? `${days} days` : 'for good');
 /** Buys something for yourself, or for a friend. `price` is what the app showed; a different price is refused. */
 export const buyItem = (userId, { id, days, price, toId = userId }) => tx(() => {
@@ -30,14 +31,14 @@ export const buyItem = (userId, { id, days, price, toId = userId }) => tx(() => 
     }
   } else {
     give(toId, id, plan.days);
-    if (mine && item.kind !== 'theme') wear(toId, item.kind, id);
+    if (mine && WEAR.includes(item.kind)) wear(toId, item.kind, id);
   }
   return { item, plan, to };
 });
 
 /** Wears an item, or takes it off with id null. */
 export function wear(userId, kind, id) {
-  if (!['frame', 'entry', 'bubble'].includes(kind)) throw new AppError('You can’t wear this');
+  if (!WEAR.includes(kind)) throw new AppError('You can’t wear this');
   if (id && (itemOf(id)?.kind !== kind || !owns(getUser(userId), id))) throw new AppError('You don’t own this');
   run(`UPDATE users SET ${kind} = ? WHERE id = ?`, id, userId);
 }

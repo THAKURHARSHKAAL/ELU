@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
-import { BadgeCheck, Bell, Ticket, Briefcase, ChevronRight, Copy, Crown, Ellipsis, Heart, Link as LinkIcon, Clock, Moon, Search, Settings as Cog, Share2, Shield, ShoppingBag, Smartphone, Sun, Trophy, Users, Wallet as WalletIcon } from 'lucide-react';
+import { BadgeCheck, Bell, Building2, Gem, Handshake, UserPlus, Ticket, Briefcase, ChevronRight, Copy, Crown, Ellipsis, Heart, Link as LinkIcon, Clock, Moon, Search, Settings as Cog, Share2, Shield, ShoppingBag, Smartphone, Sun, Trophy, Users, Wallet as WalletIcon } from 'lucide-react';
 import { PANEL, TEST_BUILD, api, choose, post, session } from '../api.js';
 import { signOut } from '../login.js';
 import { useApp } from '../store.jsx';
@@ -60,7 +60,8 @@ export function Me() {
     const text = `Join me on ELU. Use my invitation code ${me.eluId} and we both get free coins.`;
     if (navigator.share) await navigator.share({ text }).catch(() => {}); else { await navigator.clipboard.writeText(text); say('Invitation copied'); }
   };
-  const rows = [['/alerts', 'Notifications', Bell, me.alerts > 0 && <em className="badge">{me.alerts}</em>], [me.family ? `/family/${me.family.id}` : '/families', 'Family', Users, me.family && <small translate="no">{me.family.emoji} {me.family.name}</small>], ['/top', 'Rankings', Trophy], ['/verified', 'Verified badge', BadgeCheck, me.verified && <small>Active</small>]];
+  const rows = [['/alerts', 'Notifications', Bell, me.alerts > 0 && <em className="badge">{me.alerts}</em>], [me.family ? `/family/${me.family.id}` : '/families', 'Family', Users, me.family && <small translate="no">{me.family.emoji} {me.family.name}</small>], ['/top', 'Rankings', Trophy], ['/verified', 'Verified badge', BadgeCheck, me.verified && <small>Active</small>],
+    ['/agency', 'Agency', Building2], ['/agency?tab=host', 'Become a host', UserPlus], ['/agency?tab=bd', 'BD', Handshake, <small key="s">Bring agencies</small>], ...(me.role === 'seller' || me.stock > 0 ? [['/wallet', 'Diamond seller', Gem, <Amount key="s" kind="stock" n={me.stock} />]] : [])];
   const Row = ([to, label, Icon, extra]) => <Link key={to} className="row" to={to}><Icon size={21} /><b>{label}</b>{extra}<ChevronRight size={18} /></Link>;
   return (
     <Page className="me">

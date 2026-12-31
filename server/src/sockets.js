@@ -1,4 +1,4 @@
-import { AppError } from './db.js';
+import { run, AppError } from './db.js';
 import { getUser, publicUser } from './auth.js';
 import { GAME_NAMES } from './games/index.js';
 import { hit } from './limit.js';
@@ -7,6 +7,8 @@ import { hit } from './limit.js';
 export function connect(socket, { io, rooms, games }) {
   const uid = socket.data.userId;
   socket.join(`user:${uid}`);
+  const seen = () => run('UPDATE users SET seen_at = ? WHERE id = ?', Date.now(), uid);
+  seen();
   const handle = (event, fn) => socket.on(event, async (data, ack) => {
     const reply = typeof ack === 'function' ? ack : () => {};
     try {
@@ -34,7 +36,7 @@ export function connect(socket, { io, rooms, games }) {
   handle('game:toss', (u, d) => games.toss(u, d.id, d));
   handle('game:resume', (u) => games.resume(u.id));
   socket.on('disconnect', () => {
-    rooms.disconnect(socket, uid);
+    rooms.disconnect(socket, uid); seen();
     setTimeout(() => { if (!io.sockets.adapter.rooms.get(`user:${uid}`)) games.offline(uid); }, 15_000);
   });
 }

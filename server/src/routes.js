@@ -20,6 +20,7 @@ import { addPhoto, readPhoto, removePhotos, usePhoto } from './photos.js';
 import { coupleOf, cpRoutes, endCouples, familyRoutes, isBlocked as blocked, leaveFamily, topCouples, topFamilies } from './social.js';
 import { move } from './wallet.js';
 import { findPeople, world } from './discover.js';
+import { dropExtras, extraRoutes } from './extra.js';
 
 const MIN_AGE = 18;
 const parse = (schema, body) => {
@@ -119,7 +120,7 @@ export function createRoutes({ io, rooms, games }) {
   });
   r.delete('/me', (req, res) => {
     const id = req.user.id;
-    rooms.leave(id); leaveFamily(id); endCouples(id); removePhotos(id); dropMomentsOf(id); run('DELETE FROM media WHERE user_id = ? AND used = 0', id); run('DELETE FROM room_admins WHERE user_id = ?', id);
+    rooms.leave(id); leaveFamily(id); endCouples(id); removePhotos(id); dropMomentsOf(id); dropExtras(id); run('DELETE FROM media WHERE user_id = ? AND used = 0', id); run('DELETE FROM room_admins WHERE user_id = ?', id);
     for (const x of all('SELECT id FROM rooms WHERE host_id = ? AND closed = 0', id)) rooms.close(x.id);
     tx(() => {
       // Money records stay for accounting; everything personal goes.
@@ -228,7 +229,15 @@ export function createRoutes({ io, rooms, games }) {
       return { user: publicUser(getUser(c.other)), text: m.text, mine: m.from_id === id, at: m.created_at, unread: c.unread };
     }));
   });
-  const msg = (m) => ({ id: m.id, from: m.from_id, to: m.to_id, text: m.text, at: m.created_at });
+  function sendMessage(from, to, words, card) {
+    const { lastInsertRowid } = run('INSERT INTO messages (from_id, to_id, text, card, created_at) VALUES (?,?,?,?,?)', from.id, to.id, words, card ? JSON.stringify(card) : '', Date.now());
+    const m = msg(one('SELECT * FROM messages WHERE id = ?', lastInsertRowid));
+    io.to(`user:${to.id}`).to(`user:${from.id}`).emit('dm', m);
+    io.to(`user:${to.id}`).emit('me:changed');
+    return m;
+  }
+  const { cardOf } = extraRoutes(r, { rooms, notify, target, sendMessage });
+  const msg = (m) => ({ id: m.id, from: m.from_id, to: m.to_id, text: m.text, card: cardOf(m), at: m.created_at });
   r.get('/chats/:id', (req, res) => {
     const u = target(req.params.id);
     run('UPDATE messages SET read = 1 WHERE from_id = ? AND to_id = ? AND read = 0', u.id, req.user.id);
@@ -241,18 +250,15 @@ export function createRoutes({ io, rooms, games }) {
     const u = target(req.params.id), b = parse({ text: text(1000, 'Message') }, req.body);
     if (u.id === req.user.id) throw new AppError('That’s you');
     if (blocked(req.user.id, u.id)) throw new AppError('You can’t message this person', 403);
-    const { lastInsertRowid } = run('INSERT INTO messages (from_id, to_id, text, created_at) VALUES (?,?,?,?)', req.user.id, u.id, b.text, Date.now());
-    const m = msg(one('SELECT * FROM messages WHERE id = ?', lastInsertRowid));
-    io.to(`user:${u.id}`).to(`user:${req.user.id}`).emit('dm', m);
-    io.to(`user:${u.id}`).emit('me:changed');
-    res.json(m);
+    res.json(sendMessage(req.user, u, b.text));
   });
 
   // ---- Moments ----
   const moments = (where, meId, ...args) => all(`SELECT m.*, (SELECT COUNT(*) FROM moment_likes l WHERE l.moment_id = m.id) AS likes,
+      (SELECT COUNT(*) FROM moment_comments c WHERE c.moment_id = m.id) AS comments,
       EXISTS (SELECT 1 FROM moment_likes l WHERE l.moment_id = m.id AND l.user_id = ?) AS liked
       FROM moments m WHERE ${where} AND m.user_id NOT IN (SELECT target_id FROM blocks WHERE user_id = ?) ORDER BY m.id DESC LIMIT 50`, meId, ...args, meId)
-    .map((m) => ({ id: m.id, text: m.text, media: momentMedia(m), room: m.room_id ? rooms.brief(m.room_id) : null, at: m.created_at, likes: m.likes, liked: !!m.liked, user: publicUser(getUser(m.user_id)) }));
+    .map((m) => ({ id: m.id, text: m.text, media: momentMedia(m), room: m.room_id ? rooms.brief(m.room_id) : null, at: m.created_at, likes: m.likes, liked: !!m.liked, comments: m.comments, shares: m.shares, user: publicUser(getUser(m.user_id)) }));
   r.get('/moments', (req, res) => res.json(req.query.following
     ? moments('m.user_id IN (SELECT target_id FROM follows WHERE user_id = ?)', req.user.id, req.user.id)
     : moments('1 = 1', req.user.id)));

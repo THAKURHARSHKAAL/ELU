@@ -94,6 +94,17 @@ The host taps someone and picks Make room admin (up to 10). Room admins can mute
 
 A gift can go to one person, several, everyone on seats, everyone in the room, or yourself, 1 to 999 at a time. After sending, tapping the round button sends it again. A gift to yourself pays beans like any other, but doesn't count for rankings, levels or PK.
 
+The room menu has the rest: lucky boxes, PK, the video hall, the Super Player wheel, music, sound effects, seats (5 to 15), seat styles, wallpapers, asking for a seat, the block list and more. The code is in `server/src/roomfun.js` and `web/src/room/`.
+
+- **Lucky box**: the sender gives diamonds, the first people to open it share them, and openers never pay. What is left after two minutes goes back.
+- **Super Player** is free and the prize is a crown for ten minutes.
+- **Room rocket**: gifts of 2,000, 8,000 and 20,000 diamonds a day launch it, and everyone in the room gets an item for a day.
+- **Video hall** plays YouTube through YouTube's own player, in step for everyone. Nothing is downloaded or copied.
+
+## Agencies
+
+People ask to open an agency under Me, and an admin approves it in the panel (Agencies). ELU pays the owner 10% on top of what the hosts earn from gifts, and 2% to the person who brought the agency (BD). Both rates are in `server/src/config.js`. Hosts keep everything they earn.
+
 ## Diamonds in games
 
 Diamonds buy an extra heart, five more moves, or something to throw at a player. They can never be won, and coins are only paid for the part of a run played without extras. Keep it that way: India bans online money games, so nothing people pay for may be staked or won.

@@ -414,3 +414,365 @@ Chá
 Bolo
 Coroa
 Seja a primeira pessoa a publicar.
+# H
+{0} comentou no seu momento
+Comentários
+Ainda sem comentários. Escreva o primeiro.
+Escreva um comentário
+Compartilhar
+Compartilhar em
+Copiar link
+Link copiado
+Enviar a amigos
+Enviar para {0}
+Enviado para 1 pessoa
+Enviado para {0} pessoas
+Escolha pessoas
+Nome ou ID ELU
+Ninguém aqui ainda
+Siga pessoas ou busque por nome ou ID.
+Venha ficar comigo nesta sala
+Veja este momento
+Isso não existe mais
+Eventos
+Planejar evento
+Planejar
+Nenhum evento planejado
+Planeje um aniversário, uma noite de música ou de jogos na sua sala, e as pessoas podem pôr um lembrete.
+O anfitrião pode planejar festas aqui.
+Agora
+Lembrar-me
+Lembrete ligado
+Lembrete desligado
+Avisaremos quando começar
+Ver a sala
+Excluir este evento?
+Adicionar cartaz (opcional)
+Título
+Festa de aniversário
+O que vai rolar (opcional)
+Começa
+Acontece na sua sala. Quem pôs lembrete recebe uma mensagem quando começar.
+Seu evento está planejado
+Abra sua sala primeiro e depois planeje o evento nela
+Escolha um horário nos próximos 30 dias
+Você pode planejar até 5 eventos de cada vez
+{0} está começando
+Estrela da semana
+Ver perfil
+Ao vivo
+Carrom, sinuca e mais, ou treine com bots
+Carrom das Frutas
+Sinuca das Frutas
+Escalada das Frutas
+Encaçape as suas seis e a dourada
+Sete frutas, depois a dourada
+Cobras e escadas até 100
+Uma série, nove jogos
+Salas de jogo
+Começar um jogo
+Ninguém esperando agora. Comece um jogo e os amigos podem entrar.
+Mova o striker, puxe para trás e solte
+Puxe para trás em qualquer lugar e solte
+O outro cometeu falta. Sua vez
+Jogue de novo
+As suas são os limões.
+As suas são as ameixas.
+As suas são as laranjas.
+Agora a dourada!
+A primeira fruta que cair é a sua.
+Encaçape a dourada antes da sua última.
+A dourada entra por último.
+Há uma peça no caminho. Mova o striker
+Jogar de novo
+Escadas sobem, cobras descem. É preciso o número exato para chegar a 100.
+Agência
+Minha agência
+Sou anfitrião
+Seja anfitrião
+Traga agências
+Vendedor de diamantes
+Abrir uma agência
+Traga anfitriões para o ELU e cuide deles. Quando eles ganham presentes, o ELU paga {0}% extra a você. Eles ficam com tudo o que ganham.
+Você é anfitrião de {0}. Saia primeiro para abrir a sua.
+Dirige esta agência
+Convidam você para ser anfitrião. Você fica com tudo o que ganha. O ELU paga a agência à parte.
+Aceitar
+Não, obrigado
+Agora você é anfitrião
+Você pediu para entrar. Eles decidem.
+Desistir
+Você é anfitrião aqui. Fica com tudo o que ganha.
+Sair da agência
+Sair de {0}?
+Você saiu da agência
+Entrar como anfitrião
+Uma agência ajuda com sua sala e seus fãs. Não custa nada: você fica com tudo o que ganha.
+Você tem sua própria agência.
+Pedir a uma agência
+Peça o ID ELU ao dono da agência.
+ID ELU do dono
+Pedido enviado. Eles decidem
+Traga agências para o ELU
+Peça aos donos de agências para pôr seu ID ELU ao abrir. O ELU paga {0}% extra a você sobre os presentes dos anfitriões deles.
+Este mês
+Total
+Aguardando a equipe ELU
+Fechada
+{0} anfitriões
+As agências que você trouxe aparecem aqui.
+Convidar anfitrião
+A pessoa recebe uma notificação e decide.
+ID ELU da pessoa
+Enviar convite
+Convite enviado
+Convidado
+Quer entrar
+Pedidos para entrar
+Anfitriões
+Ainda sem anfitriões. Convide quem gosta de cuidar de salas.
+Você ganha {0}% além do que seus anfitriões ganham em presentes. Vai direto para a carteira.
+Tirar {0} da sua agência?
+Nome da agência
+ID ELU de quem indicou (opcional)
+A equipe ELU confere cada agência nova antes de abrir.
+Enviado. A equipe ELU vai analisar
+A equipe ELU está analisando seu pedido. Você recebe uma mensagem quando abrir.
+Esta agência foi fechada pela equipe ELU.
+Sua agência {0} está aberta
+Sua agência {0} foi fechada pela equipe ELU
+{0} pediu para entrar na sua agência
+{0} convida você para ser anfitrião
+{0} agora é anfitrião da sua agência
+{0} saiu da sua agência
+Agora você é anfitrião de {0}
+Você não é mais anfitrião de {0}
+Nenhuma agência tem este ID ELU
+Ninguém tem este ID ELU
+Este nome já existe
+{0} já tem agência
+Ganhos da agência
+Ganhos de BD
+Caixa da sorte enviada
+De uma caixa da sorte
+Caixa da sorte devolvida
+Menu da sala
+Clima
+Gerenciar
+Caixa da sorte
+Super jogador
+Efeitos sonoros
+Estilo da sala
+Papel de parede
+Papéis de parede
+Lugares
+Lugares livres
+Pedir lugar
+Som ligado
+Som desligado
+Efeitos ligados
+Efeitos desligados
+Convidar
+Trancar sala
+Admins
+Bloqueados
+Zerar corações
+Zerar os corações de todos os lugares?
+Os cinza são para o anfitrião e os admins.
+Os cinza são para o anfitrião, os admins e quem está sentado.
+Emojis
+Pula em cima do seu lugar. Dado, mão, moeda e número saem ao acaso.
+Todos na sala ouvem.
+Os efeitos estão desligados no seu celular, por isso você não ouve
+Aplausos
+Torcida
+Risada
+Rufar de tambores
+Vaia
+Assobio
+Surpresa
+Climão
+Buzina de festa
+Dhol
+Quantos lugares
+{0} lugares
+Estilo dos lugares
+Simples
+Em uso
+Usar
+Loja
+Cores
+Papel de parede trocado
+O papel de parede cobre as cores. Tire-o para vê-las.
+Tirar o papel de parede
+Tirar
+Minha foto
+Trocar minha foto
+Faltam {0} dias
+Pegar na loja
+Uma imagem atrás das suas salas. Escolha no menu da sala
+Os lugares das suas salas. Escolha no menu da sala
+Lago da montanha
+Pôr do sol no deserto
+Corações doces
+Palco neon
+Espaço profundo
+Palácio ao luar
+Sofá menta
+Cadeira flor
+Poltrona do amor
+Cadeira gamer
+Assento de cristal
+Trono real
+Espaço profundo e assentos de cristal
+Papel de parede e lugares para suas salas
+Palácio ao luar e trono real
+O papel de parede e os lugares mais grandiosos
+Ninguém bloqueado
+Toque em alguém na sala e depois em Bloquear desta sala. A pessoa só volta quando você desbloquear.
+Bloquear desta sala
+Bloquear {0} desta sala? A pessoa só volta quando você desbloquear.
+Você está bloqueado nesta sala
+O anfitrião bloqueou você desta sala
+Um admin bloqueou você desta sala
+Esperando um lugar
+Ninguém esperando
+Quando alguém pedir um lugar, aparece aqui.
+Dar lugar
+1 pessoa pede lugar
+{0} pessoas pedem lugar
+Você pediu um lugar
+Você pediu um lugar. O anfitrião decide
+Agora é preciso pedir para sentar
+Agora qualquer um pode sentar
+Todos os lugares estão ocupados
+Venha sentar
+{0} convida você para sentar e conversar
+Sentar
+Convidar para sentar
+{0} recebeu convite para sentar
+Dê diamantes à sala. Quem abrir primeiro divide na sorte. Eles não pagam nada.
+Esta sala
+Todos no ELU
+Pessoas de outras salas veem e podem vir. A partir de {0} diamantes.
+Quantas pessoas
+Abre
+Agora
+Em {0} min
+O que ninguém pegar em 2 minutos volta para você.
+Sua caixa da sorte está na sala
+Você ganhou {0} diamantes
+Tarde demais desta vez
+Restam {0} de {1} partes
+Abre em {0}
+Esta caixa é para os outros da sala
+Esta caixa da sorte está vazia
+{0} pôs {1} diamantes numa caixa da sorte
+{0} ganhou {1} diamantes da caixa da sorte
+A caixa da sorte de {0} fechou. {1} diamantes voltaram
+Já há 5 caixas aqui. Espere uma acabar
+A roleta não está aberta agora
+O anfitrião ou um admin pode abrir.
+Grátis para todos. Quem ganha usa a coroa aqui por 10 minutos.
+Entrar grátis
+Você está nela
+Fechar a roleta
+{0} é o super jogador!
+Quem será o super jogador? Entre na roleta de graça
+A roleta precisa de pelo menos 2 pessoas
+Vencedor
+Foguete da sala
+Foguete {0}
+Os presentes desta sala enchem o foguete. Quando ele voa, todos aqui ganham {0} por um dia.
+Os três foguetes já voaram hoje
+Recomeça todo dia à meia-noite da Índia.
+O foguete decolou! Todos aqui ganharam {0} por um dia
+{0} para todos!
+Info
+Aqui agora
+aqui agora
+Membros
+Nível
+Calor
+ID da sala copiado
+Ainda sem regras.
+Toque em alguém para dar lugar, silenciar ou tirar.
+Todos os membros
+Anfitrião e admins
+visto {0}
+não visto há um tempo
+Tornar admin
+Ninguém encontrado
+Quem toca em Entrar nesta sala vira membro.
+Mencionar
+Presentes aqui:
+Silenciar chat
+Permitir chat
+Seu chat foi silenciado pelo anfitrião ou um admin
+Diga oi
+Ainda sem presentes. Mande o primeiro.
+Ainda sem mensagens. Diga oi.
+Limpar o chat
+Para mim
+Para todos
+Chat limpo no seu celular
+{0} limpou o chat
+Mensagens
+Esta sala agora tem {0} lugares
+Sente-se para tocar sons
+Espere um pouco e toque o próximo som
+Sala de vídeo
+Assistir juntos
+Escolha um vídeo do YouTube. Ele toca para todos ao mesmo tempo.
+Quem está sentado escolhe os vídeos.
+Escolher vídeo
+Adicionar vídeo
+Adicionado à fila
+Começando para todos
+Abrir o YouTube
+Abra o YouTube, toque em Compartilhar num vídeo, copie o link e cole aqui.
+Abrir no YouTube
+Link do vídeo
+Tocar na sala
+Próximo vídeo
+Pular para o próximo
+Vídeos na fila
+Sem mais vídeos na fila
+O próximo vídeo começa sozinho quando um acaba.
+Fechar a sala de vídeo para todos?
+De {0}
+O YouTube não carregou. Veja sua internet
+O YouTube não permite este vídeo em outros apps
+Este não é um link de vídeo do YouTube
+{0} abriu a sala de vídeo
+{0} fechou a sala de vídeo
+{0} iniciou um vídeo
+{0} adicionou um vídeo
+Uma caixa para todos começa em {0} diamantes
+Um momento no ELU: {0}
+Pegue estes lugares na loja primeiro
+Pegue este papel de parede na loja primeiro
+Saia da sua agência primeiro
+Mova o striker
+Escolha um horário
+Escolha alguém que não esteja sentado
+Escolha até 20 pessoas
+Sente-se para escolher vídeos
+Essa jogada não é possível
+A caixa ainda não abriu
+A sala de vídeo está fechada
+A roleta já está aberta
+A roleta está cheia
+A pessoa não está na sua agência
+A pessoa não está mais esperando
+A própria pessoa precisa aceitar
+Esta agência está cheia
+Este evento acabou
+Este convite não existe mais
+Este evento não é seu
+Esta sala está trancada, então outros não podem vir pela caixa
+Até {0} vídeos podem ficar na fila
+Você já tem uma agência
+Você tem sua própria agência
+Sua agência ainda não abriu
+Batalha PK

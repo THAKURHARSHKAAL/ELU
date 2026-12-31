@@ -8,8 +8,8 @@ import { Preview } from '../looks.jsx';
 import { play } from '../sfx.js';
 import { locale } from '../i18n/index.js';
 
-const TABS = [['frame', 'Frames'], ['entry', 'Entries'], ['bubble', 'Chat bubbles'], ['theme', 'Room themes'], ['mine', 'My items']];
-const WHAT = { frame: 'A ring around your picture, everywhere on ELU', entry: 'Plays when you walk into a room', bubble: 'The bubble around what you say in rooms', theme: 'A background for your own rooms. Choose it when you create a room, or in Room settings' };
+const TABS = [['frame', 'Frames'], ['entry', 'Entries'], ['bubble', 'Chat bubbles'], ['theme', 'Room themes'], ['wall', 'Wallpapers'], ['seat', 'Seats'], ['mine', 'My items']];
+const WHAT = { frame: 'A ring around your picture, everywhere on ELU', entry: 'Plays when you walk into a room', bubble: 'The bubble around what you say in rooms', theme: 'A background for your own rooms. Choose it when you create a room, or in Room settings', wall: 'A picture behind your own rooms. Choose it in the room’s menu', seat: 'The seats in your own rooms. Choose them in the room’s menu' };
 const long = (d) => (d ? `${d} days` : 'For good');
 export const mine = (me, x) => me.items.find((i) => i.id === x.id) || (x.vip && me.vip >= x.vip ? { id: x.id, vip: true } : null);
 
@@ -79,6 +79,8 @@ const PERKS = [
   [2, Users, 'Grand entry', 'Everyone in the room sees you arrive'],
   [2, MessageCircle, 'Gold leaf chat bubble', 'For everything you say in rooms'],
   [3, Palette, 'Every store room theme', 'Aurora, Galaxy and Blossom for your rooms'],
+  [2, Palette, 'Deep space and crystal seats', 'A wallpaper and seats for your rooms'],
+  [3, Crown, 'Moonlight palace and royal throne', 'The grandest wallpaper and seats'],
   [3, Sparkles, 'Moving crest and Captain’s arrival', 'The brightest frame and entry on ELU'],
 ];
 export function Vip() {

@@ -1,14 +1,15 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { DoorOpen, Flag, Heart, ImagePlus, Lock, Play, Trash2, Users, Video, X } from 'lucide-react';
+import { DoorOpen, Flag, Heart, ImagePlus, MessageCircle, Send, Share2, Lock, Play, Trash2, Users, Video, X } from 'lucide-react';
 import { api, get, post } from '../api.js';
 import { useApp } from '../store.jsx';
 import { mediaUrl, uploadMedia } from '../media.js';
 import { photoUrl } from '../photo.js';
-import { Avatar, Empty, Go, Loaded, Name, Page, ReportSheet, Tabs, ago, useLoad } from '../ui.jsx';
+import { Avatar, Empty, Go, Loaded, Name, Page, ReportSheet, Sheet, Tabs, ago, useLoad } from '../ui.jsx';
+import { ShareSheet } from '../room/Share.jsx';
 
 /** A photo or video, full screen. */
-function Big({ m, onClose }) {
+export function Big({ m, onClose }) {
   const ref = useRef(null);
   useEffect(() => { ref.current.showModal(); }, []);
   return <dialog ref={ref} className="big-view" aria-label={m.kind === 'video' ? 'Video' : 'Photo'} onClose={onClose} onClick={() => ref.current.close()}><button className="icon" aria-label="Close"><X /></button><img src={mediaUrl(m.id)} alt="" /></dialog>;
@@ -24,7 +25,7 @@ export function Media({ list }) {
 export const RoomCard = ({ r }) => <span className="share-room"><span className={`thumb cat-${r.category}`}><i>{r.emoji}</i>{r.photo && <img src={photoUrl(r.photo)} alt="" />}</span><span><b>{r.locked && <Lock size={14} aria-label="Locked" />}<bdi>{r.title}</bdi></b><small><Users size={13} /> {r.count} here now</small></span></span>;
 
 export function Moment({ m, reload }) {
-  const { me } = useApp(), [report, setReport] = useState(false);
+  const { me } = useApp(), [report, setReport] = useState(false), [talk, setTalk] = useState(false), [share, setShare] = useState(false);
   return (
     <article className="moment">
       <header><Link to={`/u/${m.user.id}`} className="row-main"><Avatar user={m.user} /><span><Name user={m.user} /><small>{ago(m.at)}</small></span></Link>
@@ -33,10 +34,21 @@ export function Moment({ m, reload }) {
       {m.text && <p translate="no" dir="auto">{m.text}</p>}
       <Media list={m.media} />
       {m.room && <Link className="room-link" to={`/room/${m.room.id}`}><RoomCard r={m.room} /><b className="btn small">Join</b></Link>}
-      <Go className={`like ${m.liked ? 'on' : ''}`} aria-pressed={m.liked} aria-label={`Like, ${m.likes}`} onClick={async () => { await post(`/moments/${m.id}/like`); await reload(); }}><Heart size={18} fill={m.liked ? 'currentColor' : 'none'} />{m.likes}</Go>
+      <div className="m-foot"><Go className={`like ${m.liked ? 'on' : ''}`} aria-pressed={m.liked} aria-label={`Like, ${m.likes}`} onClick={async () => { await post(`/moments/${m.id}/like`); await reload(); }}><Heart size={18} fill={m.liked ? 'currentColor' : 'none'} />{m.likes}</Go>
+        <button className="like" onClick={() => setTalk(true)} aria-label={`Comments, ${m.comments}`}><MessageCircle size={18} />{m.comments}</button><button className="like" onClick={() => setShare(true)} aria-label={`Share, ${m.shares}`}><Share2 size={18} />{m.shares}</button></div>
+      {talk && <Comments m={m} onClose={() => { setTalk(false); reload(); }} />}{share && <ShareSheet moment={m} onShared={reload} onClose={() => setShare(false)} />}
       {report && <ReportSheet type="moment" id={m.id} onClose={() => setReport(false)} />}
     </article>
   );
+}
+
+function Comments({ m, onClose }) {
+  const load = useLoad(`/moments/${m.id}/comments`), [text, setText] = useState(''), { attempt } = useApp(), end = useRef(null), n = load.data?.length;
+  useEffect(() => { if (n) end.current?.scrollIntoView({ block: 'nearest' }); }, [n]);
+  return <Sheet title="Comments" onClose={onClose}>
+    <Loaded load={load}>{(l) => l.length ? <div className="list comments">{l.map((c) => <div className="row" key={c.id}><Link className="row-main" to={`/u/${c.user.id}`}><Avatar user={c.user} size={38} /></Link><span className="room-text"><Name user={{ ...c.user, family: null }} /><p translate="no" dir="auto">{c.text}</p><small>{ago(c.at)}</small></span>{c.mine && <Go className="icon" aria-label="Delete" onClick={async () => load.setData(await api('DELETE', `/moments/${m.id}/comments/${c.id}`))}><Trash2 size={16} /></Go>}</div>)}<span ref={end} /></div> : <p className="muted center">No comments yet. Write the first one.</p>}</Loaded>
+    <form className="comment-bar" onSubmit={(e) => { e.preventDefault(); const t = text.trim(); if (!t) return; setText(''); attempt(async () => { try { load.setData(await post(`/moments/${m.id}/comments`, { text: t })); } catch (x) { setText(t); throw x; } }); }}><input value={text} onChange={(e) => setText(e.target.value)} maxLength="300" placeholder="Write a comment" aria-label="Write a comment" enterKeyHint="send" /><button className="icon solid" disabled={!text.trim()} aria-label="Send"><Send size={19} /></button></form>
+  </Sheet>;
 }
 
 const PHOTOS = 4;

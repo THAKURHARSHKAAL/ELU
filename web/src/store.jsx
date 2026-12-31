@@ -2,8 +2,11 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 import { get, openSocket, session } from './api.js';
 import * as voice from './voice.js';
 import { play } from './sfx.js';
+import { EMOJIS } from '../../server/src/reactions.js';
 
 const QUIET = { state: 'off', speaking: new Set(), blocked: false, mic: false, deaf: false };
+const FX = 'elu-fx'; // the room's shows and their sounds, for this phone only
+const fxOn = () => localStorage.getItem(FX) !== '0';
 const Ctx = createContext(null);
 export const useApp = () => useContext(Ctx);
 
@@ -17,7 +20,7 @@ export function AppProvider({ children }) {
   const [askMic, setAskMic] = useState(false); // the first time, say why before the phone asks
   const [game, setGame] = useState(null);
   const [gamesTick, setGamesTick] = useState(0);
-  const [online, setOnline] = useState(true);
+  const [online, setOnline] = useState(true), [fx, setFxState] = useState(fxOn), [offer, setOffer] = useState(null); // offer: a lucky box in another room
   const sock = useRef(null), joined = useRef(null), giftTimer = useRef(0), entryTimer = useRef(0), meRef = useRef(null), wantMic = useRef(false), conf = useRef(null);
   meRef.current = me; conf.current = config;
 
@@ -50,6 +53,7 @@ export function AppProvider({ children }) {
   }, []);
   /** Someone with an entry effect walked in. */
   const welcome = useCallback((m) => {
+    if (!fxOn()) return;
     setRoom((r) => r && { ...r, entry: m }); play('enter');
     clearTimeout(entryTimer.current); entryTimer.current = setTimeout(() => setRoom((r) => r && { ...r, entry: null }), 4200);
   }, []);
@@ -67,7 +71,7 @@ export function AppProvider({ children }) {
     const r = await emit('room:join', { roomId, password });
     const again = joined.current?.roomId === roomId;
     joined.current = { roomId, password };
-    setRoom((old) => ({ clock: r.state.now - Date.now(), state: r.state, member: r.member, chat: r.chat, gift: again ? old?.gift : null, entry: null }));
+    setRoom((old) => ({ clock: r.state.now - Date.now(), state: r.state, member: r.member, chat: r.chat, gift: again ? old?.gift : null, entry: null, pops: [], invite: null }));
     const mine = r.chat.findLast((m) => m.entry);
     if (!again && mine?.entry.user.id === meRef.current?.id && Date.now() - mine.at < 5000) welcome(mine);
     if (r.voice || conf.current?.voice === 'demo') hear(r.voice);
@@ -91,10 +95,21 @@ export function AppProvider({ children }) {
       s.on('me:changed', () => refreshMe().catch(() => {}));
       s.on('dm', (m) => { if (m.to === uid) play('msg'); });
       s.on('room:state', (state) => setRoom((r) => (r && r.state.id === state.id ? { ...r, state } : r)));
+      s.on('room:cleared', () => setRoom((r) => r && { ...r, chat: [] }));
+      s.on('room:invite', ({ name }) => setRoom((r) => r && { ...r, invite: name }));
+      s.on('room:emoji', (e) => {
+        if (!fxOn() || meRef.current?.blocked.includes(e.userId)) return;
+        const x = EMOJIS.find((y) => y.id === e.id); if (!x) return;
+        setRoom((r) => r && { ...r, pops: [...r.pops.filter((p) => p.userId !== e.userId), { ...e, ...x, id: e.id }] }); play(x.results ? 'dice' : 'pop', 2);
+        setTimeout(() => setRoom((r) => r && { ...r, pops: r.pops.filter((p) => p.key !== e.key) }), x.results ? 4200 : 3000);
+      });
+      s.on('room:sound', (e) => { if (fxOn() && !meRef.current?.blocked.includes(e.userId)) play(`s_${e.id}`); });
+      s.on('room:rocket', (e) => { if (!fxOn()) return; setRoom((r) => r && { ...r, rocket: e }); play('launch'); setTimeout(() => setRoom((r) => r && { ...r, rocket: null }), 5200); });
+      s.on('world:box', (b) => { if (b.userId === uid || joined.current?.roomId === b.roomId) return; setOffer(b); setTimeout(() => setOffer((o) => (o?.id === b.id ? null : o)), 12_000); });
       s.on('room:message', (m) => {
-        setRoom((r) => r && { ...r, chat: [...r.chat.filter((x) => x.id !== m.id), m].slice(-100), gift: m.gift ? m : r.gift });
+        setRoom((r) => r && { ...r, chat: [...r.chat.filter((x) => x.id !== m.id), m].slice(-100), gift: m.gift && fxOn() ? m : r.gift });
         if (m.entry && !meRef.current?.blocked.includes(m.entry.user.id)) welcome(m);
-        if (m.gift) {
+        if (m.gift && fxOn()) {
           play('gift'); clearTimeout(giftTimer.current);
           giftTimer.current = setTimeout(() => {
             setRoom((r) => (r?.gift ? { ...r, gift: { ...r.gift, leaving: true } } : r));
@@ -122,12 +137,15 @@ export function AppProvider({ children }) {
     if (!on) await voice.setMic(false);
     wantMic.current = on; setAudio((a) => ({ ...a, mic: on }));
   }, [emit]);
+  const setFx = useCallback((on) => { localStorage.setItem(FX, on ? '1' : '0'); setFxState(on); }, []);
+  /** Empties the chat on this phone only. */
+  const clearChat = useCallback(() => setRoom((r) => r && { ...r, chat: [] }), []);
   const setDeaf = useCallback((deaf) => { voice.setDeaf(deaf); setAudio((a) => ({ ...a, deaf })); }, []);
   useEffect(() => { if (audio.mic && !micAllowed) { wantMic.current = false; voice.setMic(false); setAudio((a) => ({ ...a, mic: false })); } }, [audio.mic, micAllowed]);
 
   const value = useMemo(() => ({
     config, refreshConfig, me, setMe, refreshMe, fatal, boot, toast, say, attempt, emit, socket: sock, online,
-    room, joinRoom, leaveRoom, toggleMember, audio, setMic, setDeaf, retryVoice, askMic, setAskMic, seat, unblockAudio: voice.unblock, game, setGame, gamesTick,
-  }), [config, refreshConfig, me, refreshMe, fatal, boot, toast, say, attempt, emit, online, room, joinRoom, leaveRoom, toggleMember, audio, setMic, setDeaf, retryVoice, askMic, seat, game, gamesTick]);
+    room, joinRoom, leaveRoom, toggleMember, audio, setMic, setDeaf, retryVoice, askMic, setAskMic, seat, unblockAudio: voice.unblock, game, setGame, gamesTick, fx, setFx, clearChat, offer, setOffer, setRoom,
+  }), [fx, setFx, clearChat, offer, config, refreshConfig, me, refreshMe, fatal, boot, toast, say, attempt, emit, online, room, joinRoom, leaveRoom, toggleMember, audio, setMic, setDeaf, retryVoice, askMic, seat, game, gamesTick]);
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }

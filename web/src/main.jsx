@@ -22,6 +22,8 @@ import { Couples, Families, Family } from './screens/Social.jsx';
 import { Opening } from './screens/Opening.jsx';
 import { TestStart } from './screens/TestStart.jsx';
 import { Search } from './screens/Search.jsx';
+import { Agency } from './screens/Agency.jsx';
+import { BoxArt } from './room/Tools.jsx';
 import { TEST_BUILD, choose, chosen } from './api.js';
 import { setNight } from './theme.js';
 import { Soundtrack, useLang } from './Extras.jsx';
@@ -61,6 +63,12 @@ function MicSheet() {
     <button className="btn quiet" onClick={() => setAskMic(false)}>Not now</button>
   </Sheet>;
 }
+/** A lucky box for everyone, in another room. */
+function BoxOffer() {
+  const { offer, setOffer } = useApp(), nav = useNavigate();
+  if (!offer) return null;
+  return <div className="box-offer" role="status"><BoxArt /><span><b>{`${offer.name} put ${offer.total} diamonds in a lucky box`}</b><small translate="no">{offer.title}</small></span><button className="btn small" onClick={() => { setOffer(null); nav(`/room/${offer.roomId}`); }}>Go</button><button className="icon" aria-label="Close" onClick={() => setOffer(null)}>✕</button></div>;
+}
 // Popovers sit above open sheets.
 const showOnTop = (el) => { el?.showPopover?.(); };
 function BackButton() {
@@ -98,10 +106,10 @@ function Shell() {
         <Route path="/alerts" element={<Alerts />} /><Route path="/search" element={<Search />} />
         <Route path="/me" element={<Me />} /><Route path="/me/profile" element={<MyProfile />} /><Route path="/me/edit" element={<EditProfile />} /><Route path="/u/:id" element={<Profile />} />
         <Route path="/wallet" element={<Wallet />} /><Route path="/store" element={<Store />} /><Route path="/vip" element={<Vip />} /><Route path="/pass" element={<Pass />} /><Route path="/cp" element={<Couples />} /><Route path="/families" element={<Families />} /><Route path="/family/:id" element={<Family />} /><Route path="/verified" element={<Verified />} /><Route path="/top" element={<Leaderboard />} />
-        <Route path="/settings" element={<Settings />} />
+        <Route path="/agency" element={<Agency />} /><Route path="/settings" element={<Settings />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
-      <Dock /><MicSheet />
+      <Dock /><MicSheet /><BoxOffer />
       {!online && <div className="offline" role="status">Reconnecting…</div>}
     </div>
   );

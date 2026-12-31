@@ -56,6 +56,7 @@ export async function request(method, path, body, token) {
   const dm = method === 'POST' && /^\/chats\/(\d+)$/.exec(url.pathname);
   if (dm) reply(Number(dm[1]), token);
   if (method === 'POST' && url.pathname === '/cp/ask') sayYes(token);
+  if (method === 'POST' && url.pathname.startsWith('/agency/')) agencyYes(url.pathname, token);
   const fam = method === 'POST' && /^\/family\/(\d+)\/join$/.exec(url.pathname);
   if (fam) welcome(Number(fam[1]), token);
   return out;
@@ -66,7 +67,7 @@ export async function openSocket(token) {
   const listeners = new Map();
   const fire = (e, d) => { for (const fn of [...(listeners.get(e) || [])]) fn(copy(d)); };
   const s = serverSocket(id, (e, d) => setTimeout(() => fire(e, d)));
-  const emit = (e, d, cb) => s.handlers[e]?.(copy(d), (r) => { setTimeout(() => cb?.(null, copy(r))); if (e === 'room:join' && r.ok) walkIn(d.roomId, id); if (e === 'room:gift' && r.ok) thank(d.toIds, id); });
+  const emit = (e, d, cb) => s.handlers[e]?.(copy(d), (r) => { setTimeout(() => cb?.(null, copy(r))); if (e === 'room:join' && r.ok) walkIn(d.roomId, id); if (e === 'room:gift' && r.ok) thank(d.toIds, id); if (r.ok) joinIn(e, d, id); });
   setTimeout(() => fire('connect'));
   return {
     on: (e, fn) => { if (!listeners.has(e)) listeners.set(e, new Set()); listeners.get(e).add(fn); },
@@ -124,6 +125,37 @@ async function postPic(f, file, text) {
 }
 await postPic(meera, 'cake', 'Birthday cake is ready 🎂'); await postPic(riya, 'chai', 'Chai break. Who’s in?');
 sql('INSERT INTO moments (user_id, text, room_id, created_at) VALUES (?,?,?,?)', kabir.id, 'We’re live, come and sing', roomId, Date.now() - 3e5);
+
+// Parties in the demo rooms, a few comments, and an agency to join.
+const roomOf = (f) => one('SELECT id FROM rooms WHERE host_id = ? AND closed = 0', f.id).id;
+async function party(f, hours, title, about) { await as(f, 'POST', '/events', { title, about, at: Date.now() + hours * 36e5, roomId: roomOf(f) }); }
+await party(dewi, 3, 'Karaoke night', 'Bring your best song. Winner picks the next one.'); await party(riya, 26, 'Riya’s birthday party', 'Cake, music and lucky boxes.');
+for (const [i, f] of [kabir, omar, lina].entries()) { const [e] = all('SELECT id FROM events ORDER BY starts_at'); if (i < 2) await as(f, 'POST', `/events/${e.id}/remind`); }
+const cake = one("SELECT id FROM moments WHERE text LIKE 'Birthday cake%'").id;
+await as(kabir, 'POST', `/moments/${cake}/comments`, { text: 'Save me a slice!' }); await as(sofia, 'POST', `/moments/${cake}/comments`, { text: 'So pretty 😍' });
+await as(omar, 'POST', '/agency/open', { name: 'Demo Star Agency' }); sql("UPDATE agencies SET status = 'open'");
+await as(omar, 'POST', '/agency/invite', { eluId: getUser(lina.id).hash_id }); await as(lina, 'POST', '/agency/answer', { yes: true });
+
+/** Demo friends take part in what you start. */
+let boxed = false;
+function joinIn(event, d, uid) {
+  const id = rooms.roomOf(uid), here = friends.filter((f) => rooms.roomOf(f.id) === id);
+  if (!id || !here.length) return;
+  const soon = (ms, fn) => setTimeout(() => { if (rooms.roomOf(uid) === id) fn(); }, ms);
+  if (event === 'room:join' && !boxed && one('SELECT host_id FROM rooms WHERE id = ?', id).host_id !== uid) { boxed = true; const f = here.find((x) => x.id === riya.id) || here[0]; soon(6000, () => act(f, 'room:emoji', { id: 'wave' })); soon(12_000, () => act(f, 'room:box', { total: 100, parts: 5, wait: 0 })); soon(16_000, () => act(here.at(-1), 'room:sound', { id: 'clapping' })); }
+  if (event === 'room:box') here.forEach((f, i) => soon(d.wait * 1000 + 2500 + i * 900, async () => { const box = one('SELECT id FROM lucky_boxes WHERE user_id = ? AND open = 1 ORDER BY id DESC', uid); if (box) await act(f, 'room:box:take', { id: box.id }); }));
+  if (event === 'room:wheel' && d.do === 'open') here.forEach((f, i) => soon(900 + i * 700, () => act(f, 'room:wheel', { do: 'join' })));
+  if (event === 'room:emoji') soon(1500, () => act(here[0], 'room:emoji', { id: ['mimi', 'sunny', 'laugh', 'heart'][Math.floor(Math.random() * 4)] }));
+  if (event === 'room:look' && d.mic === 'ask') { const f = [lina, omar, dewi].find((x) => rooms.roomOf(x.id) !== id); if (f) soon(2500, async () => { await act(f, 'room:join', { roomId: id }); await act(f, 'room:sit', { seat: 4 }); }); }
+  if (event === 'room:bring') { const f = here.find((x) => x.id === d.userId); if (f) soon(1200, () => act(f, 'room:sit', { seat: -1 })); }
+}
+/** In the demo nobody checks agencies by hand: a new one opens by itself, and friends say yes. */
+async function agencyYes(path, token) {
+  const me = await userFromToken(token), say = () => { io.to(`user:${me.id}`).emit('me:changed'); };
+  if (path === '/agency/open') later(async () => { sql("UPDATE agencies SET status = 'open' WHERE owner_id = ?", me.id); sql("INSERT INTO notifications (user_id, text, link, created_at) VALUES (?,'Your agency is open. In the demo this happens by itself','/agency',?)", me.id, Date.now()); say(); });
+  if (path === '/agency/invite') later(async () => { for (const h of all("SELECT user_id FROM agency_hosts h JOIN agencies a ON a.id = h.agency_id WHERE a.owner_id = ? AND h.status = 'invited'", me.id)) { const f = friends.find((x) => x.id === h.user_id); if (f) await as(f, 'POST', '/agency/answer', { yes: true }); } });
+  if (path === '/agency/ask') later(() => as(omar, 'POST', '/agency/host', { userId: me.id, yes: true }));
+}
 
 function later(fn) { setTimeout(() => fn().catch(() => {}), 1200); }
 async function sayYes(token) {

@@ -414,3 +414,365 @@ Té
 Pastel
 Corona
 Sé la primera persona en publicar.
+# H
+{0} comentó tu momento
+Comentarios
+Aún no hay comentarios. Escribe el primero.
+Escribe un comentario
+Compartir
+Compartir en
+Copiar enlace
+Enlace copiado
+Enviar a amigos
+Enviar a {0}
+Enviado a 1 persona
+Enviado a {0} personas
+Elige personas
+Nombre o ID de ELU
+Aún no hay nadie
+Sigue a personas o busca por nombre o ID.
+Ven conmigo a esta sala
+Mira este momento
+Esto ya no existe
+Eventos
+Planear un evento
+Planear
+No hay eventos
+Planea un cumpleaños, una noche de canciones o de juegos en tu sala, y la gente puede poner un recordatorio.
+El anfitrión puede planear fiestas aquí.
+Ahora
+Recordarme
+Recordatorio puesto
+Recordatorio quitado
+Te avisaremos cuando empiece
+Ver la sala
+¿Eliminar este evento?
+Añadir cartel (opcional)
+Título
+Fiesta de cumpleaños
+Qué pasará (opcional)
+Empieza
+Será en tu sala. Quien tenga recordatorio recibe un mensaje al empezar.
+Tu evento está planeado
+Abre primero tu sala y planea allí el evento
+Elige una hora en los próximos 30 días
+Puedes planear hasta 5 eventos a la vez
+{0} empieza ahora
+Estrella de la semana
+Ver perfil
+En vivo
+Carrom, billar y más, o practica con bots
+Carrom de Frutas
+Billar de Frutas
+Escalada de Frutas
+Mete tus seis y la dorada
+Siete frutas y luego la dorada
+Serpientes y escaleras hasta 100
+Una serie, nueve juegos
+Salas de juego
+Empezar un juego
+Nadie espera ahora. Empieza un juego y tus amigos podrán unirse.
+Mueve el striker, tira hacia atrás y suelta
+Tira hacia atrás en cualquier parte y suelta
+El otro cometió falta. Tu turno
+Juegas otra vez
+Los tuyos son los limones.
+Las tuyas son las ciruelas.
+Las tuyas son las naranjas.
+¡Ahora la dorada!
+La primera fruta que metas es la tuya.
+Mete la dorada antes de tu última pieza.
+La dorada entra al final.
+Hay una pieza en medio. Mueve el striker
+Tirar otra vez
+Las escaleras suben, las serpientes bajan. Necesitas el número exacto para llegar a 100.
+Agencia
+Mi agencia
+Soy anfitrión
+Hazte anfitrión
+Trae agencias
+Vendedor de diamantes
+Abrir una agencia
+Trae anfitriones a ELU y cuídalos. Cuando reciben regalos, ELU te paga un {0}% extra. Ellos conservan todo lo que ganan.
+Eres anfitrión de {0}. Sal primero para abrir la tuya.
+Dirige esta agencia
+Te invitan a ser anfitrión. Conservas todo lo que ganas. ELU paga aparte a la agencia.
+Aceptar
+No, gracias
+Ya eres anfitrión
+Pediste unirte. Ellos deciden.
+Retirar
+Eres anfitrión aquí. Conservas todo lo que ganas.
+Salir de la agencia
+¿Salir de {0}?
+Saliste de la agencia
+Únete como anfitrión
+Una agencia te ayuda con tu sala y tus fans. No te cuesta nada: conservas todo lo que ganas.
+Tienes tu propia agencia.
+Pedir a una agencia
+Pide al dueño de la agencia su ID de ELU.
+ID de ELU del dueño
+Enviado. Ellos deciden
+Trae agencias a ELU
+Pide a los dueños que pongan tu ID al abrir su agencia. ELU te paga un {0}% extra sobre los regalos de sus anfitriones.
+Este mes
+Total
+Esperando al equipo ELU
+Cerrada
+{0} anfitriones
+Aquí verás las agencias que trajiste.
+Invitar a un anfitrión
+Recibe una notificación y decide.
+Su ID de ELU
+Enviar invitación
+Invitación enviada
+Invitado
+Quiere unirse
+Piden unirse
+Anfitriones
+Aún no hay anfitriones. Invita a quien le guste llevar salas.
+Ganas un {0}% además de lo que tus anfitriones ganan en regalos. Va directo a tu cartera.
+¿Quitar a {0} de tu agencia?
+Nombre de la agencia
+ID de ELU de quien te lo contó (opcional)
+El equipo ELU revisa cada agencia antes de abrirla.
+Enviado. El equipo ELU lo revisará
+El equipo ELU revisa tu solicitud. Te avisaremos cuando se abra.
+El equipo ELU cerró esta agencia.
+Tu agencia {0} está abierta
+El equipo ELU cerró tu agencia {0}
+{0} pidió unirse a tu agencia
+{0} te invita a ser su anfitrión
+{0} ya es anfitrión de tu agencia
+{0} salió de tu agencia
+Ya eres anfitrión de {0}
+Ya no eres anfitrión de {0}
+Ninguna agencia tiene este ID
+Nadie tiene este ID
+Este nombre ya existe
+{0} ya tiene agencia
+Ganancias de agencia
+Ganancias de BD
+Caja de la suerte enviada
+De una caja de la suerte
+Caja de la suerte devuelta
+Menú de la sala
+Ambiente
+Gestionar
+Caja de la suerte
+Superjugador
+Efectos de sonido
+Estilo de la sala
+Fondo
+Fondos
+Asientos
+Asientos libres
+Pedir asiento
+Sonido activado
+Sonido apagado
+Efectos activados
+Efectos apagados
+Invitar
+Bloquear sala
+Admins
+Bloqueados
+Reiniciar corazones
+¿Poner a cero los corazones de todos los asientos?
+Los grises son para el anfitrión y los admins.
+Los grises son para el anfitrión, los admins y quienes están sentados.
+Emojis
+Salta sobre tu asiento. Dado, mano, moneda y número salen al azar.
+Lo oyen todos en la sala.
+Los efectos están apagados en tu teléfono, por eso no lo oyes
+Aplausos
+Vítores
+Risas
+Redoble
+Abucheo
+Silbido
+Sorpresa
+Silencio incómodo
+Bocina de fiesta
+Dhol
+Cuántos asientos
+{0} asientos
+Estilo de asientos
+Sencillo
+En uso
+Usar
+Tienda
+Colores
+Fondo cambiado
+El fondo tapa los colores. Quítalo para verlos.
+Quitar el fondo
+Quitar
+Mi propia foto
+Cambiar mi foto
+Quedan {0} días
+Conseguir en la tienda
+Una imagen detrás de tus salas. Elígela en el menú de la sala
+Los asientos de tus salas. Elígelos en el menú de la sala
+Lago de montaña
+Atardecer en el desierto
+Corazones dulces
+Escenario neón
+Espacio profundo
+Palacio a la luz de la luna
+Sofá menta
+Silla flor
+Asiento del amor
+Silla gamer
+Asiento de cristal
+Trono real
+Espacio profundo y asientos de cristal
+Un fondo y asientos para tus salas
+Palacio a la luz de la luna y trono real
+El fondo y los asientos más grandiosos
+No hay nadie bloqueado
+Toca a alguien en la sala y luego Bloquear de esta sala. No podrá volver hasta que lo desbloquees.
+Bloquear de esta sala
+¿Bloquear a {0} de esta sala? No podrá volver hasta que lo desbloquees.
+Estás bloqueado en esta sala
+El anfitrión te bloqueó de esta sala
+Un admin te bloqueó de esta sala
+Esperando asiento
+Nadie espera
+Cuando alguien pida asiento, lo verás aquí.
+Dar asiento
+1 persona pide asiento
+{0} personas piden asiento
+Pediste asiento
+Pediste asiento. El anfitrión decide
+Ahora hay que pedir asiento
+Ahora cualquiera puede sentarse
+Todos los asientos están ocupados
+Ven a sentarte
+{0} te invita a sentarte y hablar
+Tomar asiento
+Invitar a un asiento
+Se invitó a {0} a un asiento
+Regala diamantes a la sala. Los primeros en abrir se los reparten por suerte. No pagan nada.
+Esta sala
+Todos en ELU
+Gente de otras salas lo ve y puede venir. Desde {0} diamantes.
+Cuántas personas
+Se abre
+Ahora
+En {0} min
+Lo que nadie tome en 2 minutos vuelve a ti.
+Tu caja de la suerte está en la sala
+Conseguiste {0} diamantes
+Esta vez llegaste tarde
+Quedan {0} de {1} partes
+Se abre en {0}
+Esta caja es para los demás de la sala
+Esta caja de la suerte está vacía
+{0} puso {1} diamantes en una caja de la suerte
+{0} consiguió {1} diamantes de la caja de la suerte
+Se cerró la caja de la suerte de {0}. Volvieron {1} diamantes
+Ya hay 5 cajas aquí. Espera a que acabe una
+La ruleta no está abierta
+El anfitrión o un admin puede abrirla.
+Gratis para todos. Quien gane lleva la corona aquí 10 minutos.
+Únete gratis
+Ya participas
+Cerrar la ruleta
+¡{0} es el superjugador!
+¿Quién será el superjugador? Únete gratis a la ruleta
+La ruleta necesita al menos 2 personas
+Ganador
+Cohete de la sala
+Cohete {0}
+Los regalos de esta sala llenan el cohete. Cuando despega, todos aquí reciben {0} por un día.
+Los tres cohetes ya despegaron hoy
+Empieza de nuevo cada día a medianoche en India.
+¡Despegó el cohete! Todos aquí recibieron {0} por un día
+¡{0} para todos!
+Info
+Aquí ahora
+aquí ahora
+Miembros
+Nivel
+Calor
+ID de la sala copiado
+Aún no hay reglas.
+Toca a alguien para darle asiento, silenciarlo o sacarlo.
+Todos los miembros
+Anfitrión y admins
+visto {0}
+hace tiempo que no se ve
+Hacer admin
+No se encontró a nadie
+Quienes tocan Unirse en esta sala son sus miembros.
+Mencionar
+Regalos aquí:
+Silenciar chat
+Permitir chat
+El anfitrión o un admin silenció tu chat
+Saluda
+Aún no hay regalos. Envía el primero.
+Aún no hay mensajes. Saluda.
+Limpiar el chat
+Para mí
+Para todos
+Chat limpiado en tu teléfono
+{0} limpió el chat
+Mensajes
+Esta sala tiene ahora {0} asientos
+Toma asiento para poner sonidos
+Espera un momento y pon el siguiente sonido
+Sala de vídeo
+Ver juntos
+Elige un vídeo de YouTube. Se ve a la vez para todos.
+Quienes están sentados eligen los vídeos.
+Elegir vídeo
+Añadir vídeo
+Añadido a la cola
+Empieza para todos
+Abrir YouTube
+Abre YouTube, toca Compartir en un vídeo, copia el enlace y pégalo aquí.
+Abrir en YouTube
+Enlace del vídeo
+Poner en la sala
+Siguiente vídeo
+Pasar al siguiente
+Vídeos en cola
+No hay más vídeos en cola
+El siguiente vídeo empieza solo cuando acaba uno.
+¿Cerrar la sala de vídeo para todos?
+De {0}
+YouTube no cargó. Revisa tu internet
+YouTube no permite este vídeo en otras apps
+Esto no es un enlace de vídeo de YouTube
+{0} abrió la sala de vídeo
+{0} cerró la sala de vídeo
+{0} puso un vídeo
+{0} añadió un vídeo
+Una caja para todos empieza en {0} diamantes
+Un momento en ELU: {0}
+Consigue antes estos asientos en la tienda
+Consigue antes este fondo en la tienda
+Sal primero de tu agencia
+Mueve el striker
+Elige una hora
+Elige a alguien que no esté sentado
+Elige hasta 20 personas
+Toma asiento para elegir vídeos
+Ese tiro no es posible
+La caja aún no está abierta
+La sala de vídeo está cerrada
+La ruleta ya está abierta
+La ruleta está llena
+No está en tu agencia
+Ya no está esperando
+Tiene que aceptar por sí mismo
+Esta agencia está llena
+Este evento terminó
+Esta invitación ya no existe
+Este evento no es tuyo
+Esta sala está bloqueada, así que otros no pueden entrar por la caja
+Hasta {0} vídeos pueden esperar en cola
+Ya tienes una agencia
+Tienes tu propia agencia
+Tu agencia aún no está abierta
+Batalla PK

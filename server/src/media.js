@@ -36,6 +36,9 @@ export const dropMedia = (ids) => ids.forEach((id) => run('DELETE FROM media WHE
 export const mediaInfo = (id) => { const m = one('SELECT id, mime, LENGTH(data) AS size FROM media WHERE id = ?', id); if (!m) throw new AppError('This was removed', 404); return m; };
 export const mediaPart = (id, from, length) => one('SELECT substr(data, ?, ?) AS part FROM media WHERE id = ?', from + 1, length, id).part;
 
+/** Pictures in a room's chat last as long as the chat does. After a restart the chats are gone, and so are these. */
+export const inChat = (id) => run('UPDATE media SET used = 2 WHERE id = ?', id);
+run('DELETE FROM media WHERE used = 2');
 const listOf = (m) => (m.media ? JSON.parse(m.media) : []);
 export const momentMedia = listOf;
 /** Removes a moment with everything that hangs on it. */
@@ -43,7 +46,7 @@ export function dropMoment(id) {
   const m = one('SELECT * FROM moments WHERE id = ?', id);
   if (!m) return false;
   dropMedia(listOf(m).map((x) => x.id));
-  run('DELETE FROM moment_likes WHERE moment_id = ?', id);
+  run('DELETE FROM moment_likes WHERE moment_id = ?', id); run('DELETE FROM moment_comments WHERE moment_id = ?', id);
   return run('DELETE FROM moments WHERE id = ?', id).changes > 0;
 }
 export const dropMomentsOf = (userId) => { for (const m of all('SELECT id FROM moments WHERE user_id = ?', userId)) dropMoment(m.id); };

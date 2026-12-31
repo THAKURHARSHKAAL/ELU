@@ -5,7 +5,7 @@ import { economy } from './config.js';
 import { itemOf, PREMIUM_THEMES, STORE } from './catalog.js';
 import { dropMedia, useMedia } from './media.js';
 
-export const ADD_KINDS = ['gift', 'frame', 'entry', 'bubble', 'theme'];
+export const ADD_KINDS = ['gift', 'frame', 'entry', 'bubble', 'theme', 'wall', 'seat'];
 function put(x) {
   if (x.kind === 'gift') { economy.gifts.push(x); economy.gifts.sort((a, b) => a.price - b.price); return; }
   STORE.push(x);
@@ -28,8 +28,9 @@ export function addItem(userId, b) {
   } else {
     const plans = Object.entries(b.prices || {}).map(([d, price]) => ({ days: Number(d), price })).sort((x, y) => (x.days || 1e9) - (y.days || 1e9));
     if (!plans.length) throw new AppError('Enter at least one price');
+    if (b.kind === 'wall') { if (!b.picture) throw new AppError('Pick a picture'); useMedia(userId, [b.picture], ['photo']); }
     if (b.kind === 'entry' && !b.line) throw new AppError('Write what people see when someone walks in');
-    item = { id, kind: b.kind, name, ...(b.kind === 'entry' && { line: b.line }), plans, look, added: true };
+    item = { id, kind: b.kind, name, ...(b.kind === 'entry' && { line: b.line }), plans, look, ...(b.kind === 'wall' && { picture: b.picture }), added: true };
   }
   run('INSERT INTO added_items (id, item, created_at) VALUES (?,?,?)', id, JSON.stringify(item), Date.now());
   put(item);

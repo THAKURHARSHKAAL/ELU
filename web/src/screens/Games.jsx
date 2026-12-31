@@ -12,16 +12,19 @@ export const GAMES = {
   ludo: { name: 'Fruit Ludo', text: 'First to bring 2 fruits home wins', max: 4 },
   domino: { name: 'Fruit Dominoes', text: 'Match the ends, empty your hand first', max: 4 },
   cards: { name: 'Fruit Clash', text: 'Match fruit or symbol, last card wins', max: 4 },
+  carrom: { name: 'Fruit Carrom', text: 'Pocket your six and the gold one', max: 2 },
+  pool: { name: 'Fruit Pool', text: 'Seven fruits, then the golden one', max: 2 },
+  climb: { name: 'Fruit Climb', text: 'Snakes and ladders to 100', max: 4 },
 };
 const SHORT = { slash: 'Swipe, slice, combo', match: 'Swap and pop', spin: 'Three alike pays the most' };
 export function NewGame({ type, inRoom = false }) {
   const { me, config, emit, setGame } = useApp(), nav = useNavigate();
-  const [f, setF] = useState({ type: type || 'ludo', size: 2, stake: 0 });
+  const [f, setF] = useState({ type: type || 'ludo', size: 2, stake: 0 }), max = GAMES[f.type].max;
   const go = (practice) => async () => { setGame(null); await emit('game:create', { ...f, practice, inRoom }); nav('/play'); };
   return <>
-    {!type && <div className="chips">{Object.entries(GAMES).map(([id, g]) => <button key={id} aria-pressed={f.type === id} onClick={() => setF({ ...f, type: id })}>{g.name}</button>)}</div>}
+    {!type && <div className="chips">{Object.entries(GAMES).map(([id, g]) => <button key={id} aria-pressed={f.type === id} onClick={() => setF({ ...f, type: id, size: Math.min(f.size, g.max) })}>{g.name}</button>)}</div>}
     <div className="pick-cover juicy"><Cover id={f.type} /></div><p>{GAMES[f.type].text}</p>
-    <fieldset><legend>Players</legend><div className="chips">{[2, 3, 4].map((n) => <button key={n} aria-pressed={f.size === n} onClick={() => setF({ ...f, size: n })}>{n}</button>)}</div></fieldset>
+    <fieldset><legend>Players</legend><div className="chips">{[2, 3, 4].filter((n) => n <= max).map((n) => <button key={n} aria-pressed={f.size === n} onClick={() => setF({ ...f, size: n })}>{n}</button>)}</div></fieldset>
     <fieldset><legend>Each player puts in</legend><div className="chips">{config.economy.stakes.map((n) => <button key={n} disabled={n > me.coins} aria-pressed={f.stake === n} onClick={() => setF({ ...f, stake: n })}>{n ? <Amount kind="coins" n={n} /> : 'Free'}</button>)}</div></fieldset>
     <Go onClick={go(false)}>Open table</Go>
     <Go className="btn ghost" onClick={go(true)}>Practise with bots</Go>
@@ -29,20 +32,21 @@ export function NewGame({ type, inRoom = false }) {
 }
 export function Games() {
   const { me, refreshMe, emit, gamesTick, say } = useApp(), nav = useNavigate();
-  const [pick, setPick] = useState(null), tables = useLoad('/games', [gamesTick]);
+  const [pick, setPick] = useState(null), tables = useLoad('/games', [gamesTick]), [only, setOnly] = useState('');
   return (
     <Page title="Games" actions={<Amount kind="coins" n={me.coins} />}>
       {me.dailyReady && <div className="banner"><span><b>Your daily coins are ready</b><small>Coins are free and only for games</small></span><Go onClick={async () => { await post('/me/daily'); await refreshMe(); play('coin'); say('Coins added'); }}>Claim</Go></div>}
-      <header className="series"><div><h2>Fruit Party</h2><p>One series, six games</p></div><Drift /></header>
+      <header className="series"><div><h2>Fruit Party</h2><p>One series, nine games</p></div><Drift /></header>
       <h3>Play alone</h3>
       <div className="game-grid">{Object.entries({ ...SOLO, spin: { name: 'Fruit Spin' } }).map(([id, x]) => <Link key={id} className="game-card juicy" to={`/games/${id}`}><Cover id={id} /><b>{x.name}</b><small>{SHORT[id]}</small></Link>)}</div>
       <h3>Play with friends</h3>
       <div className="game-grid">{Object.entries(GAMES).map(([id, x]) => <button key={id} className="game-card juicy" onClick={() => setPick(id)}><Cover id={id} /><b>{x.name}</b><small>{x.text}</small></button>)}</div>
-      <h2>Open tables</h2>
-      <Loaded load={tables}>{(list) => list.length ? <div className="list">{list.map((t) => (
+      <div className="split"><h2>Game rooms</h2><button className="btn small" onClick={() => setPick(only || 'ludo')}>Start a game</button></div>
+      <div className="chips tab-chips">{[['', 'All'], ...Object.entries(GAMES).map(([id, x]) => [id, x.name])].map(([id, l]) => <button key={id} aria-pressed={only === id} onClick={() => setOnly(id)}>{l}</button>)}</div>
+      <Loaded load={tables}>{(all) => { const list = all.filter((t) => !only || t.type === only); return list.length ? <div className="list">{list.map((t) => (
         <div className="row" key={t.id}><span className="row-main"><span className="mini-cover juicy"><Cover id={t.type} /></span><span><b>{GAMES[t.type].name}</b><small>{t.players[0].name}, {t.players.length} of {t.size} players</small></span></span>
           <Go className="btn small" onClick={async () => { await emit('game:join', { id: t.id }); nav('/play'); }}>{t.stake ? <>Join <Amount kind="coins" n={t.stake} /></> : 'Join free'}</Go></div>))}</div>
-        : <p className="muted">No one is waiting right now. Open a table above and friends can join.</p>}</Loaded>
+        : <p className="muted">No one is waiting right now. Start a game and friends can join.</p>; }}</Loaded>
       {pick && <Sheet title={GAMES[pick].name} onClose={() => setPick(null)}><NewGame type={pick} /></Sheet>}
     </Page>
   );

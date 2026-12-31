@@ -40,6 +40,20 @@ export const STORE = [
   { id: 'theme-aurora', kind: 'theme', name: 'Aurora', plans: short(100, 350), vip: 3 },
   { id: 'theme-galaxy', kind: 'theme', name: 'Galaxy', plans: short(100, 350), vip: 3 },
   { id: 'theme-sakura', kind: 'theme', name: 'Blossom', plans: short(100, 350), vip: 3 },
+
+  { id: 'wall-lake', kind: 'wall', name: 'Mountain lake', plans: any(60, 200, 600) },
+  { id: 'wall-desert', kind: 'wall', name: 'Desert sunset', plans: any(60, 200, 600) },
+  { id: 'wall-rose', kind: 'wall', name: 'Sweet hearts', plans: any(80, 280, 800) },
+  { id: 'wall-stage', kind: 'wall', name: 'Neon stage', plans: any(100, 350, 1000) },
+  { id: 'wall-galaxy', kind: 'wall', name: 'Deep space', plans: any(100, 350, 1000), vip: 2 },
+  { id: 'wall-palace', kind: 'wall', name: 'Moonlight palace', plans: any(150, 500, 1500), vip: 3 },
+
+  { id: 'seat-sofa', kind: 'seat', name: 'Mint sofa', plans: any(50, 160, 480) },
+  { id: 'seat-bloom', kind: 'seat', name: 'Flower chair', plans: any(80, 260, 780) },
+  { id: 'seat-heart', kind: 'seat', name: 'Love seat', plans: any(80, 260, 780) },
+  { id: 'seat-neon', kind: 'seat', name: 'Gamer chair', plans: any(100, 320, 960) },
+  { id: 'seat-crystal', kind: 'seat', name: 'Crystal seat', plans: any(120, 400, 1200), vip: 2 },
+  { id: 'seat-throne', kind: 'seat', name: 'Royal throne', plans: any(150, 500, 1500), vip: 3 },
 ];
 export const itemOf = (id) => STORE.find((x) => x.id === id);
 export const PREMIUM_THEMES = STORE.filter((x) => x.kind === 'theme').map((x) => x.id.slice(6));

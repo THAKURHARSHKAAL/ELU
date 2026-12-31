@@ -1,19 +1,26 @@
 // How things from the store look: frame ornaments, entry banners, chat bubbles and room themes. All drawn for ELU.
 import { Face } from './ui.jsx';
+import { mediaUrl } from './media.js';
 
 // ---- Things added in the admin panel: two colours and an emoji, turned into styles ----
-const ICONS = new Map();
+const ICONS = new Map(), PICTURES = new Map();
+/** A room's wallpaper: ELU's own, one from the admin panel, or the host's picture ('m:' and its id). */
+export const wallUrl = (id) => (!id ? '' : id.startsWith('m:') ? mediaUrl(id.slice(2)) : PICTURES.has(id) ? mediaUrl(PICTURES.get(id)) : `/walls/${id.slice(5)}.webp`);
+/** A seat's picture. Ones from the admin panel are their emoji on a glowing ring. */
+export const SeatArt = ({ id }) => (ICONS.has(id) ? <i className="seat-icon">{ICONS.get(id)}</i> : <img className="seat-art" src={`/seats/${id.slice(5)}.webp`} alt="" draggable="false" />);
 const dark = (h) => { const [r, g, b] = [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16)); return r * 0.3 + g * 0.59 + b * 0.11 < 140; };
 export function cssOf({ id, kind, look: l }) {
   if (!l || ![l.a, l.b].every((c) => /^#[0-9a-f]{6}$/i.test(c)) || !/^[\w-]+$/.test(id)) return '';
   if (kind === 'frame') return `.${id} { --f: conic-gradient(${l.a}, ${l.b}, ${l.a}, ${l.b}, ${l.a}); }`;
   if (kind === 'entry') return `.${id} { --e: linear-gradient(100deg, ${l.a}, ${l.b}); }`;
+  if (kind === 'wall') return '';
+  if (kind === 'seat') return `.sk-${id} { --sk: ${l.a}; --sk2: ${l.b}; }`;
   if (kind === 'bubble') return `.say.${id}, .log .say.${id} { background: linear-gradient(120deg, ${l.a}, ${l.b}); color: ${dark(l.a) && dark(l.b) ? '#fff' : '#152330'}; box-shadow: inset 0 0 0 1.5px rgb(255 255 255 / .55); }`;
   return `.th-${id.slice(6)} { --t1: ${l.a}; --t2: ${l.b}; } main.live.th-${id.slice(6)}, .room-preview.th-${id.slice(6)} { background: radial-gradient(90% 40% at 50% 8%, ${l.b}, #0000), linear-gradient(${l.a}, ${l.b} 60%, ${l.a}); }`;
 }
 export function StoreLooks({ items }) {
   const own = items.filter((x) => x.look);
-  for (const x of own) ICONS.set(x.id, x.look.icon);
+  for (const x of own) { if (x.picture) PICTURES.set(x.id, x.picture); else ICONS.set(x.id, x.look.icon); }
   return own.length ? <style>{own.map(cssOf).join('\n')}</style> : null;
 }
 
@@ -49,5 +56,7 @@ export function Preview({ item, me, Avatar, size = 74 }) {
   if (item.kind === 'frame') return <Avatar user={{ ...me, frame: item.id }} size={size} />;
   if (item.kind === 'entry') return <EntryBanner id={item.id} line={item.line} user={me} still />;
   if (item.kind === 'bubble') return <div className="talk-preview"><span className={`say ${item.id}`}>Good evening 👋</span></div>;
+  if (item.kind === 'wall') return <img className="wall-preview" src={wallUrl(item.id)} alt="" loading="lazy" />;
+  if (item.kind === 'seat') return <span className={`seat-preview sk-${item.id}`} style={{ '--w': `${size * 1.15}px` }}><SeatArt id={item.id} /></span>;
   return <div className={`room-preview th-${item.id.slice(6)}`}><i className="big-seat" /><span><i /><i /><i /><i /></span><b /></div>;
 }

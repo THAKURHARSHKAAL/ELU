@@ -10,8 +10,10 @@ import { GAMES } from '../screens/Games.jsx';
 import { Ludo } from './Ludo.jsx';
 import { Domino } from './Domino.jsx';
 import { Cards } from './Cards.jsx';
+import { Climb } from './Climb.jsx';
+import { Carrom, Pool } from './Table.jsx';
 
-const BOARD = { ludo: Ludo, domino: Domino, cards: Cards };
+const BOARD = { ludo: Ludo, domino: Domino, cards: Cards, climb: Climb, carrom: Carrom, pool: Pool };
 function Timer({ endsAt }) {
   const [now, setNow] = useState(Date.now());
   useEffect(() => { const t = setInterval(() => setNow(Date.now()), 250); return () => clearInterval(t); }, []);
@@ -58,7 +60,7 @@ export function Play() {
     {aim !== null && info[aim] ? <div className="throws"><small>Throw at <bdi>{info[aim].name}</bdi></small>{config.economy.throws.map((t) => <button key={t.id} aria-label={t.name} onClick={() => attempt(() => emit('game:toss', { id: g.id, to: aim, what: t.id }))}><i>{t.icon}</i>{t.price ? <Amount kind="diamonds" n={t.price} size={11} /> : <small>Free</small>}</button>)}</div>
       : g.status === 'playing' && <p className="throw-hint">Tap a player to throw a rose or a tomato</p>}
     {flying}
-    <Board s={s} me={me} mine={mine} act={act} info={info} />
+    <Board key={g.id} s={s} me={me} mine={mine} act={act} info={info} />
   </>, g.status === 'done' && <div className="result" role="status"><div><Avatar user={info[g.result?.winners[0]] || me} size={104} />
     <h2>{won ? (g.result.winners.length > 1 ? 'It’s a draw' : 'You won') : `${g.result.winners.map((w) => info[w].name).join(', ')} won`}</h2>
     {won && g.result.share > 0 && <p><Amount kind="coins" n={`+${fmt(g.result.share)}`} /></p>}<button className="btn" onClick={out}>Done</button></div></div>);

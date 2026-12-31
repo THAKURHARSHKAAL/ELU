@@ -88,6 +88,15 @@ CREATE TABLE IF NOT EXISTS room_admins (room_id INTEGER NOT NULL, user_id INTEGE
 CREATE TABLE IF NOT EXISTS media (id TEXT PRIMARY KEY, user_id INTEGER NOT NULL, kind TEXT NOT NULL, mime TEXT NOT NULL, data BLOB NOT NULL, size INTEGER NOT NULL, used INTEGER NOT NULL DEFAULT 0, created_at INTEGER NOT NULL);
 CREATE INDEX IF NOT EXISTS media_user ON media(user_id);
 CREATE TABLE IF NOT EXISTS added_items (id TEXT PRIMARY KEY, item TEXT NOT NULL, created_at INTEGER NOT NULL);
+CREATE TABLE IF NOT EXISTS room_bans (room_id INTEGER NOT NULL, user_id INTEGER NOT NULL, at INTEGER NOT NULL, PRIMARY KEY (room_id, user_id));
+CREATE TABLE IF NOT EXISTS lucky_boxes (id INTEGER PRIMARY KEY, user_id INTEGER NOT NULL, room_id INTEGER NOT NULL, total INTEGER NOT NULL, left INTEGER NOT NULL, open INTEGER NOT NULL DEFAULT 1, created_at INTEGER NOT NULL);
+CREATE TABLE IF NOT EXISTS moment_comments (id INTEGER PRIMARY KEY, moment_id INTEGER NOT NULL, user_id INTEGER NOT NULL, text TEXT NOT NULL, created_at INTEGER NOT NULL);
+CREATE INDEX IF NOT EXISTS moment_comments_moment ON moment_comments(moment_id);
+CREATE TABLE IF NOT EXISTS events (id INTEGER PRIMARY KEY, user_id INTEGER NOT NULL, room_id INTEGER NOT NULL, title TEXT NOT NULL, about TEXT NOT NULL DEFAULT '', poster TEXT NOT NULL DEFAULT '', starts_at INTEGER NOT NULL, told INTEGER NOT NULL DEFAULT 0, created_at INTEGER NOT NULL);
+CREATE TABLE IF NOT EXISTS event_fans (event_id INTEGER NOT NULL, user_id INTEGER NOT NULL, PRIMARY KEY (event_id, user_id));
+CREATE TABLE IF NOT EXISTS agencies (id INTEGER PRIMARY KEY, name TEXT NOT NULL UNIQUE COLLATE NOCASE, owner_id INTEGER NOT NULL UNIQUE, bd_id INTEGER, status TEXT NOT NULL DEFAULT 'waiting', due INTEGER NOT NULL DEFAULT 0, bd_due INTEGER NOT NULL DEFAULT 0, created_at INTEGER NOT NULL);
+CREATE TABLE IF NOT EXISTS agency_hosts (user_id INTEGER PRIMARY KEY, agency_id INTEGER NOT NULL, status TEXT NOT NULL, joined_at INTEGER NOT NULL);
+CREATE INDEX IF NOT EXISTS agency_hosts_agency ON agency_hosts(agency_id);
 CREATE TABLE IF NOT EXISTS store_edits (item_id TEXT PRIMARY KEY, edit TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS admin_log (id INTEGER PRIMARY KEY, admin_id INTEGER NOT NULL, action TEXT NOT NULL, created_at INTEGER NOT NULL);
 `);
@@ -101,14 +110,14 @@ export const tx = (fn) => db.transaction(fn).immediate();
 
 // Columns added after the first release, so older databases keep working.
 const have = new Set(all("SELECT name FROM pragma_table_info('users')").map((c) => c.name));
-for (const [table, columns] of Object.entries({ rooms: ['photo', 'rules', 'country', 'theme'], gifts: ['gift', 'qty'], moments: ['media', 'room_id'], arcade: ['boosts'] })) {
+for (const [table, columns] of Object.entries({ rooms: ['photo', 'rules', 'country', 'theme', 'layout', 'mic', 'wall', 'skin'], messages: ['card'], gifts: ['gift', 'qty'], moments: ['media', 'room_id', 'shares'], arcade: ['boosts'] })) {
   const old = new Set(all('SELECT name FROM pragma_table_info(?)', table).map((c) => c.name));
-  for (const c of columns) if (!old.has(c)) db.exec(`ALTER TABLE ${table} ADD COLUMN ${c} ${{ qty: 'INTEGER NOT NULL DEFAULT 1', boosts: 'INTEGER NOT NULL DEFAULT 0', room_id: 'INTEGER' }[c] || "TEXT NOT NULL DEFAULT ''"}`);
+  for (const c of columns) if (!old.has(c)) db.exec(`ALTER TABLE ${table} ADD COLUMN ${c} ${{ qty: 'INTEGER NOT NULL DEFAULT 1', boosts: 'INTEGER NOT NULL DEFAULT 0', room_id: 'INTEGER', shares: 'INTEGER NOT NULL DEFAULT 0', layout: 'INTEGER NOT NULL DEFAULT 9' }[c] || "TEXT NOT NULL DEFAULT ''"}`);
 }
 db.exec('CREATE INDEX IF NOT EXISTS gifts_room ON gifts(room_id, created_at)');
 for (const [name, type] of [['gender', "TEXT NOT NULL DEFAULT ''"], ['invited_by', 'INTEGER'], ['handle', 'TEXT'], ['profession', "TEXT NOT NULL DEFAULT ''"], ['link', "TEXT NOT NULL DEFAULT ''"], ['cover', "TEXT NOT NULL DEFAULT 'aqua'"],
   ['verified_until', 'INTEGER NOT NULL DEFAULT 0'], ['verify_blocked', 'INTEGER NOT NULL DEFAULT 0'],
-  ['vip2_until', 'INTEGER NOT NULL DEFAULT 0'], ['vip3_until', 'INTEGER NOT NULL DEFAULT 0'], ['entry', 'TEXT'], ['bubble', 'TEXT'], ['hash_id', 'TEXT']]) if (!have.has(name)) db.exec(`ALTER TABLE users ADD COLUMN ${name} ${type}`);
+  ['vip2_until', 'INTEGER NOT NULL DEFAULT 0'], ['vip3_until', 'INTEGER NOT NULL DEFAULT 0'], ['entry', 'TEXT'], ['bubble', 'TEXT'], ['hash_id', 'TEXT'], ['seen_at', 'INTEGER NOT NULL DEFAULT 0']]) if (!have.has(name)) db.exec(`ALTER TABLE users ADD COLUMN ${name} ${type}`);
 if (!one("SELECT 1 FROM pragma_table_info('owned_items') WHERE name = 'until'")) db.exec('ALTER TABLE owned_items ADD COLUMN until INTEGER NOT NULL DEFAULT 0'); // 0 = for good
 db.exec('CREATE UNIQUE INDEX IF NOT EXISTS users_handle ON users(handle)');
 db.exec('CREATE UNIQUE INDEX IF NOT EXISTS users_hash ON users(hash_id)');

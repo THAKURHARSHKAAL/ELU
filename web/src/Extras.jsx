@@ -38,7 +38,7 @@ export function Soundtrack({ path }) {
   const { room, audio } = useApp(), { on, vol } = useMusicSettings();
   const m = room?.state.music, offset = room ? room.clock || 0 : 0, talk = audio.speaking.size > 0 || audio.mic;
   const inGame = /^\/(play|games\/)/.test(path), quiet = audio.deaf || vol === 0;
-  const id = room ? (m && !quiet ? m.track : null) : on ? (inGame ? 'game' : 'home') : null, at = room ? m?.at : undefined;
+  const id = room ? (m && !quiet && !room.state.video?.now ? m.track : null) : on ? (inGame ? 'game' : 'home') : null, at = room ? m?.at : undefined;
   useEffect(() => { setVolume(room ? (vol / 100) * (talk ? 0.3 : 1) : inGame ? 0.28 : 0.3); }, [!!room, vol, talk, inGame]); // eslint-disable-line
   useEffect(() => { playMusic(id ? { id, at, offset } : null); }, [id, at]); // eslint-disable-line
   return null;

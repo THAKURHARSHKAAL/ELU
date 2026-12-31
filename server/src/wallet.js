@@ -35,8 +35,19 @@ export function sendGift(fromId, toId, giftId, qty, roomId = null) {
     move(toId, 'beans', Math.floor(cost * economy.giftShare), 'gift_received', note);
     run('INSERT INTO gifts (from_id, to_id, room_id, cost, gift, qty, created_at) VALUES (?,?,?,?,?,?,?)', fromId, toId, roomId, cost, gift.id, qty, Date.now());
     run('UPDATE users SET gift_sent = gift_sent + ? WHERE id = ?', cost, fromId);
+    payAgency(fromId, toId, Math.floor(cost * economy.giftShare));
     return { gift, qty, cost };
   });
+}
+
+/** ELU's own bonus for the host's agency, and for the person who brought that agency. Parts of a bean are kept until they make a whole one. */
+function payAgency(fromId, hostId, beans) {
+  const a = one("SELECT a.* FROM agency_hosts h JOIN agencies a ON a.id = h.agency_id WHERE h.user_id = ? AND h.status = 'host' AND a.status = 'open'", hostId);
+  if (!a || a.owner_id === fromId) return;
+  const due = a.due + beans * economy.agency.share, bdDue = a.bd_id && a.bd_id !== fromId ? a.bd_due + beans * economy.agency.bd : a.bd_due;
+  run('UPDATE agencies SET due = ?, bd_due = ? WHERE id = ?', due % 100, bdDue % 100, a.id);
+  if (due >= 100) move(a.owner_id, 'beans', Math.floor(due / 100), 'agency', a.name);
+  if (bdDue >= 100) move(a.bd_id, 'beans', Math.floor(bdDue / 100), 'agency_bd', a.name);
 }
 
 export const exchange = (userId, beans) => tx(() => {

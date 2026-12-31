@@ -7,9 +7,12 @@ import { getUser, publicUser } from '../auth.js';
 import * as ludo from './ludo.js';
 import * as domino from './domino.js';
 import * as cards from './cards.js';
+import * as climb from './climb.js';
+import * as carrom from './carrom.js';
+import * as pool from './pool.js';
 
-export const GAME_NAMES = { ludo: 'Fruit Ludo', domino: 'Fruit Dominoes', cards: 'Fruit Clash' };
-const ENGINES = { ludo, domino, cards };
+export const GAME_NAMES = { ludo: 'Fruit Ludo', domino: 'Fruit Dominoes', cards: 'Fruit Clash', climb: 'Fruit Climb', carrom: 'Fruit Carrom', pool: 'Fruit Pool' };
+const ENGINES = { ludo, domino, cards, climb, carrom, pool };
 const TURN_MS = 25_000, BOT_MS = 900, MAX_MISSED = 3;
 const BOTS = [['Pixel', '🤖'], ['Mochi', '🐼'], ['Ziggy', '🦊']];
 const tables = new Map(); // id -> table
@@ -92,7 +95,7 @@ export function createGames(io) {
   function schedule(t) {
     clearTimeout(t.timer);
     const e = ENGINES[t.type], id = e.current(t.state), p = t.players.find((x) => x.id === id);
-    const ms = p.bot ? BOT_MS : TURN_MS;
+    const ms = (p.bot ? BOT_MS : TURN_MS) + (e.delay?.(t.state) || 0); // time to watch the last move
     t.deadline = Date.now() + ms;
     t.timer = setTimeout(() => {
       if (!p.bot && ++p.missed >= MAX_MISSED) return quit(t, p);

@@ -3,6 +3,8 @@ import { Link, useParams } from 'react-router-dom';
 import { Send, UserPlus } from 'lucide-react';
 import { post } from '../api.js';
 import { useApp } from '../store.jsx';
+import { mediaUrl } from '../media.js';
+import { RoomCard } from './Moments.jsx';
 import { Avatar, Empty, Loaded, Name, Page, ago, useLoad } from '../ui.jsx';
 
 function useDm(fn) {
@@ -10,16 +12,21 @@ function useDm(fn) {
   ref.current = fn;
   useEffect(() => { const s = socket.current, h = (m) => ref.current(m); s?.on('dm', h); return () => s?.off('dm', h); }, [socket, online]);
 }
-export function Chats() {
+export function ChatList() {
   const load = useLoad('/chats');
   useDm(load.reload);
-  return (
-    <Page title="Chats" actions={<Link className="icon" to="/search" aria-label="Find people"><UserPlus /></Link>}>
-      <Loaded load={load}>{(l) => l.length ? <div className="list">{l.map((c) => (
-        <Link className="row" key={c.user.id} to={`/chats/${c.user.id}`}><span className="row-main"><Avatar user={c.user} /><span><Name user={c.user} /><small className={c.unread ? 'strong' : ''}>{c.mine && 'You: '}<bdi>{c.text}</bdi></small></span></span><span className="meta">{ago(c.at)}{c.unread > 0 && <em>{c.unread}</em>}</span></Link>))}</div>
-        : <Empty title="No chats yet"><p>Find someone and say hi.</p><Link className="btn" to="/search">Find people</Link></Empty>}</Loaded>
-    </Page>
-  );
+  return <Loaded load={load}>{(l) => l.length ? <div className="list">{l.map((c) => (
+        <Link className="row" key={c.user.id} to={`/chats/${c.user.id}`}><span className="row-main"><Avatar user={c.user} /><span><Name user={c.user} /><small className={c.unread ? 'strong' : ''}>{c.mine && 'You: '}<Words t={c.text} /></small></span></span><span className="meta">{ago(c.at)}{c.unread > 0 && <em>{c.unread}</em>}</span></Link>))}</div>
+        : <Empty title="No chats yet"><p>Find someone and say hi.</p><Link className="btn" to="/search">Find people</Link></Empty>}</Loaded>;
+}
+export const Chats = () => <Page title="Chats" actions={<Link className="icon" to="/search" aria-label="Find people"><UserPlus /></Link>}><ChatList /></Page>;
+/** ELU writes these itself when you share, so they are translated. */
+const Words = ({ t }) => (['Come and join me in this room', 'Look at this moment'].includes(t) ? <span>{t}</span> : <bdi>{t}</bdi>);
+/** A room or a moment someone shared with you. */
+function Card({ c }) {
+  if (c.room) return <Link className="dm-card" to={`/room/${c.room.id}`}><RoomCard r={c.room} /><b className="btn small">Join</b></Link>;
+  if (c.moment) { const m = c.moment.media[0]; return <Link className="dm-card" to={`/u/${c.moment.user.id}`}>{m && (m.kind === 'video' ? <video src={`${mediaUrl(m.id)}#t=0.1`} muted playsInline preload="metadata" /> : <img src={mediaUrl(m.id)} alt="" />)}<span><b translate="no">{c.moment.user.name}</b><small translate="no">{c.moment.text.slice(0, 90)}</small></span></Link>; }
+  return <p className="dm-card gone">This is gone now</p>;
 }
 export function Chat() {
   const id = Number(useParams().id), { me, refreshMe, attempt } = useApp();
@@ -30,7 +37,7 @@ export function Chat() {
   return (
     <Page title={load.data ? <Link to={`/u/${id}`} className="title-user"><Avatar user={load.data.user} size={34} /><bdi>{load.data.user.name}</bdi></Link> : 'Chat'} back className="chat">
       <Loaded load={load}>{(d) => <div className="bubbles">{!d.messages.length && <p className="muted center">Say hi to {d.user.name}</p>}
-        {d.messages.map((m) => <div key={m.id} className={m.from === me.id ? 'mine' : ''}><bdi>{m.text}</bdi><time>{new Date(m.at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</time></div>)}<span ref={end} /></div>}</Loaded>
+        {d.messages.map((m) => <div key={m.id} className={m.from === me.id ? 'mine' : ''}>{m.card && <Card c={m.card} />}<Words t={m.text} /><time>{new Date(m.at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</time></div>)}<span ref={end} /></div>}</Loaded>
       <form className="bar" onSubmit={(e) => { e.preventDefault(); const t = text.trim(); if (!t) return; setText(''); attempt(async () => { try { await post(`/chats/${id}`, { text: t }); } catch (x) { setText(t); throw x; } }); }}>
         <input value={text} onChange={(e) => setText(e.target.value)} maxLength="1000" placeholder="Message" aria-label="Message" enterKeyHint="send" /><button className="icon solid" disabled={!text.trim()} aria-label="Send"><Send size={20} /></button></form>
     </Page>

@@ -7,6 +7,7 @@ import { removePhotos } from './photos.js';
 import { removeFamily } from './social.js';
 import { ADD_KINDS } from './added.js';
 import { dropMoment, momentMedia } from './media.js';
+import { agencyList } from './extra.js';
 import { addToStore, detail, editStore, nameOf, removeFromStore, findUsers, grant, inventory, openRooms, posts } from './panel.js';
 
 export function adminRoutes({ io, rooms, notify }) {
@@ -55,6 +56,15 @@ export function adminRoutes({ io, rooms, notify }) {
     res.json(detail(u.id));
   });
 
+  r.get('/agencies', (req, res) => res.json(agencyList()));
+  r.post('/agencies/:id', (req, res) => {
+    const a = one('SELECT * FROM agencies WHERE id = ?', Number(req.params.id)), { status } = check(z.object({ status: z.enum(['open', 'closed']) }), req.body);
+    if (!a) throw new AppError('Not found', 404);
+    run('UPDATE agencies SET status = ? WHERE id = ?', status, a.id);
+    log(req, `${status === 'open' ? 'Opened' : 'Closed'} the agency ${a.name}`, a.owner_id);
+    notify(a.owner_id, status === 'open' ? `Your agency ${a.name} is open` : `Your agency ${a.name} was closed by the ELU team`, '/agency');
+    res.json(agencyList());
+  });
   r.get('/inventory', (req, res) => res.json(inventory()));
   const colour = z.string().regex(/^#[0-9a-f]{6}$/i), price = z.number().int().min(1).max(1e6);
   const NEW = z.object({

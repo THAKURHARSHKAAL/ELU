@@ -414,3 +414,365 @@ Teh
 Kue
 Mahkota
 Jadilah yang pertama memposting.
+# H
+{0} mengomentari momenmu
+Komentar
+Belum ada komentar. Tulis yang pertama.
+Tulis komentar
+Bagikan
+Bagikan ke
+Salin tautan
+Tautan disalin
+Kirim ke teman
+Kirim ke {0}
+Terkirim ke 1 orang
+Terkirim ke {0} orang
+Pilih orang
+Nama atau ID ELU
+Belum ada siapa pun
+Ikuti orang, atau cari dengan nama atau ID.
+Ayo gabung denganku di ruang ini
+Lihat momen ini
+Ini sudah tidak ada
+Acara
+Buat acara
+Buat
+Belum ada acara
+Buat ulang tahun, malam lagu, atau malam game di ruangmu, dan orang bisa memasang pengingat.
+Tuan rumah bisa membuat pesta di sini.
+Berlangsung
+Ingatkan aku
+Pengingat aktif
+Pengingat mati
+Kami kabari saat dimulai
+Lihat ruang
+Hapus acara ini?
+Tambah poster (opsional)
+Judul
+Pesta ulang tahun
+Isi acara (opsional)
+Mulai
+Berlangsung di ruangmu. Yang memasang pengingat dapat pesan saat dimulai.
+Acaramu sudah dibuat
+Buka ruangmu dulu, lalu buat acaranya di sana
+Pilih waktu dalam 30 hari ke depan
+Maksimal 5 acara sekaligus
+{0} dimulai sekarang
+Bintang minggu ini
+Lihat profil
+Live
+Karambol, biliar, dan lainnya, atau latihan dengan bot
+Karambol Buah
+Biliar Buah
+Ular Tangga Buah
+Masukkan enam milikmu dan yang emas
+Tujuh buah, lalu yang emas
+Ular tangga sampai 100
+Satu seri, sembilan game
+Ruang game
+Mulai game
+Belum ada yang menunggu. Mulai game dan teman bisa bergabung.
+Geser striker, lalu tarik ke belakang dan lepaskan
+Tarik ke belakang di mana saja lalu lepaskan
+Lawan melakukan pelanggaran. Giliranmu
+Kamu main lagi
+Milikmu lemon.
+Milikmu plum.
+Milikmu jeruk.
+Sekarang yang emas!
+Buah pertama yang masuk jadi milikmu.
+Masukkan yang emas sebelum yang terakhir.
+Yang emas masuk terakhir.
+Ada bidak menghalangi. Geser striker
+Lempar lagi
+Tangga naik, ular turun. Butuh angka pas untuk sampai di 100.
+Agensi
+Agensiku
+Aku host
+Jadi host
+Ajak agensi
+Penjual berlian
+Buka agensi
+Ajak host ke ELU dan dampingi mereka. Saat host-mu menerima hadiah, ELU membayarmu {0}% tambahan. Host tetap menerima semua penghasilannya.
+Kamu host di {0}. Keluar dulu untuk membuka milikmu.
+Mengelola agensi ini
+Mereka mengundangmu jadi host. Semua penghasilanmu tetap milikmu. ELU membayar agensi secara terpisah.
+Terima
+Tidak, terima kasih
+Sekarang kamu host
+Kamu minta bergabung. Mereka yang memutuskan.
+Batalkan
+Kamu host di sini. Semua penghasilanmu milikmu.
+Keluar dari agensi
+Keluar dari {0}?
+Kamu keluar dari agensi
+Gabung sebagai host
+Agensi membantu ruang dan penggemarmu. Gratis: semua penghasilanmu tetap milikmu.
+Kamu punya agensi sendiri.
+Minta ke agensi
+Minta ID ELU pemilik agensi.
+ID ELU pemilik
+Terkirim. Mereka yang memutuskan
+Ajak agensi ke ELU
+Minta pemilik agensi memasukkan ID ELU-mu saat membuka. ELU membayarmu {0}% tambahan dari hasil hadiah host mereka.
+Bulan ini
+Sepanjang waktu
+Menunggu tim ELU
+Ditutup
+{0} host
+Agensi yang kamu ajak muncul di sini.
+Undang host
+Mereka dapat notifikasi dan memutuskan sendiri.
+ID ELU mereka
+Kirim undangan
+Undangan terkirim
+Diundang
+Ingin bergabung
+Minta bergabung
+Host
+Belum ada host. Undang orang yang suka mengelola ruang.
+Kamu dapat {0}% di atas penghasilan hadiah host-mu. Langsung masuk ke dompet.
+Keluarkan {0} dari agensimu?
+Nama agensi
+ID ELU yang memberi tahu (opsional)
+Tim ELU memeriksa setiap agensi baru sebelum dibuka.
+Terkirim. Tim ELU akan memeriksanya
+Tim ELU sedang memeriksa. Kamu dapat pesan saat agensimu dibuka.
+Agensi ini ditutup tim ELU.
+Agensimu {0} sudah dibuka
+Agensimu {0} ditutup tim ELU
+{0} minta bergabung ke agensimu
+{0} mengundangmu jadi host
+{0} sekarang host agensimu
+{0} keluar dari agensimu
+Kamu sekarang host di {0}
+Kamu bukan lagi host di {0}
+Tidak ada agensi dengan ID ELU ini
+Tidak ada yang punya ID ELU ini
+Nama ini sudah dipakai
+{0} sudah punya agensi
+Penghasilan agensi
+Penghasilan BD
+Kotak hoki dikirim
+Dari kotak hoki
+Kotak hoki dikembalikan
+Menu ruang
+Suasana
+Kelola
+Kotak hoki
+Super Player
+Efek suara
+Gaya ruang
+Wallpaper
+Wallpaper
+Kursi
+Kursi bebas
+Minta kursi
+Suara aktif
+Suara mati
+Efek aktif
+Efek mati
+Undang
+Kunci ruang
+Admin
+Daftar blokir
+Reset hati
+Atur ulang hati semua kursi ke nol?
+Yang abu-abu untuk tuan rumah dan admin ruang.
+Yang abu-abu untuk tuan rumah, admin, dan orang di kursi.
+Emoji
+Muncul di atas kursimu. Dadu, tangan, koin, dan angka hasilnya acak.
+Semua orang di ruang mendengarnya.
+Efek mati di ponselmu, jadi kamu tidak mendengarnya
+Tepuk tangan
+Sorakan
+Tawa
+Genderang
+Buu
+Siulan
+Kejutan
+Canggung
+Terompet pesta
+Dhol
+Jumlah kursi
+{0} kursi
+Gaya kursi
+Sederhana
+Dipakai
+Pakai
+Toko
+Warna
+Wallpaper diganti
+Wallpaper menutupi warna. Lepaskan untuk melihatnya.
+Lepas wallpaper
+Lepas
+Fotoku sendiri
+Ganti fotoku
+Sisa {0} hari
+Dapatkan di toko
+Gambar di belakang ruangmu. Pilih di menu ruang
+Kursi di ruangmu. Pilih di menu ruang
+Danau pegunungan
+Senja gurun
+Hati manis
+Panggung neon
+Luar angkasa
+Istana cahaya bulan
+Sofa mint
+Kursi bunga
+Kursi cinta
+Kursi gamer
+Kursi kristal
+Takhta kerajaan
+Luar angkasa dan kursi kristal
+Wallpaper dan kursi untuk ruangmu
+Istana cahaya bulan dan takhta kerajaan
+Wallpaper dan kursi termewah
+Tidak ada yang diblokir
+Ketuk orang di ruang, lalu Blokir dari ruang ini. Mereka tidak bisa kembali sampai kamu buka blokirnya.
+Blokir dari ruang ini
+Blokir {0} dari ruang ini? Mereka tidak bisa kembali sampai kamu buka blokirnya.
+Kamu ada di daftar blokir ruang ini
+Tuan rumah memblokirmu dari ruang ini
+Admin memblokirmu dari ruang ini
+Menunggu kursi
+Tidak ada yang menunggu
+Kalau ada yang minta kursi, muncul di sini.
+Beri kursi
+1 orang minta kursi
+{0} orang minta kursi
+Kamu minta kursi
+Kamu minta kursi. Tuan rumah yang memutuskan
+Sekarang minta dulu sebelum duduk
+Sekarang siapa pun boleh duduk
+Semua kursi terisi
+Ayo duduk
+{0} mengajakmu duduk dan mengobrol
+Ambil kursi
+Undang ke kursi
+{0} diundang ke kursi
+Beri berlian ke ruang. Yang pertama membuka berbagi sesuai keberuntungan. Mereka tidak membayar apa pun.
+Ruang ini
+Semua di ELU
+Orang di ruang lain melihatnya dan bisa datang. Mulai {0} berlian.
+Berapa orang
+Dibuka
+Sekarang
+Dalam {0} mnt
+Yang tidak diambil dalam 2 menit kembali kepadamu.
+Kotak hokimu ada di ruang
+Kamu dapat {0} berlian
+Kali ini terlambat
+Sisa {0} dari {1} bagian
+Dibuka dalam {0}
+Kotak ini untuk yang lain di ruang
+Kotak hoki ini sudah kosong
+{0} menaruh {1} berlian di kotak hoki
+{0} dapat {1} berlian dari kotak hoki
+Kotak hoki {0} ditutup. {1} berlian dikembalikan
+Sudah ada 5 kotak di sini. Tunggu satu selesai
+Roda belum dibuka
+Tuan rumah atau admin bisa membukanya.
+Gratis untuk semua. Pemenang memakai mahkota di sini 10 menit.
+Gabung gratis
+Kamu sudah ikut
+Tutup roda
+{0} adalah Super Player!
+Siapa yang jadi Super Player? Ikut roda gratis
+Roda butuh minimal 2 orang
+Pemenang
+Roket ruang
+Roket {0}
+Hadiah di ruang ini mengisi roket. Saat meluncur, semua di sini dapat {0} selama sehari.
+Ketiga roket sudah meluncur hari ini
+Mulai lagi setiap hari pukul 00.00 waktu India.
+Roket meluncur! Semua di sini dapat {0} selama sehari
+{0} untuk semua!
+Info
+Di sini sekarang
+di sini sekarang
+Anggota
+Level
+Panas
+ID ruang disalin
+Belum ada aturan.
+Ketuk orang untuk memberi kursi, membisukan, atau mengeluarkan.
+Semua anggota
+Tuan rumah dan admin
+terlihat {0}
+lama tidak terlihat
+Jadikan admin
+Tidak ditemukan
+Orang yang mengetuk Gabung di ruang ini adalah anggotanya.
+Sebut
+Hadiah di sini:
+Bisukan chat
+Izinkan chat
+Chatmu dibisukan tuan rumah atau admin
+Sapa
+Belum ada hadiah. Kirim yang pertama.
+Belum ada pesan. Sapa dulu.
+Bersihkan chat
+Untukku
+Untuk semua
+Chat dibersihkan di ponselmu
+{0} membersihkan chat
+Pesan
+Ruang ini sekarang punya {0} kursi
+Ambil kursi untuk memutar suara
+Tunggu sebentar, lalu putar suara berikutnya
+Bioskop
+Nonton bareng
+Pilih video YouTube. Diputar untuk semua di sini bersamaan.
+Orang di kursi memilih video.
+Pilih video
+Tambah video
+Masuk antrean
+Dimulai untuk semua
+Buka YouTube
+Buka YouTube, ketuk Bagikan pada video, salin tautan, lalu tempel di sini.
+Buka di YouTube
+Tautan video
+Putar di ruang
+Video berikutnya
+Lewati ke berikutnya
+Antrean video
+Antrean video kosong
+Video berikutnya mulai sendiri saat satu selesai.
+Tutup bioskop untuk semua?
+Dari {0}
+YouTube gagal dimuat. Periksa internetmu
+YouTube tidak mengizinkan video ini di aplikasi lain
+Ini bukan tautan video YouTube
+{0} membuka bioskop
+{0} menutup bioskop
+{0} memutar video
+{0} menambah video
+Kotak untuk semua mulai dari {0} berlian
+Momen di ELU: {0}
+Dapatkan kursi ini di toko dulu
+Dapatkan wallpaper ini di toko dulu
+Keluar dari agensimu dulu
+Geser striker
+Pilih waktu
+Pilih orang yang tidak di kursi
+Pilih maksimal 20 orang
+Ambil kursi untuk memilih video
+Tembakan itu tidak bisa
+Kotak belum dibuka
+Bioskop sudah ditutup
+Roda sudah dibuka
+Roda sudah penuh
+Mereka tidak ada di agensimu
+Mereka sudah tidak menunggu
+Mereka sendiri yang harus setuju
+Agensi ini penuh
+Acara ini sudah selesai
+Undangan ini sudah tidak ada
+Ini bukan acaramu
+Ruang ini terkunci, jadi orang lain tidak bisa masuk untuk kotaknya
+Maksimal {0} video dalam antrean
+Kamu sudah punya agensi
+Kamu punya agensi sendiri
+Agensimu belum dibuka
+Duel PK

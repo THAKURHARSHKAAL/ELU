@@ -42,6 +42,8 @@ const RESERVED = /^(elu|admin|support|help|official|moderator|staff|team|system)
 export const handleProblem = (h) => (!/^[a-z0-9](?:[a-z0-9._]{1,18})[a-z0-9]$/.test(h) || /[._]{2}/.test(h) ? 'Usernames are 3 to 20 letters, numbers, dots or underscores' : RESERVED.test(h) ? 'This username is reserved' : '');
 
 export const ROOM_THEMES = ['ocean', 'dusk', 'forest', 'ember', 'night', 'berry'];
+/** How many seats a room can have, with the host's. */
+export const LAYOUTS = [5, 6, 9, 10, 11, 12, 15];
 export const ROOM_NAME = 24, ROOM_RULES = 100;
 /** A room's level, from all the diamonds ever gifted in it: 500 for level 2, 2,000 for level 3, 4,500 for level 4 and so on. */
 export const roomLevel = (diamonds) => Math.min(50, 1 + Math.floor(Math.sqrt(diamonds / 500)));
@@ -86,4 +88,10 @@ export const economy = {
   familyCoins: 500, // to start a family
   arcadeDaily: 300, // the most coins solo games pay in a day
   stakes: [0, 50, 200, 1000],
+  // Lucky boxes: one person gives diamonds away and the room shares them. Whoever takes a part never pays anything, so it isn't a game of money.
+  box: { amounts: [100, 500, 1000, 5000], parts: [3, 5, 10, 20], waits: [0, 180, 300], openMs: 120_000, worldFrom: 1000 },
+  // The room rocket: diamonds gifted in a room in one day. When it flies, everyone there gets the item for a day.
+  rocket: [{ at: 2000, item: 'bubble-candy' }, { at: 8000, item: 'frame-petal' }, { at: 20000, item: 'entry-comet' }],
+  // Agencies: ELU pays this on top of what the host earns. 10 = 10% of the host's gift beans. bd = for whoever brought the agency to ELU.
+  agency: { share: 10, bd: 2, maxHosts: 500 },
 };

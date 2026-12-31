@@ -9,6 +9,8 @@ import { mediaUrl } from '../media.js';
 import { GiftGrid, GiftIcon } from '../gifts.jsx';
 import { COUNTRIES, flag } from '../countries.js';
 import { CAT, CreateRoom } from './CreateRoom.jsx';
+import { Events } from '../room/Events.jsx';
+import { keepStar } from '../recent.js';
 
 const short = (n) => new Intl.NumberFormat('en', { notation: 'compact', maximumFractionDigits: 1 }).format(n);
 const Heat = ({ n }) => <em className="hot" aria-label={`Heat ${n}`}><Flame size={14} fill="currentColor" />{short(n)}</em>;
@@ -75,6 +77,7 @@ export function Home() {
         <Link className="icon" to="/alerts" aria-label="Notifications"><Bell />{me.alerts > 0 && <em>{me.alerts}</em>}</Link>
       </header>
       {tab === 'mine' ? <Mine create={() => setSheet('create')} /> : tab === 'world' ? <World /> : <All around={around} create={() => setSheet('create')} gifts={() => setSheet('gifts')} />}
+      {around.data?.friends.length > 0 && <FriendLive friends={around.data.friends} />}
       <button className="fab" onClick={() => setSheet('together')}><MessagesSquare size={20} />Chat together</button>
       {sheet === 'gifts' && <Sheet title="Gifts" onClose={() => setSheet('')}><p>Send these in any room, to one person, to everyone, or to yourself.</p><GiftGrid /><button className="btn" onClick={() => setSheet('together')}>Find a room</button></Sheet>}
       {sheet === 'create' && <CreateRoom onClose={() => setSheet('')} />}
@@ -83,6 +86,13 @@ export function Home() {
   );
 }
 
+/** A friend who is in a room now, at the edge of the screen. It moves on to the next one by itself. */
+function FriendLive({ friends }) {
+  const [i, setI] = useState(0), { room } = useApp(), list = friends.filter((f) => f.roomId !== room?.state.id), f = list[i % Math.max(1, list.length)];
+  useEffect(() => { const t = setInterval(() => setI((n) => n + 1), 5000); return () => clearInterval(t); }, []);
+  if (!f) return null;
+  return <Link className="friend-live" to={`/room/${f.roomId}`} aria-label={`Join ${f.user.name} in ${f.title}`}><Avatar key={f.user.id} user={f.user} size={54} live /><small>Live</small></Link>;
+}
 const MINE = [['recent', 'Recent', 'Rooms you visit show up here.'], ['joined', 'Joined', 'Tap Join inside a room to keep it here.'], ['following', 'Following', 'Rooms of people you follow show up here.']];
 function Mine({ create }) {
   const load = useLoad('/rooms/mine'), [list, setList] = useState('recent');
@@ -105,15 +115,17 @@ function All({ around, create, gifts }) {
   const [sort, setSort] = useState('hot'), [cat, setCat] = useState(''), [country, setCountry] = useState('');
   const load = useLoad(`/rooms?${new URLSearchParams({ sort, ...(cat && { category: cat }), ...(country && { country }) })}`);
   usePoll(load);
-  const { friends = [], countries = [], top = [], families = [], couple, moments = [] } = around.data || {}, ranked = !cat && !country && sort !== 'new', list = useRef(null);
+  const { friends = [], countries = [], top = [], families = [], couple, moments = [] } = around.data || {}, star = top[0], ranked = !cat && !country && sort !== 'new', list = useRef(null);
+  useEffect(() => { if (around.data) keepStar(star?.user); }, [around.data, star]);
   return <>
     <Hello onGifts={gifts} onKaraoke={() => { setCat('karaoke'); list.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }); }} />
     <Slides>
       {year > 0 && <button key="ny" className="slide s-year" onClick={create}><span className="sparks" aria-hidden="true"><i /><i /><i /></span><span><b>Hello, {year}!</b><small>Start a New Year party room</small><span className="btn small">Open a room</span></span><i><Face avatar="c:jay" moving /></i></button>}
+      {star && <Link key="star" className="slide s-star" to={`/u/${star.user.id}`}><span><b>Star of the week</b><small translate="no">{star.user.name}</small><span className="btn small">See profile</span></span><i><Avatar user={star.user} size={104} live /></i></Link>}
       <div key="coins" className="slide s-coins"><span><b>{me.dailyReady ? 'Your daily coins are ready' : 'Coins claimed today'}</b><small>{me.dailyReady ? 'Free coins for games, every day' : 'Come back tomorrow for more'}</small>
         {me.dailyReady ? <Go className="btn small" onClick={async () => { await post('/me/daily'); await refreshMe(); say('Coins added'); }}>Claim</Go> : <Link className="btn small" to="/games">Play now</Link>}</span><i>🪙</i></div>
       <button key="gifts" className="slide s-gifts" onClick={gifts}><span><b>New 3D gifts</b><small>Roses, cars, castles and a rocket</small><span className="btn small">See gifts</span></span><i><GiftIcon gift="rocket" size={124} /></i></button>
-      <Link key="play" className="slide s-play" to="/games"><span><b>Ludo with friends</b><small>Two to four players, or practise with bots</small><span className="btn small">Open games</span></span><i>🎲</i></Link>
+      <Link key="play" className="slide s-play" to="/games"><span><b>Ludo with friends</b><small>Carrom, pool and more, or practise with bots</small><span className="btn small">Open games</span></span><i>🎲</i></Link>
       <Link key="tick" className="slide s-tick" to="/verified"><span><b>{me.verified ? 'You’re verified' : 'Get the blue badge'}</b><small>With two exclusive avatars</small><span className="btn small">See more</span></span><i><Face avatar="c:nova" moving /></i></Link>
     </Slides>
     <nav className="trio" aria-label="Rankings">
@@ -138,8 +150,8 @@ function All({ around, create, gifts }) {
 }
 
 function World() {
-  const { me, config } = useApp(), [country, setCountry] = useState(me.country), load = useLoad(`/world?country=${encodeURIComponent(country)}`);
-  usePoll(load);
+  const { me, config } = useApp(), [country, setCountry] = useState(me.country), load = useLoad(`/world?country=${encodeURIComponent(country)}`), events = useLoad('/events');
+  usePoll(load, events);
   const gifts = Object.fromEntries(config.economy.gifts.map((g) => [g.id, g]));
   return <>
     <div className="split world-top"><h2>This week’s stars</h2><select className="country" value={country} onChange={(e) => setCountry(e.target.value)} aria-label="Country"><option value="">🌍 Everywhere</option>{COUNTRIES.map(([c]) => <option key={c} value={c}>{flag(c)} {c}</option>)}</select></div>
@@ -151,6 +163,7 @@ function World() {
       {highlights.length ? <div className="moments-strip">{highlights.map((h) => <Link key={h.id} className="shine" to={`/room/${h.roomId}`}><i><GiftIcon gift={h.gift} size={62} /></i><span><b translate="no">{h.from.name}</b><small>sent {gifts[h.gift]?.name || 'a gift'}{h.qty > 1 && ` ×${h.qty}`} to {h.to.name}</small><small>{h.room}, {ago(h.at)}</small></span></Link>)}</div>
         : <p className="muted">Today’s biggest gifts show up here.</p>}
     </>}</Loaded>
+    <h2>Events</h2><Events load={events} />
   </>;
 }
 

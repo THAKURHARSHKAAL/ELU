@@ -414,3 +414,365 @@ Chai
 Cake
 Crown
 Be the first to post.
+# H
+{0} commented on your moment
+Comments
+No comments yet. Write the first one.
+Write a comment
+Share
+Share to
+Copy link
+Link copied
+Send to friends
+Send to {0}
+Sent to 1 person
+Sent to {0} people
+Pick people
+Name or ELU ID
+No one here yet
+Follow people, or search by name or ID.
+Come and join me in this room
+Look at this moment
+This is gone now
+Events
+Plan an event
+Plan it
+No events planned
+Plan a birthday, a song night or a game evening in your room, and people can set a reminder.
+The host can plan parties here.
+On now
+Remind me
+Reminder on
+Reminder off
+We’ll tell you when it starts
+See the room
+Delete this event?
+Add a poster (optional)
+Title
+Birthday party
+What happens (optional)
+Starts
+It happens in your own room. People with a reminder get a message when it starts.
+Your event is planned
+Open your own room first, then plan the event there
+Pick a time in the next 30 days
+You can plan up to 5 events at a time
+{0} is starting now
+Star of the week
+See profile
+Live
+Carrom, pool and more, or practise with bots
+Fruit Carrom
+Fruit Pool
+Fruit Climb
+Pocket your six and the gold one
+Seven fruits, then the golden one
+Snakes and ladders to 100
+One series, nine games
+Game rooms
+Start a game
+No one is waiting right now. Start a game and friends can join.
+Move the striker, then pull back and let go
+Pull back anywhere and let go
+The other player fouled. Your turn
+You go again
+Yours are the lemons.
+Yours are the plums.
+Yours are the oranges.
+Now the golden one!
+The first fruit you pocket is yours.
+Pocket the gold one before your last piece.
+The golden one goes in last.
+A piece is in the way. Move the striker
+Roll again
+Ladders take you up, snakes take you down. You need the exact number to land on 100.
+Agency
+My agency
+I’m a host
+Become a host
+Bring agencies
+Diamond seller
+Open an agency
+Bring hosts to ELU and look after them. When people send your hosts gifts, ELU pays you {0}% extra. Your hosts keep everything they earn.
+You’re a host of {0}. Leave it first to open your own.
+Runs this agency
+They invite you to be a host. You keep everything you earn. ELU pays the agency on top.
+Accept
+No thanks
+You’re a host now
+You asked to join. They get to say yes.
+Take it back
+You’re a host here. You keep everything you earn.
+Leave agency
+Leave {0}?
+You left the agency
+Join as a host
+An agency helps you with your room and your fans. It costs you nothing: you keep everything you earn.
+You have your own agency.
+Ask an agency
+Ask the agency’s owner for their ELU ID.
+The owner’s ELU ID
+Asked. They get to say yes
+Bring agencies to ELU
+Tell agency owners to enter your ELU ID when they open one. ELU pays you {0}% extra on their hosts’ gift earnings.
+This month
+All time
+Waiting for the ELU team
+Closed
+{0} hosts
+Agencies you brought show up here.
+Invite a host
+They get a notification and decide themselves.
+Their ELU ID
+Send invitation
+Invitation sent
+Invited
+Wants to join
+Asking to join
+Hosts
+No hosts yet. Invite people who like to run rooms.
+You earn {0}% on top of what your hosts earn from gifts. It goes to your wallet right away.
+Remove {0} from your agency?
+Agency name
+ELU ID of who told you about it (optional)
+The ELU team checks every new agency before it opens.
+Sent. The ELU team will look at it
+The ELU team is looking at your request. You get a message when your agency is open.
+This agency was closed by the ELU team.
+Your agency {0} is open
+Your agency {0} was closed by the ELU team
+{0} asked to join your agency
+{0} invites you to be its host
+{0} is now a host of your agency
+{0} left your agency
+You’re now a host of {0}
+You’re no longer a host of {0}
+No agency has this ELU ID
+No one has this ELU ID
+This name is taken
+{0} already has an agency
+Agency earnings
+BD earnings
+Lucky box sent
+From a lucky box
+Lucky box returned
+Room menu
+Atmosphere
+Manage
+Lucky box
+Super Player
+Sound effects
+Room style
+Wallpaper
+Wallpapers
+Seats
+Free seats
+Ask for a seat
+Sound on
+Sound off
+Effects on
+Effects off
+Invite
+Room lock
+Admins
+Block list
+Reset hearts
+Set every seat’s hearts back to zero?
+The grey ones are for the host and room admins.
+The grey ones are for the host, room admins and people on seats.
+Emojis
+It jumps up over your seat. Dice, hand, coin and number land on something random.
+Everyone in the room hears it.
+Effects are off on your phone, so you don’t hear it
+Applause
+Cheer
+Laughing
+Drum roll
+Boo
+Whistle
+Surprise
+Awkward
+Party horn
+Dhol
+How many seats
+{0} seats
+Seat style
+Simple
+In use
+Use
+Shop
+Colours
+Wallpaper changed
+A wallpaper covers the colours. Take it off to see them.
+Take the wallpaper off
+Take it off
+My own photo
+Change my photo
+{0} days left
+Get it in the store
+A picture behind your own rooms. Choose it in the room’s menu
+The seats in your own rooms. Choose them in the room’s menu
+Mountain lake
+Desert sunset
+Sweet hearts
+Neon stage
+Deep space
+Moonlight palace
+Mint sofa
+Flower chair
+Love seat
+Gamer chair
+Crystal seat
+Royal throne
+Deep space and crystal seats
+A wallpaper and seats for your rooms
+Moonlight palace and royal throne
+The grandest wallpaper and seats
+No one is blocked
+Tap a person in the room, then Block from this room. They can’t come back until you unblock them.
+Block from this room
+Block {0} from this room? They can’t come back until you unblock them.
+You’re on this room’s block list
+The host blocked you from this room
+A room admin blocked you from this room
+Waiting for a seat
+Nobody is waiting
+When someone asks for a seat, you see it here.
+Seat
+1 person asks for a seat
+{0} people ask for a seat
+You asked for a seat
+You asked for a seat. The host gets to say yes
+You now ask before you take a seat
+Anyone can take a seat now
+Every seat is taken
+Come to a seat
+{0} invites you to take a seat and talk
+Take a seat
+Invite to a seat
+{0} was invited to a seat
+Give diamonds to the room. The first people to open the box share them by luck. They don’t pay anything.
+This room
+Everyone on ELU
+People in other rooms see it and can come over. From {0} diamonds.
+How many people
+Opens
+Now
+In {0} min
+What nobody takes in 2 minutes comes back to you.
+Your lucky box is in the room
+You got {0} diamonds
+Too late this time
+{0} of {1} parts left
+Opens in {0}
+This box is for the others in the room
+This lucky box is empty now
+{0} put {1} diamonds in a lucky box
+{0} got {1} diamonds from the lucky box
+{0}’s lucky box closed. {1} diamonds went back
+There are already 5 boxes here. Wait for one to finish
+The wheel isn’t open now
+The host or an admin can open it.
+Free for everyone. The winner wears the crown here for 10 minutes.
+Join for free
+You’re on it
+Close the wheel
+{0} is the Super Player!
+Who will be the Super Player? Join the wheel for free
+The wheel needs at least 2 people
+Winner
+Room rocket
+Rocket {0}
+Gifts in this room fill the rocket. When it flies, everyone here gets {0} for a day.
+All three rockets flew today
+It starts again every day at midnight in India.
+The rocket took off! Everyone here got {0} for a day
+{0} for everyone!
+Info
+Here now
+here now
+Members
+Level
+Heat
+Room ID copied
+No rules yet.
+Tap a person to give them a seat, mute them or remove them.
+All members
+Host and admins
+seen {0}
+not seen lately
+Make admin
+No one found
+People who tap Join in this room are its members.
+Mention
+Gifts here:
+Mute chat
+Allow chat
+Your chat was muted by the host or an admin
+Say hi
+No gifts yet. Send the first one.
+No messages yet. Say hi.
+Clear the chat
+For me
+For everyone
+Chat cleared on your phone
+{0} cleared the chat
+Messages
+This room has {0} seats now
+Take a seat to play sounds
+Wait a moment, then play the next sound
+Video hall
+Watch together
+Pick a YouTube video. It plays for everyone here at the same time.
+People on seats choose the videos.
+Pick a video
+Add a video
+Added to the line
+Starting for everyone
+Open YouTube
+Open YouTube, tap Share on a video, copy the link and paste it here.
+Open on YouTube
+Video link
+Play in the room
+Next video
+Skip to the next
+Videos in line
+No more videos in line
+The next video starts by itself when one ends.
+Close the video hall for everyone?
+From {0}
+YouTube didn’t load. Check your internet
+YouTube doesn’t allow this video in other apps
+This isn’t a YouTube video link
+{0} opened the video hall
+{0} closed the video hall
+{0} started a video
+{0} added a video
+A box for everyone on ELU starts at {0} diamonds
+A moment on ELU: {0}
+Get these seats in the store first
+Get this wallpaper in the store first
+Leave your agency first
+Move the striker
+Pick a time
+Pick someone who isn’t on a seat
+Pick up to 20 people
+Take a seat to choose videos
+That shot isn’t possible
+The box isn’t open yet
+The video hall is closed
+The wheel is already open
+The wheel is full
+They aren’t in your agency
+They aren’t waiting any more
+They have to say yes themselves
+This agency is full
+This event is over
+This invitation is gone
+This isn’t your event
+This room is locked, so others can’t come in for the box
+Up to {0} videos can wait in line
+You already have an agency
+You have your own agency
+Your agency isn’t open yet
+PK battle

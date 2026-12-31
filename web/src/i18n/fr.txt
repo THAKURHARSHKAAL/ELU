@@ -414,3 +414,365 @@ Thé
 Gâteau
 Couronne
 Soyez la première personne à publier.
+# H
+{0} a commenté votre moment
+Commentaires
+Pas encore de commentaire. Écrivez le premier.
+Écrire un commentaire
+Partager
+Partager vers
+Copier le lien
+Lien copié
+Envoyer à des amis
+Envoyer à {0}
+Envoyé à 1 personne
+Envoyé à {0} personnes
+Choisissez des personnes
+Nom ou ID ELU
+Personne pour l’instant
+Suivez des personnes, ou cherchez par nom ou ID.
+Rejoignez-moi dans ce salon
+Regardez ce moment
+Ceci n’existe plus
+Événements
+Prévoir un événement
+Prévoir
+Aucun événement prévu
+Prévoyez un anniversaire, une soirée chansons ou jeux dans votre salon, et chacun peut mettre un rappel.
+L’hôte peut prévoir des fêtes ici.
+En cours
+Me le rappeler
+Rappel activé
+Rappel désactivé
+On vous préviendra au début
+Voir le salon
+Supprimer cet événement ?
+Ajouter une affiche (facultatif)
+Titre
+Fête d’anniversaire
+Au programme (facultatif)
+Début
+Cela se passe dans votre salon. Les personnes avec un rappel reçoivent un message au début.
+Votre événement est prévu
+Ouvrez d’abord votre salon, puis prévoyez l’événement
+Choisissez une date dans les 30 jours
+5 événements prévus au maximum
+{0} commence maintenant
+Star de la semaine
+Voir le profil
+En direct
+Carrom, billard et plus, ou entraînement avec des bots
+Carrom Fruité
+Billard Fruité
+Montée Fruitée
+Rentrez vos six pions et le doré
+Sept fruits, puis le doré
+Serpents et échelles jusqu’à 100
+Une série, neuf jeux
+Salles de jeu
+Lancer un jeu
+Personne n’attend. Lancez un jeu et vos amis pourront venir.
+Placez le palet, tirez en arrière et lâchez
+Tirez en arrière n’importe où et lâchez
+Faute de l’autre joueur. À vous
+Vous rejouez
+Les citrons sont à vous.
+Les prunes sont à vous.
+Les oranges sont à vous.
+Maintenant, le doré !
+Le premier fruit rentré est le vôtre.
+Rentrez le doré avant votre dernier pion.
+Le doré rentre en dernier.
+Un pion gêne. Déplacez le palet
+Relancer
+Les échelles montent, les serpents descendent. Il faut le nombre exact pour atteindre 100.
+Agence
+Mon agence
+Je suis hôte
+Devenir hôte
+Amenez des agences
+Vendeur de diamants
+Ouvrir une agence
+Amenez des hôtes sur ELU et accompagnez-les. Quand ils reçoivent des cadeaux, ELU vous verse {0} % en plus. Vos hôtes gardent tous leurs gains.
+Vous êtes hôte de {0}. Quittez-la d’abord pour ouvrir la vôtre.
+Dirige cette agence
+Ils vous invitent à devenir hôte. Vous gardez tous vos gains. ELU paie l’agence en plus.
+Accepter
+Non merci
+Vous êtes maintenant hôte
+Vous avez demandé à rejoindre. À eux de décider.
+Annuler
+Vous êtes hôte ici. Vous gardez tous vos gains.
+Quitter l’agence
+Quitter {0} ?
+Vous avez quitté l’agence
+Rejoindre comme hôte
+Une agence vous aide avec votre salon et vos fans. C’est gratuit : vous gardez tous vos gains.
+Vous avez votre propre agence.
+Demander à une agence
+Demandez son ID ELU au responsable de l’agence.
+ID ELU du responsable
+Demande envoyée. À eux de décider
+Amenez des agences sur ELU
+Demandez aux responsables d’entrer votre ID ELU à l’ouverture. ELU vous verse {0} % en plus sur les cadeaux de leurs hôtes.
+Ce mois-ci
+Au total
+En attente de l’équipe ELU
+Fermée
+{0} hôtes
+Les agences que vous amenez apparaissent ici.
+Inviter un hôte
+La personne reçoit une notification et décide.
+Son ID ELU
+Envoyer l’invitation
+Invitation envoyée
+Invité
+Veut rejoindre
+Demandes
+Hôtes
+Pas encore d’hôte. Invitez ceux qui aiment animer des salons.
+Vous gagnez {0} % en plus des gains de vos hôtes. C’est versé tout de suite dans votre portefeuille.
+Retirer {0} de votre agence ?
+Nom de l’agence
+ID ELU de la personne qui vous en a parlé (facultatif)
+L’équipe ELU vérifie chaque agence avant son ouverture.
+Envoyé. L’équipe ELU va l’examiner
+L’équipe ELU examine votre demande. Vous serez prévenu à l’ouverture.
+Cette agence a été fermée par l’équipe ELU.
+Votre agence {0} est ouverte
+Votre agence {0} a été fermée par l’équipe ELU
+{0} demande à rejoindre votre agence
+{0} vous invite à devenir hôte
+{0} est maintenant hôte de votre agence
+{0} a quitté votre agence
+Vous êtes maintenant hôte de {0}
+Vous n’êtes plus hôte de {0}
+Aucune agence avec cet ID ELU
+Personne n’a cet ID ELU
+Ce nom est déjà pris
+{0} a déjà une agence
+Gains d’agence
+Gains BD
+Boîte chance envoyée
+D’une boîte chance
+Boîte chance rendue
+Menu du salon
+Ambiance
+Gérer
+Boîte chance
+Super joueur
+Effets sonores
+Style du salon
+Fond d’écran
+Fonds d’écran
+Places
+Places libres
+Demander une place
+Son activé
+Son coupé
+Effets activés
+Effets coupés
+Inviter
+Verrouiller
+Admins
+Liste de blocage
+Remettre les cœurs à zéro
+Remettre à zéro les cœurs de toutes les places ?
+Les gris sont pour l’hôte et les admins.
+Les gris sont pour l’hôte, les admins et les personnes assises.
+Émojis
+Il saute au-dessus de votre place. Dé, main, pièce et nombre tombent au hasard.
+Tout le salon l’entend.
+Les effets sont coupés sur votre téléphone, vous ne l’entendez pas
+Applaudissements
+Acclamations
+Rires
+Roulement de tambour
+Huées
+Sifflet
+Surprise
+Gros silence
+Trompette de fête
+Dhol
+Combien de places
+{0} places
+Style des places
+Simple
+Utilisé
+Utiliser
+Boutique
+Couleurs
+Fond d’écran changé
+Le fond d’écran cache les couleurs. Retirez-le pour les voir.
+Retirer le fond d’écran
+Retirer
+Ma photo
+Changer ma photo
+{0} jours restants
+L’obtenir en boutique
+Une image derrière vos salons. À choisir dans le menu du salon
+Les sièges de vos salons. À choisir dans le menu du salon
+Lac de montagne
+Coucher de soleil au désert
+Cœurs tendres
+Scène néon
+Espace lointain
+Palais au clair de lune
+Canapé menthe
+Chaise fleur
+Fauteuil cœur
+Chaise gamer
+Siège de cristal
+Trône royal
+Espace lointain et sièges de cristal
+Un fond d’écran et des sièges pour vos salons
+Palais au clair de lune et trône royal
+Le fond d’écran et les sièges les plus grandioses
+Personne n’est bloqué
+Touchez une personne, puis Bloquer de ce salon. Elle ne peut revenir que si vous la débloquez.
+Bloquer de ce salon
+Bloquer {0} de ce salon ? Retour impossible tant que vous ne débloquez pas.
+Vous êtes bloqué dans ce salon
+L’hôte vous a bloqué de ce salon
+Un admin vous a bloqué de ce salon
+En attente d’une place
+Personne n’attend
+Les demandes de place s’affichent ici.
+Donner la place
+1 personne demande une place
+{0} personnes demandent une place
+Vous avez demandé une place
+Vous avez demandé une place. L’hôte décide
+Il faut maintenant demander avant de s’asseoir
+Tout le monde peut s’asseoir maintenant
+Toutes les places sont prises
+Venez vous asseoir
+{0} vous invite à vous asseoir et à parler
+Prendre une place
+Inviter à une place
+{0} a été invité à une place
+Offrez des diamants au salon. Les premiers à ouvrir se les partagent au hasard. Ils ne paient rien.
+Ce salon
+Tout ELU
+Les autres salons le voient et peuvent venir. À partir de {0} diamants.
+Combien de personnes
+Ouverture
+Maintenant
+Dans {0} min
+Ce que personne ne prend en 2 minutes vous revient.
+Votre boîte chance est dans le salon
+Vous avez eu {0} diamants
+Trop tard cette fois
+{0} parts restantes sur {1}
+Ouverture dans {0}
+Cette boîte est pour les autres du salon
+Cette boîte chance est vide
+{0} a mis {1} diamants dans une boîte chance
+{0} a eu {1} diamants de la boîte chance
+La boîte chance de {0} est fermée. {1} diamants rendus
+Il y a déjà 5 boîtes ici. Attendez qu’une finisse
+La roue n’est pas ouverte
+L’hôte ou un admin peut l’ouvrir.
+Gratuit pour tous. Le gagnant porte la couronne ici 10 minutes.
+Participer gratuitement
+Vous y êtes
+Fermer la roue
+{0} est le super joueur !
+Qui sera le super joueur ? Rejoignez la roue gratuitement
+Il faut au moins 2 personnes
+Gagnant
+Fusée du salon
+Fusée {0}
+Les cadeaux du salon remplissent la fusée. Au décollage, chacun ici reçoit {0} pour un jour.
+Les trois fusées ont décollé aujourd’hui
+Repart chaque jour à minuit en Inde.
+La fusée a décollé ! Chacun ici a reçu {0} pour un jour
+{0} pour tous !
+Infos
+Ici maintenant
+ici maintenant
+Membres
+Niveau
+Chaleur
+ID du salon copié
+Pas encore de règles.
+Touchez une personne pour lui donner une place, la couper ou l’exclure.
+Tous les membres
+Hôte et admins
+vu {0}
+pas vu récemment
+Nommer admin
+Personne trouvé
+Ceux qui touchent Rejoindre dans ce salon en sont membres.
+Mentionner
+Cadeaux ici :
+Couper le chat
+Autoriser le chat
+L’hôte ou un admin a coupé votre chat
+Dites bonjour
+Pas encore de cadeau. Envoyez le premier.
+Pas encore de message. Dites bonjour.
+Vider le chat
+Pour moi
+Pour tous
+Chat vidé sur votre téléphone
+{0} a vidé le chat
+Messages
+Ce salon a maintenant {0} places
+Prenez une place pour jouer des sons
+Attendez un instant avant le prochain son
+Salle vidéo
+Regarder ensemble
+Choisissez une vidéo YouTube. Elle passe pour tous en même temps.
+Les personnes assises choisissent les vidéos.
+Choisir une vidéo
+Ajouter une vidéo
+Ajouté à la file
+Lancement pour tous
+Ouvrir YouTube
+Ouvrez YouTube, touchez Partager sur une vidéo, copiez le lien et collez-le ici.
+Ouvrir sur YouTube
+Lien de la vidéo
+Lire dans le salon
+Vidéo suivante
+Passer à la suivante
+Vidéos en file
+Plus de vidéo en file
+La vidéo suivante démarre seule à la fin.
+Fermer la salle vidéo pour tous ?
+De {0}
+YouTube ne s’est pas chargé. Vérifiez votre connexion
+YouTube n’autorise pas cette vidéo dans d’autres apps
+Ce n’est pas un lien de vidéo YouTube
+{0} a ouvert la salle vidéo
+{0} a fermé la salle vidéo
+{0} a lancé une vidéo
+{0} a ajouté une vidéo
+Une boîte pour tous commence à {0} diamants
+Un moment sur ELU : {0}
+Obtenez d’abord ces sièges en boutique
+Obtenez d’abord ce fond en boutique
+Quittez d’abord votre agence
+Déplacez le palet
+Choisissez une heure
+Choisissez quelqu’un qui n’est pas assis
+Choisissez jusqu’à 20 personnes
+Prenez une place pour choisir les vidéos
+Ce coup n’est pas possible
+La boîte n’est pas encore ouverte
+La salle vidéo est fermée
+La roue est déjà ouverte
+La roue est pleine
+Cette personne n’est pas dans votre agence
+Cette personne n’attend plus
+Cette personne doit accepter elle-même
+Cette agence est pleine
+Cet événement est terminé
+Cette invitation n’existe plus
+Ce n’est pas votre événement
+Ce salon est verrouillé, les autres ne peuvent pas venir pour la boîte
+{0} vidéos au maximum en file
+Vous avez déjà une agence
+Vous avez votre propre agence
+Votre agence n’est pas encore ouverte
+Duel PK
