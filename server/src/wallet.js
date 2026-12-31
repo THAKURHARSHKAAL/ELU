@@ -21,10 +21,16 @@ export function move(userId, currency, delta, kind, note = '') {
 export function sendGift(fromId, toId, giftId, qty, roomId = null) {
   const gift = economy.gifts.find((g) => g.id === giftId);
   if (!gift) throw new AppError('Unknown gift');
-  if (fromId === toId) throw new AppError('You can’t send a gift to yourself');
+  if (gift.off) throw new AppError('This gift isn’t available right now');
   const cost = gift.price * qty;
   return tx(() => {
     const note = `${gift.name} ×${qty}`;
+    // A gift to yourself pays beans like any other, but never counts for rankings, levels, room heat or PK.
+    if (fromId === toId) {
+      move(fromId, 'diamonds', -cost, 'gift_self', note);
+      move(toId, 'beans', Math.floor(cost * economy.giftShare), 'gift_self', note);
+      return { gift, qty, cost };
+    }
     move(fromId, 'diamonds', -cost, 'gift_sent', note);
     move(toId, 'beans', Math.floor(cost * economy.giftShare), 'gift_received', note);
     run('INSERT INTO gifts (from_id, to_id, room_id, cost, gift, qty, created_at) VALUES (?,?,?,?,?,?,?)', fromId, toId, roomId, cost, gift.id, qty, Date.now());
@@ -70,3 +76,6 @@ export const claimDaily = (userId) => tx(() => {
   if (!r.changes) throw new AppError('Already claimed today. Come back tomorrow');
   return move(userId, 'coins', economy.dailyCoins, 'daily', 'Daily reward');
 });
+
+/** Diamonds spent on fun inside a game. They never change what anyone can win. */
+export const spendInGame = (userId, diamonds, note) => move(userId, 'diamonds', -diamonds, 'game_extra', note);

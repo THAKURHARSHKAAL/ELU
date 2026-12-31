@@ -84,3 +84,5 @@ export function Mascot3D({ intro = false }) {
   }, [intro]);
   return flat ? <img className="mascot-flat" src="/mascot.png" alt="" /> : <canvas ref={ref} className="mascot3d" aria-hidden="true" />;
 }
+/** ELU's friends, around the bubble: Mimi, Sunny and Zed. */
+export const Friends = () => <span className="friends-3d" aria-hidden="true">{['mimi', 'zed', 'sunny'].map((x) => <img key={x} className={`f-${x}`} src={`/crew/${x}.webp`} alt="" draggable="false" />)}</span>;

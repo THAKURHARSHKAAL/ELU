@@ -17,7 +17,7 @@ export function LangPill() {
 /** country: only the languages used there. Otherwise all of them. */
 export function LangPick({ country }) {
   const l = useLang(), list = country ? langsOf(country) : LANGS.map(([id]) => id);
-  return <fieldset className="lang-pick"><legend>Language</legend><div>{LANGS.filter(([id]) => list.includes(id)).sort((a, b) => list.indexOf(a[0]) - list.indexOf(b[0])).map(([id, name]) => <button type="button" key={id} aria-pressed={id === l} onClick={() => setLang(id)} translate="no" lang={id}>{name}</button>)}</div></fieldset>;
+  return <fieldset className="lang-pick"><legend>Language</legend><div>{LANGS.filter(([id]) => list.includes(id)).sort((a, b) => list.indexOf(a[0]) - list.indexOf(b[0])).map(([id, name]) => <button type="button" key={id} className={`l-${id}`} aria-pressed={id === l} onClick={() => setLang(id)} translate="no" lang={id}>{name}</button>)}</div></fieldset>;
 }
 
 // ---- App music: on or off for this phone ----

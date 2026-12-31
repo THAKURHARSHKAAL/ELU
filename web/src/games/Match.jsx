@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Star } from 'lucide-react';
-import { COLS, GOALS, ROWS, STAR, beside, hint, newBoard, swap } from '../../../server/src/games/match.js';
-import { fmt } from '../ui.jsx';
+import { COLS, GOALS, MORE, ROWS, STAR, beside, hint, newBoard, swap } from '../../../server/src/games/match.js';
+import { Amount, Go, fmt } from '../ui.jsx';
 import { play } from '../sfx.js';
 import { Hud } from './Arcade.jsx';
 import { Fruit } from './Look.jsx';
@@ -11,9 +11,9 @@ const wait = (ms) => new Promise((ok) => setTimeout(ok, ms));
 const PIECE = [['berry', 'whole'], ['melon', 'cut'], ['kiwi', 'cut'], ['orange', 'whole'], ['plum', 'whole'], ['lemon', 'whole']];
 const NAMES = ['strawberry', 'watermelon', 'kiwi', 'orange', 'plum', 'lemon'];
 
-export function Match({ seed, best, onDone, onQuit }) {
+export function Match({ seed, best, more, onDone, onQuit }) {
   const [g] = useState(() => newBoard(seed)), moves = useRef([]), alive = useRef(true), busy = useRef(false), done = useRef(onDone), press = useRef(null);
-  const [v, setV] = useState({ cells: g.cells, drop: [], pop: new Set(), step: 0 }), [pick, setPick] = useState(null), [move, setMove] = useState(null), [tip, setTip] = useState(null), [score, setScore] = useState(0), [left, setLeft] = useState(g.left), [cheer, setCheer] = useState(null);
+  const [v, setV] = useState({ cells: g.cells, drop: [], pop: new Set(), step: 0 }), [pick, setPick] = useState(null), [move, setMove] = useState(null), [tip, setTip] = useState(null), [score, setScore] = useState(0), [left, setLeft] = useState(g.left), [cheer, setCheer] = useState(null), [ended, setEnded] = useState(false), [saving, setSaving] = useState(false);
   done.current = onDone;
   useEffect(() => { alive.current = true; return () => { alive.current = false; }; }, []);
   useEffect(() => { setTip(null); const t = setTimeout(() => { if (!busy.current && g.left) setTip(hint(g.cells)); }, 6000); return () => clearTimeout(t); }, [v, pick, g]);
@@ -37,7 +37,7 @@ export function Match({ seed, best, onDone, onQuit }) {
     }
     if (r.mixed) { setCheer({ text: 'No moves left. Mixed them up', id: 'mix' }); n++; setV({ cells: r.cells, drop: r.cells.map(() => 1), pop: new Set(), step: n }); await wait(500); }
     busy.current = false;
-    if (!g.left) { await wait(500); if (alive.current) done.current(moves.current); }
+    if (!g.left) { await wait(500); if (!alive.current) return; if (more?.left > 0) setEnded(true); else done.current(moves.current); }
   }
   const tap = (i) => { if (busy.current) return; if (pick === null || pick === i) setPick(pick === i ? null : i); else if (beside(pick, i)) go(pick, i); else setPick(i); };
   const onMove = (e) => {
@@ -62,6 +62,10 @@ export function Match({ seed, best, onDone, onQuit }) {
             <span><Fruit kind={PIECE[k][0]} part={PIECE[k][1]} /></span></button>;
         })}
       </div>
+      {ended && <div className="result"><div><h2>Out of moves</h2><b className="final">{fmt(score)}</b>
+        <Go disabled={saving} onClick={async () => { await more.buy(); g.left += MORE; setLeft(g.left); setEnded(false); }}>{MORE} more moves <Amount kind="diamonds" n={more.price} /></Go>
+        <button className="btn ghost" disabled={saving} onClick={() => { setSaving(true); setEnded(false); done.current(moves.current); }}>See my score</button>
+        <small>Extra moves are for fun and your best score. They don’t earn more coins.</small></div></div>}
       <p className="cheer" role="status">{cheer && <b key={cheer.id}>{cheer.text}</b>}</p>
     </div>
   </>;

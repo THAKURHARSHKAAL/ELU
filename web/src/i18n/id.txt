@@ -329,7 +329,7 @@ Tidak ada koneksi. Periksa internetmu dan coba lagi
 Terjadi kesalahan. Coba lagi
 Terlalu cepat. Tunggu sebentar dan coba lagi
 Ambil kursi untuk bicara
-Tuan rumah membisukan mikrofonmu
+Mikmu dibisukan oleh tuan rumah atau admin
 Kata sandi salah
 {0} tidak cukup
 # F
@@ -346,3 +346,71 @@ Teman adalah orang yang saling mengikuti.
 Kartu itu tidak cocok
 Belum giliranmu
 Avatar berlencana untuk anggota terverifikasi.
+# G
+Untuk siapa?
+Di kursi
+Saya sendiri
+Jumlah
+Hadiah untuk diri sendiri tampil di room, tetapi tidak dihitung untuk peringkat atau PK.
+Ketuk lagi
+Hadiahi diri sendiri
+Jadikan admin room
+Hapus sebagai admin
+Admin room
+Admin room
+Alat admin
+Belum ada admin. Ketuk seseorang di room-mu, lalu Jadikan admin room. Mereka bisa membisukan, mengeluarkan orang, dan memulai PK untukmu.
+Kamu admin di sini. Ketuk seseorang untuk membisukan mik, menurunkan dari kursi, atau mengeluarkan dari room.
+{0} sekarang admin room
+{0} bukan lagi admin room
+Hanya tuan rumah dan admin room yang bisa melakukan ini
+Hanya tuan rumah yang bisa melakukan ini pada admin
+Admin room mengeluarkanmu dari room
+Satu room bisa punya hingga {0} admin
+Laporkan room
+Bagikan di Momen
+Dibagikan di Momen
+Selamat pagi
+Selamat siang
+Selamat malam
+Selamat malam
+Hadiah
+Hadiah 3D baru
+Mawar, mobil, kastel, dan roket
+Lihat hadiah
+Kirim di room mana pun: ke satu orang, ke semua, atau ke diri sendiri.
+Cari room
+Momen terbaru
+Lihat semua
+Foto
+Video
+Room
+Mengunggah…
+Mengecilkan videomu…
+{0} di sini sekarang
+Tulis sesuatu, atau tambahkan foto atau video
+Hingga empat foto dalam satu momen
+Satu video, atau hingga empat foto
+Buka room dulu, lalu kamu bisa membagikannya di sini
+File ini bukan foto yang bisa dibuka ELU
+Ponsel ini tidak bisa membuka video itu
+Video ini terlalu besar. Pilih yang lebih pendek
+Video ini tidak bisa dikecilkan. Pilih yang lebih pendek
+Foto ini terlalu besar
+Main dengan 4 hati
+Langkah habis
+{0} langkah lagi
+Lihat skorku
+Langkah tambahan untuk bersenang-senang dan skor terbaikmu. Tidak menambah koin.
+Berlian hanya untuk main lebih banyak. Berlian tidak bisa dimenangkan, dan tambahan tidak menambah koin.
+Semua tambahan untuk permainan ini sudah dipakai
+Ketuk pemain untuk melempar mawar atau tomat
+Lempar ke
+Hadiah untuk diri sendiri
+Tambahan game
+Ada yang keluar dari room. Pilih lagi
+Hadiah ini sedang tidak tersedia
+Teh
+Kue
+Mahkota
+Jadilah yang pertama memposting.

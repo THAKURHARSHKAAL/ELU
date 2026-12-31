@@ -27,3 +27,5 @@
   .panel { grid-template: 1fr / 220px 1fr; } .panel aside { height: 100dvh; display: flex; flex-direction: column; } .panel aside header { flex-direction: column; gap: 0; padding: 20px 20px 12px; } .panel aside nav { flex: 1; flex-direction: column; justify-content: start; } .panel .leave { position: static; margin: 12px; }
   .panel > main { padding: 26px 30px; } .p-cols { columns: 2; column-gap: 14px; } .p-cols .p-card { break-inside: avoid; }
 }
+.p-title { display: flex; align-items: center; justify-content: space-between; gap: 12px; } .p-title .btn { width: auto; } .p-add { box-shadow: inset 0 0 0 2px var(--deep); } .p-show { display: grid; place-items: center; min-height: 128px; padding: 14px; border-radius: 16px; background: var(--cell); overflow: hidden; } .p-show .room-preview { max-width: 260px; height: 110px; } .p-form.three { grid-template-columns: repeat(3, 1fr); } .p-form input[type=color] { height: 46px; padding: 4px; } .p-form .photo-btn { display: flex; }
+.p-media { display: flex; flex-wrap: wrap; gap: 8px; } .p-media img, .p-media video { height: 130px; max-width: 100%; border-radius: 12px; background: #000; }

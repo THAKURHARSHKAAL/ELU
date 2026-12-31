@@ -5,7 +5,7 @@ import { payWithRazorpay } from '../pay.js';
 import { useApp } from '../store.jsx';
 import { Amount, Empty, Go, Loaded, Page, Sheet, Tabs, UserRow, ago, fmt, money, useLoad, typedId } from '../ui.jsx';
 
-const KIND = { purchase: 'Bought', refund: 'Refund', gift_sent: 'Gift sent', gift_received: 'Gift received', exchange: 'Exchange', withdraw: 'Withdrawal', withdraw_refund: 'Withdrawal returned', seller_in: 'From seller', seller_out: 'Sold', store: 'Store', daily: 'Daily reward', welcome: 'Welcome gift', game_stake: 'Game entry', game_win: 'Game won', game_refund: 'Game cancelled', spin: 'Lucky Spin', spin_win: 'Lucky Spin win', arcade: 'Solo game', pass: 'ELU Pass', admin: 'ELU team' };
+const KIND = { purchase: 'Bought', refund: 'Refund', gift_sent: 'Gift sent', gift_received: 'Gift received', gift_self: 'Gift to myself', game_extra: 'Game extra', exchange: 'Exchange', withdraw: 'Withdrawal', withdraw_refund: 'Withdrawal returned', seller_in: 'From seller', seller_out: 'Sold', store: 'Store', daily: 'Daily reward', welcome: 'Welcome gift', game_stake: 'Game entry', game_win: 'Game won', game_refund: 'Game cancelled', spin: 'Lucky Spin', spin_win: 'Lucky Spin win', arcade: 'Solo game', pass: 'ELU Pass', admin: 'ELU team' };
 
 // Google Play only allows its own billing for digital goods, so the Play build hides other ways to pay.
 const PLAY_BUILD = import.meta.env.VITE_PLAY_BUILD === '1';

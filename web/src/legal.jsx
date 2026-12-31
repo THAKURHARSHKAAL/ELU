@@ -10,7 +10,7 @@ const TEXT = {
     ['Paid badges', 'VIP and the verified badge last for the days shown and don’t renew by themselves. The verified badge doesn’t prove who someone is.'],
   ]],
   privacy: ['Privacy Policy', [
-    ['What we keep', 'Your login ID, name, photo or character, country, gender if you choose to share it, date of birth, posts, chats, gifts and payments.'],
+    ['What we keep', 'Your login ID, name, photo or character, country, gender if you choose to share it, date of birth, posts with their photos and videos, chats, gifts and payments.'],
     ['Who sees it', 'People on ELU see your profile, posts and what you say in rooms. Nobody else sees your date of birth. Private chats are not end-to-end encrypted.'],
     ['Voice', 'Room voice is passed on live. ELU does not record it.'],
     ['Who helps us run ELU', 'Google Firebase for login, LiveKit for voice and Razorpay for payments.'],

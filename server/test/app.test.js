@@ -97,9 +97,9 @@ test('rooms: password, seats, host controls and kick', async () => {
   assert.ok((await ben.emit('room:sit', { seat: 1 })).ok);
   assert.match((await cy.emit('room:sit', { seat: 1 })).error, /already/);
   assert.match((await cy.emit('room:mic', { muted: false })).error, /seat/);
-  assert.equal((await ben.emit('room:kick', { userId: cy.id })).error, 'Only the host can do this');
+  assert.equal((await ben.emit('room:kick', { userId: cy.id })).error, 'Only the host and room admins can do this');
   await ana.emit('room:hostMute', { userId: ben.id, muted: true });
-  assert.match((await ben.emit('room:mic', { muted: false })).error, /host muted/);
+  assert.match((await ben.emit('room:mic', { muted: false })).error, /muted by the host/);
   await ana.emit('room:kick', { userId: cy.id });
   assert.match((await cy.emit('room:join', { roomId, password: 'abc' })).error, /removed you/);
 });

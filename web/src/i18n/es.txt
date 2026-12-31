@@ -329,7 +329,7 @@ Sin conexión. Revisa tu internet e inténtalo de nuevo
 Algo salió mal. Inténtalo de nuevo
 Demasiado rápido. Espera un momento e inténtalo de nuevo
 Toma asiento para hablar
-El anfitrión silenció tu micrófono
+El anfitrión o un admin silenció tu micrófono
 Contraseña incorrecta
 No tienes suficientes {0}
 # F
@@ -346,3 +346,71 @@ Los amigos son personas que se siguen entre sí.
 Esa carta no coincide
 No es tu turno
 Los avatares con insignia son para miembros verificados.
+# G
+¿Para quién es?
+En asientos
+Yo
+Cantidad
+Un regalo para ti se ve en la sala, pero no cuenta para rankings ni PK.
+Toca otra vez
+Regalarme a mí
+Hacer admin de la sala
+Quitar como admin
+Admin de la sala
+Admins de la sala
+Herramientas de admin
+Aún no hay admins. Toca a una persona en tu sala y luego Hacer admin de la sala. Puede silenciar, sacar a gente e iniciar PK por ti.
+Eres admin aquí. Toca a una persona para silenciar su micrófono, bajarla del asiento o sacarla de la sala.
+{0} ahora es admin de la sala
+{0} ya no es admin de la sala
+Solo el anfitrión y los admins de la sala pueden hacer esto
+Solo el anfitrión puede hacer esto con un admin
+Un admin te sacó de la sala
+Una sala puede tener hasta {0} admins
+Denunciar sala
+Compartir en Momentos
+Compartido en Momentos
+Buenos días
+Buenas tardes
+Buenas tardes
+Buenas noches
+Regalos
+Nuevos regalos 3D
+Rosas, coches, castillos y un cohete
+Ver regalos
+Envíalos en cualquier sala: a una persona, a todos o a ti.
+Buscar una sala
+Momentos recientes
+Ver todo
+Foto
+Vídeo
+Sala
+Subiendo…
+Reduciendo tu vídeo…
+{0} aquí ahora
+Escribe algo o añade una foto o un vídeo
+Hasta cuatro fotos en un momento
+Un vídeo o hasta cuatro fotos
+Abre primero una sala y luego podrás compartirla aquí
+Este archivo no es una foto que ELU pueda abrir
+Este teléfono no puede abrir ese vídeo
+Este vídeo es demasiado grande. Elige uno más corto
+No se pudo reducir este vídeo. Elige uno más corto
+Esta foto es demasiado grande
+Jugar con 4 corazones
+Sin movimientos
+{0} movimientos más
+Ver mi puntuación
+Los movimientos extra son por diversión y para tu récord. No dan más monedas.
+Los diamantes solo compran más juego. No puedes ganar diamantes y los extras no dan más monedas.
+Ya usaste todos los extras de esta partida
+Toca a un jugador para lanzarle una rosa o un tomate
+Lanzar a
+Regalo para mí
+Extra de juego
+Alguien salió de la sala. Elige otra vez
+Este regalo no está disponible ahora
+Té
+Pastel
+Corona
+Sé la primera persona en publicar.

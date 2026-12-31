@@ -84,6 +84,10 @@ CREATE INDEX IF NOT EXISTS photos_user ON photos(user_id);
 CREATE TABLE IF NOT EXISTS room_visits (user_id INTEGER NOT NULL, room_id INTEGER NOT NULL, at INTEGER NOT NULL, PRIMARY KEY (user_id, room_id));
 CREATE TABLE IF NOT EXISTS room_members (user_id INTEGER NOT NULL, room_id INTEGER NOT NULL, at INTEGER NOT NULL, PRIMARY KEY (user_id, room_id));
 CREATE INDEX IF NOT EXISTS room_members_room ON room_members(room_id);
+CREATE TABLE IF NOT EXISTS room_admins (room_id INTEGER NOT NULL, user_id INTEGER NOT NULL, PRIMARY KEY (room_id, user_id));
+CREATE TABLE IF NOT EXISTS media (id TEXT PRIMARY KEY, user_id INTEGER NOT NULL, kind TEXT NOT NULL, mime TEXT NOT NULL, data BLOB NOT NULL, size INTEGER NOT NULL, used INTEGER NOT NULL DEFAULT 0, created_at INTEGER NOT NULL);
+CREATE INDEX IF NOT EXISTS media_user ON media(user_id);
+CREATE TABLE IF NOT EXISTS added_items (id TEXT PRIMARY KEY, item TEXT NOT NULL, created_at INTEGER NOT NULL);
 CREATE TABLE IF NOT EXISTS store_edits (item_id TEXT PRIMARY KEY, edit TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS admin_log (id INTEGER PRIMARY KEY, admin_id INTEGER NOT NULL, action TEXT NOT NULL, created_at INTEGER NOT NULL);
 `);
@@ -97,9 +101,9 @@ export const tx = (fn) => db.transaction(fn).immediate();
 
 // Columns added after the first release, so older databases keep working.
 const have = new Set(all("SELECT name FROM pragma_table_info('users')").map((c) => c.name));
-for (const [table, columns] of Object.entries({ rooms: ['photo', 'rules', 'country', 'theme'], gifts: ['gift', 'qty'] })) {
+for (const [table, columns] of Object.entries({ rooms: ['photo', 'rules', 'country', 'theme'], gifts: ['gift', 'qty'], moments: ['media', 'room_id'], arcade: ['boosts'] })) {
   const old = new Set(all('SELECT name FROM pragma_table_info(?)', table).map((c) => c.name));
-  for (const c of columns) if (!old.has(c)) db.exec(`ALTER TABLE ${table} ADD COLUMN ${c} ${c === 'qty' ? 'INTEGER NOT NULL DEFAULT 1' : "TEXT NOT NULL DEFAULT ''"}`);
+  for (const c of columns) if (!old.has(c)) db.exec(`ALTER TABLE ${table} ADD COLUMN ${c} ${{ qty: 'INTEGER NOT NULL DEFAULT 1', boosts: 'INTEGER NOT NULL DEFAULT 0', room_id: 'INTEGER' }[c] || "TEXT NOT NULL DEFAULT ''"}`);
 }
 db.exec('CREATE INDEX IF NOT EXISTS gifts_room ON gifts(room_id, created_at)');
 for (const [name, type] of [['gender', "TEXT NOT NULL DEFAULT ''"], ['invited_by', 'INTEGER'], ['handle', 'TEXT'], ['profession', "TEXT NOT NULL DEFAULT ''"], ['link', "TEXT NOT NULL DEFAULT ''"], ['cover', "TEXT NOT NULL DEFAULT 'aqua'"],

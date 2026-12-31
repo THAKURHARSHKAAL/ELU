@@ -33,6 +33,8 @@ app.use((req, res, next) => {
 app.post('/api/pay/razorpay-webhook', express.raw({ type: '*/*' }), razorpayWebhook);
 app.get('/api/health', (req, res) => res.json({ ok: true }));
 app.use('/api/photos', express.json({ limit: '500kb' }));
+// Videos are big, so only people who are logged in may send them.
+app.use('/api/media', async (req, res, next) => { if (req.method === 'POST') await userFromToken((req.headers.authorization || '').replace(/^Bearer /, '')); next(); }, express.json({ limit: '17mb' }));
 app.use('/api', express.json({ limit: '20kb' }), createRoutes({ io, rooms, games }));
 app.use('/api', (req, res) => res.status(404).json({ error: 'Not found' }));
 

@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { all, one, run, tx, AppError } from '../db.js';
 import { economy } from '../config.js';
-import { move } from '../wallet.js';
+import { move, spendInGame } from '../wallet.js';
 import { progress } from '../pass.js';
 import { getUser, publicUser } from '../auth.js';
 import * as ludo from './ludo.js';
@@ -143,8 +143,16 @@ export function createGames(io) {
     p.missed = 0;
     advance(t);
   }
+  /** Something thrown at another player for fun. Bots can be hit too. It never touches the game itself. */
+  function toss(user, id, { to, what }) {
+    const t = tables.get(id), me = t?.players.find((x) => x.id === user.id && !x.left), x = economy.throws.find((y) => y.id === what);
+    if (!me || t.status === 'waiting') throw new AppError('This game is over');
+    if (!x || to === user.id || !t.players.some((p) => p.id === to && !p.left)) throw new AppError('Pick a player');
+    if (x.price) { spendInGame(user.id, x.price, `${x.name} in ${label(t)}`); io.to(chan(user.id)).emit('me:changed'); }
+    for (const p of t.players) if (!p.bot && !p.left) io.to(chan(p.id)).emit('game:toss', { id: t.id, key: randomUUID(), from: user.id, to, icon: x.icon });
+  }
   return {
-    create, join, leave, action,
+    create, join, leave, action, toss,
     list: () => [...tables.values()].filter((t) => t.status === 'waiting').map(summary),
     resume: (userId) => { const t = tableOf(userId); if (t) push(t); return t?.id || null; },
     /** Offline while waiting: free the chair. During a match the turn timer handles it. */

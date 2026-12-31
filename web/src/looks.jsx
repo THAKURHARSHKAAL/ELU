@@ -1,6 +1,22 @@
 // How things from the store look: frame ornaments, entry banners, chat bubbles and room themes. All drawn for ELU.
 import { Face } from './ui.jsx';
 
+// ---- Things added in the admin panel: two colours and an emoji, turned into styles ----
+const ICONS = new Map();
+const dark = (h) => { const [r, g, b] = [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16)); return r * 0.3 + g * 0.59 + b * 0.11 < 140; };
+export function cssOf({ id, kind, look: l }) {
+  if (!l || ![l.a, l.b].every((c) => /^#[0-9a-f]{6}$/i.test(c)) || !/^[\w-]+$/.test(id)) return '';
+  if (kind === 'frame') return `.${id} { --f: conic-gradient(${l.a}, ${l.b}, ${l.a}, ${l.b}, ${l.a}); }`;
+  if (kind === 'entry') return `.${id} { --e: linear-gradient(100deg, ${l.a}, ${l.b}); }`;
+  if (kind === 'bubble') return `.say.${id}, .log .say.${id} { background: linear-gradient(120deg, ${l.a}, ${l.b}); color: ${dark(l.a) && dark(l.b) ? '#fff' : '#152330'}; box-shadow: inset 0 0 0 1.5px rgb(255 255 255 / .55); }`;
+  return `.th-${id.slice(6)} { --t1: ${l.a}; --t2: ${l.b}; } main.live.th-${id.slice(6)}, .room-preview.th-${id.slice(6)} { background: radial-gradient(90% 40% at 50% 8%, ${l.b}, #0000), linear-gradient(${l.a}, ${l.b} 60%, ${l.a}); }`;
+}
+export function StoreLooks({ items }) {
+  const own = items.filter((x) => x.look);
+  for (const x of own) ICONS.set(x.id, x.look.icon);
+  return own.length ? <style>{own.map(cssOf).join('\n')}</style> : null;
+}
+
 const Crown = ({ a, b, gem }) => <g><path d="M31-4l8 9L50-10 61 5l8-9-3 20H34z" fill={a} stroke={b} strokeWidth="1.8" strokeLinejoin="round" /><path d="M34 12h32v5H34z" fill={b} /><circle cx="50" cy="7" r="3.4" fill={gem} /><circle cx="50" cy="-11" r="2.6" fill={gem} /><circle cx="31" cy="-5" r="2.2" fill={a} /><circle cx="69" cy="-5" r="2.2" fill={a} /></g>;
 const Flower = ({ x, y, s = 1, c, m = '#fff2b8' }) => <g transform={`translate(${x} ${y}) scale(${s})`}>{[0, 72, 144, 216, 288].map((r) => <ellipse key={r} cy="-7" rx="4.6" ry="7" fill={c} transform={`rotate(${r})`} />)}<circle r="3.6" fill={m} /></g>;
 const Star = ({ x, y, s = 1, c = '#fff6cf', d = 0 }) => <path className="twinkle" style={{ animationDelay: `${d}s` }} d={`M${x} ${y - 9 * s}q${1.6 * s} ${7.4 * s} ${9 * s} ${9 * s}q${-7.4 * s} ${1.6 * s} ${-9 * s} ${9 * s}q${-1.6 * s} ${-7.4 * s} ${-9 * s} ${-9 * s}q${7.4 * s} ${-1.6 * s} ${9 * s} ${-9 * s}`} fill={c} stroke="#7b6be0" strokeWidth=".8" />;
@@ -18,14 +34,14 @@ const ORNAMENT = {
   'frame-vip3': <><path d="M20 12C8 2-4 6-10 14c8-2 12 0 14 4-5-1-8 0-10 3 8 0 14 4 22-2z" fill="#d9c8ff" stroke="#8f74ee" strokeWidth="1.4" /><path d="M80 12c12-10 24-6 30 2-8-2-12 0-14 4 5-1 8 0 10 3-8 0-14 4-22-2z" fill="#d9c8ff" stroke="#8f74ee" strokeWidth="1.4" /><Crown a="#cdb6ff" b="#6a4ddb" gem="#8ee9d8" /><Star x={94} y={80} s={0.8} d={0.6} /></>,
   'frame-pass': <g><path d="M34 88l-9 15 10-2 5 8 7-15zM66 88l9 15-10-2-5 8-7-15z" fill="#e5679c" /><path d="M50 80a12 12 0 1 1-8 21l-6 2 2-6a12 12 0 0 1 12-17" fill="#ffd672" stroke="#b97d0a" strokeWidth="1.6" /><path d="M50 85.500l2 4.300 4.700.500-3.500 3.200 1 4.600-4.200-2.300-4.200 2.300 1-4.600-3.500-3.200 4.700-.500z" fill="#fff" /></g>,
 };
-export const Ornament = ({ frame }) => (ORNAMENT[frame] ? <svg className="orn" viewBox="0 0 100 100" aria-hidden="true">{ORNAMENT[frame]}</svg> : null);
+export const Ornament = ({ frame }) => { const i = ICONS.get(frame); return ORNAMENT[frame] || i ? <svg className="orn" viewBox="0 0 100 100" aria-hidden="true" translate="no">{ORNAMENT[frame] || <><text x="-2" y="100" fontSize="30">{i}</text><text x="74" y="22" fontSize="24">{i}</text></>}</svg> : null; };
 
 const HERO = { 'entry-comet': 'leo', 'entry-petals': 'claire', 'entry-popo': 'arjun', 'entry-draco': 'zoya', 'entry-regal': 'rayan', 'entry-nova': 'nova', 'entry-disco': 'jay' };
 /** The strip that slides across a room when someone with an entry effect walks in. */
 export const EntryBanner = ({ id, line, user, still }) => (
   <div className={`entry ${id} ${still ? 'still' : ''}`} role={still ? undefined : 'status'}>
     <span className="bits" aria-hidden="true">{Array.from({ length: 12 }, (_, i) => <i key={i} style={{ '--x': `${(i * 37) % 100}%`, '--d': `${(i * 0.23) % 1.6}s`, '--z': 0.6 + (i % 4) * 0.25 }} />)}</span>
-    <Face avatar={`c:${HERO[id]}`} moving /><span><b translate="no">{user.name}</b><small>{line}</small></span>
+    {ICONS.get(id) ? <i className="entry-icon">{ICONS.get(id)}</i> : <Face avatar={HERO[id] ? `c:${HERO[id]}` : user.avatar} moving />}<span><b translate="no">{user.name}</b><small>{line}</small></span>
   </div>
 );
 /** A small picture of a store item. */

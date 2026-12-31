@@ -92,17 +92,24 @@ export function AppProvider({ children }) {
       s.on('dm', (m) => { if (m.to === uid) play('msg'); });
       s.on('room:state', (state) => setRoom((r) => (r && r.state.id === state.id ? { ...r, state } : r)));
       s.on('room:message', (m) => {
-        setRoom((r) => r && { ...r, chat: [...r.chat, m].slice(-100), gift: m.gift ? m : r.gift });
+        setRoom((r) => r && { ...r, chat: [...r.chat.filter((x) => x.id !== m.id), m].slice(-100), gift: m.gift ? m : r.gift });
         if (m.entry && !meRef.current?.blocked.includes(m.entry.user.id)) welcome(m);
-        if (m.gift) { play('gift'); clearTimeout(giftTimer.current); giftTimer.current = setTimeout(() => setRoom((r) => r && { ...r, gift: null }), 2600); }
+        if (m.gift) {
+          play('gift'); clearTimeout(giftTimer.current);
+          giftTimer.current = setTimeout(() => {
+            setRoom((r) => (r?.gift ? { ...r, gift: { ...r.gift, leaving: true } } : r));
+            giftTimer.current = setTimeout(() => setRoom((r) => r && { ...r, gift: null }), 500);
+          }, 2900);
+        }
       });
       s.on('room:kicked', ({ text }) => { cleared(); say(text, 'error'); });
+      s.on('config:changed', () => refreshConfig().catch(() => {}));
       s.on('games:changed', () => setGamesTick((n) => n + 1));
       s.on('game:state', (g) => { setGame({ ...g, endsAt: Date.now() + (g.deadline - g.now) }); if (g.status === 'done') refreshMe().catch(() => {}); });
       s.on('game:closed', ({ id }) => { setGame((g) => (g?.id === id ? null : g)); refreshMe().catch(() => {}); });
     }).catch((e) => say(e.message, 'error'));
     return () => { gone = true; s?.close(); sock.current = null; cleared(); setGame(null); };
-  }, [uid, emit, joinRoom, cleared, refreshMe, say, welcome]);
+  }, [uid, emit, joinRoom, cleared, refreshMe, refreshConfig, say, welcome]);
 
   useEffect(() => { if (!uid || config?.voice !== true) return; const t = setTimeout(() => voice.warm().catch(() => {}), 2500); return () => clearTimeout(t); }, [uid, config?.voice]);
   // The seat decides whether the microphone may be open.

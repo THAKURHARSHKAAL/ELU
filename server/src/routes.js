@@ -8,7 +8,8 @@ import { buyItem, wear } from './store.js';
 import { itemOf, PREMIUM_THEMES } from './catalog.js';
 import { ownedItems, vipUntils } from './items.js';
 import { buyPass, onReward, passOf, progress } from './pass.js';
-import { arcadeBoard, finishArcade, startArcade } from './games/arcade.js';
+import { addMedia, dropMoment, dropMomentsOf, LIMITS, mediaInfo, mediaPart, momentMedia, useMedia } from './media.js';
+import { arcadeBoard, boostArcade, finishArcade, startArcade } from './games/arcade.js';
 import { checkout, confirmPayment, payProvider } from './payments.js';
 import { voiceEnabled } from './voice.js';
 import { CATEGORIES } from './rooms.js';
@@ -48,6 +49,19 @@ export function createRoutes({ io, rooms, games }) {
     spin: { symbols: SYMBOLS, triple: TRIPLE, pair: PAIR, bets: BETS },
   }));
   r.get('/img/:id', (req, res) => { res.set({ 'Content-Type': 'image/jpeg', 'Cache-Control': 'public, max-age=604800', 'Content-Security-Policy': "default-src 'none'", 'Cross-Origin-Resource-Policy': 'cross-origin' }); res.send(readPhoto(req.params.id)); });
+  // Videos ask for one part at a time, so jumping around in them works.
+  r.get('/media/:id', (req, res) => {
+    const m = mediaInfo(req.params.id), want = /^bytes=(\d*)-(\d*)$/.exec(req.headers.range || '');
+    let from = 0, to = m.size - 1;
+    if (want && (want[1] || want[2])) {
+      from = want[1] ? Number(want[1]) : Math.max(0, m.size - Number(want[2]));
+      to = Math.min(to, want[1] && want[2] ? Number(want[2]) : to, from + 2_000_000 - 1);
+      if (from > to) { res.set('Content-Range', `bytes */${m.size}`); return res.sendStatus(416); }
+      res.status(206).set('Content-Range', `bytes ${from}-${to}/${m.size}`);
+    }
+    res.set({ 'Content-Type': m.mime, 'Accept-Ranges': 'bytes', 'Cache-Control': 'public, max-age=604800', 'Content-Security-Policy': "default-src 'none'", 'Cross-Origin-Resource-Policy': 'cross-origin' });
+    res.end(mediaPart(m.id, from, to - from + 1));
+  });
   const loginLimit = rateLimit(20, 60_000, (req) => req.ip);
   r.post('/auth/firebase', loginLimit, async (req, res) => res.json(await loginWithFirebase(parse({ idToken: z.string().max(5000) }, req.body).idToken)));
   r.post('/auth/dev', loginLimit, async (req, res) => res.json(await loginDev(parse({ name: text(24, 'Name') }, req.body).name)));
@@ -67,6 +81,7 @@ export function createRoutes({ io, rooms, games }) {
     };
   };
   r.post('/photos', rateLimit(15, 600_000, (req) => `photo:${req.user.id}`), (req, res) => res.json({ id: addPhoto(req.user.id, req.body?.data) }));
+  r.post('/media', rateLimit(20, 600_000, (req) => `media:${req.user.id}`), (req, res) => { if (!req.user.onboarded) throw new AppError('Finish your profile first', 403); res.json(addMedia(req.user.id, req.body?.data)); });
   r.get('/me', (req, res) => res.json(me(req.user.id)));
   r.put('/me', (req, res) => {
     const b = parse({ name: text(24, 'Name'), avatar: text(40, 'Avatar'), bio: z.string().trim().max(160).default(''), country: z.string().trim().max(40).default(''), birthdate: z.iso.date('Enter your date of birth').optional(),
@@ -104,14 +119,13 @@ export function createRoutes({ io, rooms, games }) {
   });
   r.delete('/me', (req, res) => {
     const id = req.user.id;
-    rooms.leave(id); leaveFamily(id); endCouples(id); removePhotos(id);
+    rooms.leave(id); leaveFamily(id); endCouples(id); removePhotos(id); dropMomentsOf(id); run('DELETE FROM media WHERE user_id = ? AND used = 0', id); run('DELETE FROM room_admins WHERE user_id = ?', id);
     for (const x of all('SELECT id FROM rooms WHERE host_id = ? AND closed = 0', id)) rooms.close(x.id);
     tx(() => {
       // Money records stay for accounting; everything personal goes.
       run(`UPDATE users SET deleted = 1, auth_uid = 'deleted:' || id, name = 'Deleted user', avatar = '👤', bio = '', country = '', birthdate = NULL, handle = NULL, profession = '', link = '', cover = 'aqua', gender = '', verified_until = 0, frame = NULL, entry = NULL, bubble = NULL WHERE id = ?`, id);
       for (const t of ['pass', 'pass_daily', 'pass_rewards', 'arcade']) run(`DELETE FROM ${t} WHERE user_id = ?`, id);
       run('DELETE FROM moment_likes WHERE user_id = ? OR moment_id IN (SELECT id FROM moments WHERE user_id = ?)', id, id);
-      run('DELETE FROM moments WHERE user_id = ?', id);
       run('DELETE FROM messages WHERE from_id = ? OR to_id = ?', id, id);
       run('DELETE FROM follows WHERE user_id = ? OR target_id = ?', id, id);
       run('DELETE FROM blocks WHERE user_id = ? OR target_id = ?', id, id);
@@ -193,7 +207,7 @@ export function createRoutes({ io, rooms, games }) {
   r.get('/rooms/suggested', (req, res) => res.json(rooms.suggested(req.user.id)));
   r.get('/home', (req, res) => {
     const top = all("SELECT user_id, SUM(ABS(delta)) AS score FROM ledger WHERE kind = 'gift_sent' AND created_at > ? GROUP BY user_id ORDER BY score DESC LIMIT 3", Date.now() - 7 * 864e5);
-    res.json({ ...rooms.home(req.user.id), top: top.map((x) => ({ user: publicUser(getUser(x.user_id)), score: x.score })), couple: topCouples(1)[0] || null, families: topFamilies(3) });
+    res.json({ ...rooms.home(req.user.id), top: top.map((x) => ({ user: publicUser(getUser(x.user_id)), score: x.score })), moments: moments("m.media != ''", req.user.id).slice(0, 10), couple: topCouples(1)[0] || null, families: topFamilies(3) });
   });
   r.post('/rooms', (req, res) => {
     const b = parse({ title: text(ROOM_NAME, 'Room name'), category: z.enum(CATEGORIES).default('chat'), emoji: text(16, 'Icon').default('💬'),
@@ -238,12 +252,19 @@ export function createRoutes({ io, rooms, games }) {
   const moments = (where, meId, ...args) => all(`SELECT m.*, (SELECT COUNT(*) FROM moment_likes l WHERE l.moment_id = m.id) AS likes,
       EXISTS (SELECT 1 FROM moment_likes l WHERE l.moment_id = m.id AND l.user_id = ?) AS liked
       FROM moments m WHERE ${where} AND m.user_id NOT IN (SELECT target_id FROM blocks WHERE user_id = ?) ORDER BY m.id DESC LIMIT 50`, meId, ...args, meId)
-    .map((m) => ({ id: m.id, text: m.text, at: m.created_at, likes: m.likes, liked: !!m.liked, user: publicUser(getUser(m.user_id)) }));
+    .map((m) => ({ id: m.id, text: m.text, media: momentMedia(m), room: m.room_id ? rooms.brief(m.room_id) : null, at: m.created_at, likes: m.likes, liked: !!m.liked, user: publicUser(getUser(m.user_id)) }));
   r.get('/moments', (req, res) => res.json(req.query.following
     ? moments('m.user_id IN (SELECT target_id FROM follows WHERE user_id = ?)', req.user.id, req.user.id)
     : moments('1 = 1', req.user.id)));
   r.post('/moments', rateLimit(10, 60_000, (req) => `moment:${req.user.id}`), (req, res) => {
-    run('INSERT INTO moments (user_id, text, created_at) VALUES (?,?,?)', req.user.id, parse({ text: text(500, 'Text') }, req.body).text, Date.now());
+    const b = parse({ text: z.string().trim().max(500, 'Text is too long').default(''), media: z.array(z.string().max(40)).max(LIMITS.photos, `Pick up to ${LIMITS.photos} photos`).default([]), roomId: z.number().int().optional() }, req.body);
+    if (!b.text && !b.media.length && !b.roomId) throw new AppError('Write something, or add a photo or video');
+    if (b.roomId && !rooms.brief(b.roomId)) throw new AppError('This room is closed', 404);
+    tx(() => {
+      const media = useMedia(req.user.id, [...new Set(b.media)]);
+      if (media.length > 1 && media.some((m) => m.kind === 'video')) throw new AppError('One video, or up to four photos');
+      run('INSERT INTO moments (user_id, text, media, room_id, created_at) VALUES (?,?,?,?,?)', req.user.id, b.text, media.length ? JSON.stringify(media) : '', b.roomId || null, Date.now());
+    });
     progress(req.user.id, 'moment');
     res.json({ ok: true });
   });
@@ -255,7 +276,7 @@ export function createRoutes({ io, rooms, games }) {
   });
   r.delete('/moments/:id', (req, res) => {
     const id = Number(req.params.id);
-    if (run('DELETE FROM moments WHERE id = ? AND user_id = ?', id, req.user.id).changes) run('DELETE FROM moment_likes WHERE moment_id = ?', id);
+    if (one('SELECT 1 FROM moments WHERE id = ? AND user_id = ?', id, req.user.id)) dropMoment(id);
     res.json({ ok: true });
   });
 
@@ -315,6 +336,7 @@ export function createRoutes({ io, rooms, games }) {
   r.get('/games', (req, res) => res.json(games.list()));
   r.get('/arcade/:type', (req, res) => res.json(arcadeBoard(req.user.id, req.params.type)));
   r.post('/arcade/start', rateLimit(20, 60_000, (req) => `arcade:${req.user.id}`), (req, res) => res.json(startArcade(req.user.id, parse({ type: z.string() }, req.body).type)));
+  r.post('/arcade/boost', (req, res) => { const b = boostArcade(req.user.id, parse({ id: z.string().max(60) }, req.body).id); res.json({ ...b, me: me(req.user.id) }); });
   r.post('/arcade/finish', (req, res) => { const b = parse({ id: z.string().max(60), moves: z.array(z.array(z.number())).max(600) }, req.body); res.json(finishArcade(req.user.id, b.id, b.moves)); });
   r.post('/games/spin', (req, res) => res.json(spin(req.user.id, parse({ bet: posInt('a bet') }, req.body).bet)));
 

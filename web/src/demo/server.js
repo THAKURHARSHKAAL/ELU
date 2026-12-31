@@ -7,6 +7,8 @@ import { move } from '../../../server/src/wallet.js';
 import { createRooms } from '../../../server/src/rooms.js';
 import { createGames } from '../../../server/src/games/index.js';
 import { createRoutes } from '../../../server/src/routes.js';
+import { addMedia, useMedia } from '../../../server/src/media.js';
+import { keepLocal } from '../media.js';
 import { connect } from '../../../server/src/sockets.js';
 
 const copy = (x) => (x === undefined ? undefined : JSON.parse(JSON.stringify(x)));
@@ -46,7 +48,11 @@ export async function request(method, path, body, token) {
   if (!res.sent) throw new Error('Not found');
   if (url.pathname === '/config') out.voice = 'demo';
   // In the demo you are the admin, so the panel can be tried. A real server checks who you are.
-  if (url.pathname === '/auth/dev') sql("UPDATE users SET role = 'admin' WHERE id = ?", (await userFromToken(out.token)).id);
+  // You also start with play diamonds, to try gifts and games.
+  if (url.pathname === '/auth/dev') {
+    const u = await userFromToken(out.token); sql("UPDATE users SET role = 'admin' WHERE id = ?", u.id);
+    if (!one("SELECT 1 AS x FROM ledger WHERE user_id = ? AND note = 'Demo'", u.id)) { move(u.id, 'diamonds', 50000, 'admin', 'Demo'); if (out.user) out.user.diamonds = 50000; if (out.me) out.me.diamonds = 50000; }
+  }
   const dm = method === 'POST' && /^\/chats\/(\d+)$/.exec(url.pathname);
   if (dm) reply(Number(dm[1]), token);
   if (method === 'POST' && url.pathname === '/cp/ask') sayYes(token);
@@ -60,7 +66,7 @@ export async function openSocket(token) {
   const listeners = new Map();
   const fire = (e, d) => { for (const fn of [...(listeners.get(e) || [])]) fn(copy(d)); };
   const s = serverSocket(id, (e, d) => setTimeout(() => fire(e, d)));
-  const emit = (e, d, cb) => s.handlers[e]?.(copy(d), (r) => { setTimeout(() => cb?.(null, copy(r))); if (e === 'room:join' && r.ok) walkIn(d.roomId); if (e === 'room:gift' && r.ok) thank(d.toId); });
+  const emit = (e, d, cb) => s.handlers[e]?.(copy(d), (r) => { setTimeout(() => cb?.(null, copy(r))); if (e === 'room:join' && r.ok) walkIn(d.roomId, id); if (e === 'room:gift' && r.ok) thank(d.toIds, id); });
   setTimeout(() => fire('connect'));
   return {
     on: (e, fn) => { if (!listeners.has(e)) listeners.set(e, new Set()); listeners.get(e).add(fn); },
@@ -72,7 +78,7 @@ export async function openSocket(token) {
 // ---- Demo friends, so the app isn't empty ----
 const friends = [];
 for (const [name, avatar, text, country] of [['Riya', 'c:ella', 'Chai and music tonight?', 'India'], ['Kabir', 'c:kabir', 'Who wants a Ludo match?', 'India'], ['Meera', 'c:meera', 'First day on ELU!', 'India'],
-  ['Dewi', 'c:sana', 'Karaoke later?', 'Indonesia'], ['Omar', 'c:rayan', 'Good evening all', 'Egypt'], ['Lina', 'c:zoya', 'New here, say hi', 'Egypt'], ['Joao', 'c:malik', 'Dominoes, anyone?', 'Brazil']]) {
+  ['Dewi', 'c:sana', 'Karaoke later?', 'Indonesia'], ['Omar', 'c:rayan', 'Good evening all', 'Egypt'], ['Lina', 'c:zoya', 'New here, say hi', 'Egypt'], ['Joao', 'c:malik', 'Dominoes, anyone?', 'Brazil'], ['Aarav', 'c:arjun', 'New voice room soon', 'India'], ['Sofia', 'c:claire', 'Hola from Madrid', 'Spain']]) {
   const { token } = await loginDev(`${name} (demo)`), { id } = await userFromToken(token);
   sql("UPDATE users SET onboarded = 1, avatar = ?, bio = 'Demo friend, not a real person', country = ? WHERE id = ?", avatar, country, id);
   sql('INSERT INTO moments (user_id, text, created_at) VALUES (?,?,?)', id, text, Date.now() - 36e5);
@@ -87,7 +93,7 @@ sql("UPDATE users SET vip3_until = ?, frame = 'frame-vip3', entry = 'entry-nova'
 for (const [i, item] of [[1, 'frame-ember'], [2, 'frame-petal'], [3, 'frame-wave'], [4, 'frame-star']]) { sql('INSERT INTO owned_items (user_id, item_id, until) VALUES (?,?,?)', friends[i].id, item, MONTH); sql('UPDATE users SET frame = ? WHERE id = ?', item, friends[i].id); }
 for (const [i, a, b] of [[0, 420, 1310], [1, 780, 960], [2, 350, 1740], [3, 610, 880]]) for (const [type, score] of [['slash', a], ['match', b]]) sql('INSERT INTO arcade (id, user_id, type, seed, score, created_at) VALUES (?,?,?,1,?,?)', crypto.randomUUID(), friends[i].id, type, score, Date.now());
 const act = (f, event, data = {}) => new Promise((ok) => f.socket.handlers[event](data, ok));
-const [riya, kabir, meera, dewi, omar, lina, joao] = friends;
+const [riya, kabir, meera, dewi, omar, lina, joao, aarav, sofia] = friends;
 const roomId = rooms.create(getUser(riya.id), { title: 'Demo room', category: 'music', emoji: '🎵', theme: 'berry', rules: 'A demo room. Say hi and send a gift.' });
 for (const f of [riya, kabir, meera]) await act(f, 'room:join', { roomId });
 for (const [host, title, category, emoji, guests, theme, rules] of [[dewi, 'Demo karaoke', 'karaoke', '🎤', [], 'dusk', 'One song each, then pass the mic.'], [omar, 'Demo late night chat', 'chat', '🌙', [lina], 'night', 'Quiet talks only.'], [joao, 'Demo game table', 'games', '🎮', [], 'forest', 'Ludo and dominoes all day.']]) {
@@ -109,6 +115,16 @@ await as(kabir, 'POST', '/family/create', { name: 'Demo Gamers', emoji: '🎮' }
 await as(kabir, 'POST', '/cp/ask', { userId: meera.id }); await as(meera, 'POST', '/cp/ask', { userId: kabir.id });
 await act(kabir, 'room:gift', { toId: meera.id, giftId: 'ring', qty: 1 });
 
+// Two moments with pictures, and one that shares a room.
+const PICS = import.meta.glob('./*.jpg', { eager: true, query: '?url', import: 'default' });
+async function postPic(f, file, text) {
+  const blob = await (await fetch(PICS[`./${file}.jpg`])).blob(), data = await new Promise((ok) => { const r = new FileReader(); r.onload = () => ok(r.result.split(',')[1]); r.readAsDataURL(blob); });
+  const m = addMedia(f.id, data); keepLocal(m.id, PICS[`./${file}.jpg`]);
+  sql('INSERT INTO moments (user_id, text, media, created_at) VALUES (?,?,?,?)', f.id, text, JSON.stringify(useMedia(f.id, [m.id])), Date.now() - 6e5);
+}
+await postPic(meera, 'cake', 'Birthday cake is ready 🎂'); await postPic(riya, 'chai', 'Chai break. Who’s in?');
+sql('INSERT INTO moments (user_id, text, room_id, created_at) VALUES (?,?,?,?)', kabir.id, 'We’re live, come and sing', roomId, Date.now() - 3e5);
+
 function later(fn) { setTimeout(() => fn().catch(() => {}), 1200); }
 async function sayYes(token) {
   const me = await userFromToken(token);
@@ -120,8 +136,17 @@ async function welcome(family, token) {
 }
 /** Lina walks into the first room you open, so you can see an entry effect. */
 let walked = false;
-function walkIn(id) { if (walked || id !== roomId) return; walked = true; setTimeout(() => act(lina, 'room:join', { roomId: id }).then(() => act(lina, 'room:chat', { text: 'Hello everyone! 👋' })), 3500); }
-function thank(id) { const f = friends.find((x) => x.id === id); if (f) later(() => act(f, 'room:chat', { text: 'Wow, thank you! 🎉' })); }
+function walkIn(id, uid) {
+  const r = one('SELECT host_id FROM rooms WHERE id = ?', id);
+  // Friends come to your own room, so you can try being the host.
+  if (r.host_id === uid) for (const [i, f] of [aarav, sofia].entries()) setTimeout(async () => { if (rooms.roomOf(uid) !== id || rooms.roomOf(f.id) === id) return; await act(f, 'room:join', { roomId: id }); await act(f, 'room:sit', { seat: i + 1 }); if (!i) await act(f, 'room:chat', { text: 'Nice room! 👋' }); }, 1500 + i * 1500);
+  if (walked || id !== roomId) return; walked = true;
+  // Riya makes you an admin of the demo room, so you can try that too.
+  setTimeout(() => { if (rooms.roomOf(uid) === id) act(riya, 'room:admin', { userId: uid, on: true }); }, 9000);
+  setTimeout(() => act(lina, 'room:join', { roomId: id }).then(() => act(lina, 'room:chat', { text: 'Hello everyone! 👋' })), 3500);
+}
+let thanked = 0;
+function thank(ids = [], from) { const f = friends.find((x) => ids.includes(x.id) && x.id !== from); if (f && Date.now() - thanked > 8000) { thanked = Date.now(); later(() => act(f, 'room:chat', { text: 'Wow, thank you! 🎉' })); } }
 async function reply(id, token) {
   if (!friends.some((f) => f.id === id)) return;
   const me = await userFromToken(token);

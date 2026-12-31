@@ -329,7 +329,7 @@ Sem conexão. Verifique sua internet e tente de novo
 Algo deu errado. Tente de novo
 Rápido demais. Espere um pouco e tente de novo
 Sente-se para falar
-O anfitrião silenciou seu microfone
+Seu microfone foi silenciado pelo anfitrião ou por um admin
 Senha errada
 Você não tem {0} suficientes
 # F
@@ -346,3 +346,71 @@ Amigos são pessoas que seguem uma à outra.
 Essa carta não combina
 Não é a sua vez
 Avatares com selo são para membros verificados.
+# G
+Quem vai receber?
+Nos assentos
+Eu
+Quantidade
+Um presente para você aparece na sala, mas não conta para rankings nem PK.
+Toque de novo
+Presentear a mim
+Tornar admin da sala
+Remover como admin
+Admin da sala
+Admins da sala
+Ferramentas de admin
+Ainda não há admins. Toque em uma pessoa na sua sala e depois em Tornar admin da sala. Ela pode silenciar, remover pessoas e iniciar PK por você.
+Você é admin aqui. Toque em uma pessoa para silenciar o microfone, tirar do assento ou remover da sala.
+{0} agora é admin da sala
+{0} não é mais admin da sala
+Só o anfitrião e os admins da sala podem fazer isso
+Só o anfitrião pode fazer isso com um admin
+Um admin removeu você da sala
+Uma sala pode ter até {0} admins
+Denunciar sala
+Compartilhar nos Momentos
+Compartilhado nos Momentos
+Bom dia
+Boa tarde
+Boa noite
+Boa noite
+Presentes
+Novos presentes 3D
+Rosas, carros, castelos e um foguete
+Ver presentes
+Envie em qualquer sala: para uma pessoa, para todos ou para você.
+Encontrar uma sala
+Momentos recentes
+Ver tudo
+Foto
+Vídeo
+Sala
+Enviando…
+Diminuindo o seu vídeo…
+{0} aqui agora
+Escreva algo ou adicione uma foto ou um vídeo
+Até quatro fotos em um momento
+Um vídeo ou até quatro fotos
+Abra uma sala primeiro, depois você pode compartilhar aqui
+Este arquivo não é uma foto que o ELU consiga abrir
+Este celular não consegue abrir esse vídeo
+Este vídeo é grande demais. Escolha um mais curto
+Não foi possível diminuir este vídeo. Escolha um mais curto
+Esta foto é grande demais
+Jogar com 4 corações
+Sem jogadas
+Mais {0} jogadas
+Ver minha pontuação
+Jogadas extras são para diversão e para o seu recorde. Não rendem mais moedas.
+Diamantes só compram mais jogo. Não dá para ganhar diamantes, e extras não rendem mais moedas.
+Você já usou todos os extras desta partida
+Toque em um jogador para jogar uma rosa ou um tomate
+Jogar em
+Presente para mim
+Extra de jogo
+Alguém saiu da sala. Escolha de novo
+Este presente não está disponível agora
+Chá
+Bolo
+Coroa
+Seja a primeira pessoa a publicar.

@@ -21,10 +21,10 @@ function kids(c) {
 // The router's links are drawn by its own code, so their text is translated here.
 const ours = (type) => typeof type === 'string' || type === Fragment || type?.displayName === 'Link' || type?.displayName === 'NavLink';
 function fix(type, p) {
-  if (getLang() === 'en' || !ours(type) || !p || type === 'bdi' || type === 'textarea' || type === 'style' || p.translate === 'no') return p;
+  if (getLang() === 'en' || !ours(type) || !p || type === 'bdi' || type === 'style' || p.translate === 'no') return p;
   const q = { ...p };
   if (type === 'option' && q.value === undefined && plain(q.children)) q.value = q.children; // the value stays English
-  if ('children' in q) q.children = kids(q.children);
+  if ('children' in q && type !== 'textarea') q.children = kids(q.children);
   if (type !== Fragment) for (const a of ATTRS) if (typeof q[a] === 'string') q[a] = tr(q[a]);
   return q;
 }

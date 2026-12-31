@@ -9,7 +9,7 @@ import { Legal } from '../legal.jsx';
 import { PEOPLE, character } from '../characters.js';
 import { Person3D } from '../Person3D.jsx';
 import { COUNTRIES, POPULAR, flag } from '../countries.js';
-import { Mascot3D } from '../Mascot3D.jsx';
+import { Friends, Mascot3D } from '../Mascot3D.jsx';
 import { LangPick, LangPill, MusicPill } from '../Extras.jsx';
 import { getLang, langChosen, langsOf, setLang, tr } from '../i18n/index.js';
 import { play } from '../sfx.js';
@@ -35,7 +35,7 @@ export function Login() {
     <main className="welcome">
       <div className="corner"><LangPill />{TEST_BUILD && <button className="pill" onClick={() => choose(null)}>Change demo or server</button>}<MusicPill /></div>
       <h1>ELU</h1><p>Voice rooms, games and new friends.</p>
-      <div className="stage"><Mascot3D /></div>
+      <div className="stage"><Friends /><Mascot3D /></div>
       <div className="stack glass">
         {mode === 'phone' ? (sent ? <>
           <label>Code sent to {full}<input className="otp" inputMode="numeric" autoComplete="one-time-code" maxLength="6" value={code} onChange={(e) => setCode(e.target.value.replace(/\D/g, ''))} autoFocus /></label>

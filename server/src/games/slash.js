@@ -24,18 +24,18 @@ export function flights(seed) {
 }
 export const place = (f, t) => { const d = t - f.t0; return { x: f.x + f.vx * d, y: TALL + 0.1 + f.vy * d + (GRAVITY * d * d) / 2 }; };
 
-/** Adds up a run. cuts = [[flight number, time, swipe number], …]. Returns null if it couldn't have happened. */
-export function tally(seed, cuts) {
+/** Adds up a run. extra = hearts bought for this run; `free` is the score without them, which is what coins are paid for. cuts = [[flight number, time, swipe number], …]. Returns null if it couldn't have happened. */
+export function tally(seed, cuts, extra = 0) {
   const list = flights(seed), seen = new Set();
-  let score = 0, hearts = HEARTS, fruit = 0, combo = 0, last = 0, run = 0, swipe = -1, from = 0;
+  let score = 0, free = null, hearts = HEARTS + extra, fruit = 0, combo = 0, last = 0, run = 0, swipe = -1, from = 0;
   for (const [i, t, s] of cuts) {
     const f = list[i];
     if (!f || seen.has(i) || !(t >= last) || t < f.t0 || t > f.end || t > ROUND || hearts === 0 || !Number.isInteger(s) || s < swipe) return null;
     seen.add(i); last = t;
-    if (f.kind === 'cloud') { hearts--; run = 0; swipe = s; from = -1e9; continue; }
+    if (f.kind === 'cloud') { hearts--; if (hearts === extra) free ??= score; run = 0; swipe = s; from = -1e9; continue; }
     if (s === swipe && t - from <= COMBO_MS) run++; else run = 1;
     swipe = s; from = t; fruit++; combo = Math.max(combo, run);
     score += (f.kind === 'gold' ? GOLD : POINTS) + (run >= 3 ? POINTS * (run - 2) : 0);
   }
-  return { score, hearts, fruit, combo, last };
+  return { score, free: free ?? score, hearts, fruit, combo, last };
 }

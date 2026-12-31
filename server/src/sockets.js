@@ -31,6 +31,7 @@ export function connect(socket, { io, rooms, games }) {
   handle('game:join', (u, d) => games.join(u, d.id));
   handle('game:leave', (u, d) => games.leave(u.id, d.id));
   handle('game:act', (u, d) => games.action(u.id, d.id, d.action || {}));
+  handle('game:toss', (u, d) => games.toss(u, d.id, d));
   handle('game:resume', (u) => games.resume(u.id));
   socket.on('disconnect', () => {
     rooms.disconnect(socket, uid);

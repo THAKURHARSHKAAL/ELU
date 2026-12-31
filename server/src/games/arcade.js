@@ -4,7 +4,7 @@ import { all, one, run, tx, AppError } from '../db.js';
 import { economy, today } from '../config.js';
 import { getUser, publicUser } from '../auth.js';
 import { hiddenFrom } from '../discover.js';
-import { move } from '../wallet.js';
+import { move, spendInGame } from '../wallet.js';
 import { progress } from '../pass.js';
 import * as slash from './slash.js';
 import * as match from './match.js';
@@ -12,7 +12,7 @@ import * as match from './match.js';
 // need: the least time a run like this takes. coins: free coins for a score.
 const RULES = {
   slash: { tally: slash.tally, need: (r) => r.last, coins: (s) => Math.min(60, Math.floor(s / 15)) },
-  match: { tally: match.tally, need: (r) => (match.MOVES - r.left) * 300, coins: (s) => Math.min(60, Math.floor(s / 40)) },
+  match: { tally: match.tally, need: (r) => r.used * 300, coins: (s) => Math.min(60, Math.floor(s / 40)) },
 };
 const MAX_MS = 30 * 60_000, WEEK = 7 * 864e5;
 const rulesOf = (type) => { if (!Object.hasOwn(RULES, type)) throw new AppError('Unknown game', 404); return RULES[type]; };
@@ -24,18 +24,27 @@ export function startArcade(userId, type) {
   run('INSERT INTO arcade (id, user_id, type, seed, created_at) VALUES (?,?,?,?,?)', id, userId, type, seed, Date.now());
   return { id, seed };
 }
+/** One more heart or five more moves, for this run only. Coins are still paid for the free part alone, so diamonds can't earn anything. */
+export const boostArcade = (userId, id) => tx(() => {
+  const g = one('SELECT * FROM arcade WHERE id = ? AND user_id = ? AND score IS NULL', id, userId), b = g && economy.boosts[g.type];
+  if (!g) throw new AppError('This game is over', 404);
+  if (g.boosts >= b.max) throw new AppError('You’ve used all the extras for this run');
+  spendInGame(userId, b.price, { slash: 'Extra heart, Fruit Slash', match: 'More moves, Fruit Match' }[g.type]);
+  run('UPDATE arcade SET boosts = boosts + 1 WHERE id = ?', id);
+  return { boosts: g.boosts + 1 };
+});
 const paidToday = (userId) => one("SELECT COALESCE(SUM(delta), 0) AS n FROM ledger WHERE user_id = ? AND kind = 'arcade' AND created_at >= ?", userId, Date.parse(`${today()}T00:00:00+05:30`)).n;
 const best = (userId, type) => one('SELECT MAX(score) AS n FROM arcade WHERE user_id = ? AND type = ?', userId, type).n || 0;
 
 export function finishArcade(userId, id, moves) {
   const g = one('SELECT * FROM arcade WHERE id = ? AND user_id = ? AND score IS NULL', id, userId);
   if (!g) throw new AppError('This game is over', 404);
-  const rules = RULES[g.type], r = rules.tally(g.seed, moves), took = Date.now() - g.created_at;
+  const rules = RULES[g.type], r = rules.tally(g.seed, moves, g.boosts), took = Date.now() - g.created_at;
   if (!r || took > MAX_MS || took + 1500 < rules.need(r)) { run('DELETE FROM arcade WHERE id = ?', id); throw new AppError('This score couldn’t be checked, so it wasn’t saved'); }
   const before = best(userId, g.type);
   const coins = tx(() => {
     run('UPDATE arcade SET score = ? WHERE id = ?', r.score, id);
-    const n = Math.min(rules.coins(r.score), Math.max(0, economy.arcadeDaily - paidToday(userId)));
+    const n = Math.min(rules.coins(r.free), Math.max(0, economy.arcadeDaily - paidToday(userId)));
     if (n) move(userId, 'coins', n, 'arcade', { slash: 'Fruit Slash', match: 'Fruit Match' }[g.type]);
     return n;
   });

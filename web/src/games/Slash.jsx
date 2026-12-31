@@ -7,8 +7,8 @@ import { play } from '../sfx.js';
 import { tr } from '../i18n/index.js';
 import { Hud } from './Arcade.jsx';
 
-export function Slash({ seed, best, onDone, onQuit }) {
-  const ref = useRef(null), done = useRef(onDone), [hud, setHud] = useState({ score: 0, hearts: HEARTS, left: ROUND / 1000 });
+export function Slash({ seed, best, extra = 0, onDone, onQuit }) {
+  const ref = useRef(null), done = useRef(onDone), [hud, setHud] = useState({ score: 0, hearts: HEARTS + extra, left: ROUND / 1000 });
   done.current = onDone;
   useEffect(() => {
     const c = ref.current, x = c.getContext('2d'), art = sprites(), list = flights(seed), began = performance.now();
@@ -24,7 +24,7 @@ export function Slash({ seed, best, onDone, onQuit }) {
     function slice(f, p, ang, t) {
       const at = Math.min(f.end, Math.max(f.t0, t, cuts.at(-1)?.[1] || 0));
       cuts.push([f.i, at, swipe]); cut.add(f.i);
-      const r = tally(seed, cuts), before = tally(seed, cuts.slice(0, -1));
+      const r = tally(seed, cuts, extra), before = tally(seed, cuts.slice(0, -1), extra);
       setHud((h) => ({ ...h, score: r.score, hearts: r.hearts }));
       if (f.kind === 'cloud') {
         play('thunder'); flash = 1; shake = calm ? 0 : 1; word(tr('Storm!'), p.x, p.y, '#ffd94a', true);
@@ -92,9 +92,9 @@ export function Slash({ seed, best, onDone, onQuit }) {
     c.addEventListener('pointerdown', onDown); c.addEventListener('pointermove', onMove); addEventListener('pointerup', onUp); addEventListener('pointercancel', onUp);
     raf = requestAnimationFrame(draw);
     return () => { cancelAnimationFrame(raf); over = true; removeEventListener('resize', size); removeEventListener('pointerup', onUp); removeEventListener('pointercancel', onUp); c.removeEventListener('pointerdown', onDown); c.removeEventListener('pointermove', onMove); };
-  }, [seed]);
+  }, [seed, extra]);
   return <>
-    <Hud onQuit={onQuit}><span className="hud-score"><b>{fmt(hud.score)}</b><small>Best {fmt(Math.max(best, hud.score))}</small></span><span className="hearts" role="img" aria-label={`${hud.hearts} of ${HEARTS} chances left`}>{Array.from({ length: HEARTS }, (_, i) => <Heart key={i} size={22} className={i < hud.hearts ? 'on' : ''} />)}</span><b className={`clock ${hud.left <= 10 ? 'low' : ''}`}>{hud.left}</b></Hud>
+    <Hud onQuit={onQuit}><span className="hud-score"><b>{fmt(hud.score)}</b><small>Best {fmt(Math.max(best, hud.score))}</small></span><span className="hearts" role="img" aria-label={`${hud.hearts} of ${HEARTS + extra} chances left`}>{Array.from({ length: HEARTS + extra }, (_, i) => <Heart key={i} size={22} className={i < hud.hearts ? 'on' : ''} />)}</span><b className={`clock ${hud.left <= 10 ? 'low' : ''}`}>{hud.left}</b></Hud>
     <canvas ref={ref} className="field" aria-label="Fruit Slash. Swipe across the fruit" />
   </>;
 }

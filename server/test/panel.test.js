@@ -32,7 +32,8 @@ const DAY = 864e5, days = (t) => Math.round((t - Date.now()) / DAY);
 test('hash IDs: unique, easy to type, and the old numbers still work', async () => {
   const { cleanId, newHashId } = await import('../src/ids.js');
   assert.match(newHashId(), /^[1-9][0-9]{7}$/);
-  assert.equal(new Set(Array.from({ length: 5000 }, newHashId)).size, 5000);
+  // Two in 5,000 can match by chance (about one run in seven), so accounts draw again until the ID is free.
+  assert.ok(new Set(Array.from({ length: 5000 }, newHashId)).size > 4990);
   assert.equal(cleanId(' #4829-1057 '), '48291057');
   const ada = await person('Ada'), bo = await person('Bo');
   assert.match(ada.eluId, /^#[1-9][0-9]{7}$/);

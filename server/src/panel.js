@@ -5,6 +5,9 @@ import { getUser, publicUser } from './auth.js';
 import { cleanId } from './ids.js';
 import { addVip, give, ownedItems, owns, removeVip, take, vipLevel, vipUntils, worn } from './items.js';
 import { grantPass, passOf } from './pass.js';
+import { economy } from './config.js';
+import { addItem, removeAdded } from './added.js';
+import { momentMedia } from './media.js';
 
 const DAY = 864e5, n = (sql, ...a) => one(sql, ...a).n || 0;
 export const age = (birthdate, now = new Date()) => {
@@ -82,32 +85,40 @@ export function grant(u, b) {
 }
 
 // ---- The store: prices and what is on sale. The catalog in code is the starting point; changes are kept in the database. ----
-const START = new Map(STORE.map((x) => [x.id, x.plans && x.plans.map((p) => ({ ...p }))]));
+// Gifts have one price, so they use the same edits with a single plan.
+const plansOf = (x) => (x.price === undefined ? x.plans && x.plans.map((p) => ({ ...p })) : [{ days: 0, price: x.price }]);
+const START = new Map([...STORE, ...economy.gifts].map((x) => [x.id, plansOf(x)]));
+const anyOf = (id) => itemOf(id) || economy.gifts.find((x) => x.id === id);
+export const nameOf = (id) => anyOf(id)?.name;
 function apply(id, edit) {
-  const item = itemOf(id), start = START.get(id);
+  const item = anyOf(id), start = START.get(id);
   if (!item || !start) return;
   item.off = !!edit.off;
+  if (item.price !== undefined) { item.price = edit.prices?.[0] ?? start[0].price; return; }
   item.plans = start.map((p) => ({ ...p, price: edit.prices?.[p.days] ?? p.price }));
 }
 export function loadStore() { for (const x of all('SELECT * FROM store_edits')) apply(x.item_id, JSON.parse(x.edit)); }
 loadStore();
 export function editStore(id, edit) {
   const start = START.get(id);
-  if (!start) throw new AppError(itemOf(id) ? 'This item isn’t sold on its own' : 'Unknown item');
+  if (!start) throw new AppError(anyOf(id) ? 'This item isn’t sold on its own' : 'Unknown item');
   if (Object.keys(edit.prices || {}).some((d) => !start.some((p) => p.days === Number(d)))) throw new AppError('Unknown length');
   run('INSERT OR REPLACE INTO store_edits (item_id, edit) VALUES (?,?)', id, JSON.stringify(edit));
   apply(id, edit);
 }
+export function addToStore(userId, b) { const item = addItem(userId, b); START.set(item.id, plansOf(item)); return item; }
+export function removeFromStore(id) { const item = removeAdded(id); START.delete(id); return item; }
 export function inventory() {
   const now = Date.now(), owners = Object.fromEntries(all('SELECT item_id AS id, COUNT(*) AS n FROM owned_items WHERE until = 0 OR until > ? GROUP BY item_id', now).map((x) => [x.id, x.n]));
   const levels = [0, 0, 0, 0];
   for (const u of all('SELECT vip_until, vip2_until, vip3_until FROM users WHERE deleted = 0 AND MAX(vip_until, vip2_until, vip3_until) > ?', now)) levels[vipLevel(u, now)]++;
-  return STORE.map((x) => ({
+  const given = Object.fromEntries(all("SELECT gift AS id, SUM(qty) AS n FROM gifts WHERE gift != '' GROUP BY gift").map((x) => [x.id, x.n]));
+  return [...STORE.map((x) => ({
     ...x, sold: !!START.get(x.id), start: START.get(x.id) || null,
     owners: x.kind === 'vip' ? levels[x.level] : x.kind === 'verified' ? n('SELECT COUNT(*) AS n FROM users WHERE deleted = 0 AND verified_until > ?', now) : owners[x.id] || 0,
-  }));
+  })), ...economy.gifts.map((x) => ({ ...x, kind: 'gift', plans: [{ days: 0, price: x.price }], sold: true, start: START.get(x.id), sent: given[x.id] || 0, owners: 0 }))];
 }
 export const posts = (before) => all('SELECT * FROM moments WHERE ? = 0 OR id < ? ORDER BY id DESC LIMIT 30', before, before)
-  .map((m) => ({ id: m.id, text: m.text, at: m.created_at, user: publicUser(getUser(m.user_id)) }));
+  .map((m) => ({ id: m.id, text: m.text, media: momentMedia(m), at: m.created_at, user: publicUser(getUser(m.user_id)) }));
 export const openRooms = () => all('SELECT * FROM rooms WHERE closed = 0 ORDER BY id DESC LIMIT 200')
   .map((r) => ({ id: r.id, code: r.code, title: r.title, emoji: r.emoji, photo: r.photo, rules: r.rules, locked: !!r.password, at: r.created_at, host: publicUser(getUser(r.host_id)) }));

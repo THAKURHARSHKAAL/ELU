@@ -84,9 +84,27 @@ Run `npx cap sync android` afterwards to go back to the normal app. For voice on
 
 ## Admin panel
 
-At `/panel`, only for accounts with the admin role; the server checks this on every request. People (search by name or ELU ID, VIP days, verified badge, pass, inventory, balances, suspend), Inventory (prices, on sale or not), Rooms, Posts, Reports and Payouts. Everything admins do is logged.
+At `/panel`, only for accounts with the admin role; the server checks this on every request. People (search by name or ELU ID, VIP days, verified badge, pass, inventory, balances, suspend), Inventory (prices, on sale or not, and Add new for gifts, frames, entries, chat bubbles and room themes), Rooms, Posts, Reports and Payouts. Everything admins do is logged.
 
 It is in the app for testing. To leave it out of the app, build with `VITE_PANEL=0`; the server can keep serving it on the website. In the on-phone demo everyone is an admin of their own demo.
+
+## Rooms: admins and gifts
+
+The host taps someone and picks Make room admin (up to 10). Room admins can mute, take people off seats, remove guests, start PK and play music. Only the host can act on an admin.
+
+A gift can go to one person, several, everyone on seats, everyone in the room, or yourself, 1 to 999 at a time. After sending, tapping the round button sends it again. A gift to yourself pays beans like any other, but doesn't count for rankings, levels or PK.
+
+## Diamonds in games
+
+Diamonds buy an extra heart, five more moves, or something to throw at a player. They can never be won, and coins are only paid for the part of a run played without extras. Keep it that way: India bans online money games, so nothing people pay for may be staked or won.
+
+## Photos and videos in Moments
+
+Up to four photos or one video of a minute (12 MB) a post, 300 MB a person. The app shrinks them first and removes the place they were taken. They are kept in the database (`media` table), so it grows with use; back it up with that in mind. Reported posts show their pictures in the admin panel.
+
+## 3D pictures
+
+The gifts and the characters ELU, Mimi, Sunny and Zed are our own Blender models, in `scripts/render3d/` (`pip install bpy pillow`). `gifts.py <this folder> fin 512 110 rose` renders one, `export.py` makes the app's files.
 
 ## ELU IDs
 

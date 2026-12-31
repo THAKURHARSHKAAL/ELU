@@ -25,6 +25,7 @@ import { Search } from './screens/Search.jsx';
 import { TEST_BUILD, choose, chosen } from './api.js';
 import { setNight } from './theme.js';
 import { Soundtrack, useLang } from './Extras.jsx';
+import { StoreLooks } from './looks.jsx';
 import { startLang } from './i18n/index.js';
 import './sfx.js';
 
@@ -84,7 +85,7 @@ function Shell() {
   useEffect(() => { setNight(!me?.onboarded || !opened || pathname.startsWith('/room/')); }, [me?.onboarded, opened, pathname]);
   let body;
   if (fatal) body = <main className="page"><Empty title="Can’t reach ELU"><p>{fatal}</p><button className="btn" onClick={boot}>Try again</button>{TEST_BUILD && <button className="btn ghost" onClick={() => choose(null)}>Change demo or server</button>}</Empty></main>;
-  else if (!config || me === undefined) body = <div className="splash"><img src="/mascot.png" alt="ELU" width="140" /></div>;
+  else if (!config || me === undefined) body = <div className="splash"><img className="crew" src="/crew/crew.webp" alt="ELU" width="260" /></div>;
   else if (!me) body = <Login />;
   else if (!me.onboarded) body = <Setup />;
   else if (Panel && /^\/panel(\/|$)/.test(pathname)) body = <Suspense fallback={<main className="page"><Skeleton /></main>}><Routes><Route path="/panel/*" element={<Panel />} /></Routes></Suspense>;
@@ -104,7 +105,7 @@ function Shell() {
       {!online && <div className="offline" role="status">Reconnecting…</div>}
     </div>
   );
-  return <Fragment key={lang}><BackButton /><Soundtrack path={pathname} />{body}{me?.onboarded && !fatal && !opened && <Opening name={me.name} onDone={() => setOpened(true)} />}<div aria-live="polite">{toast && <div key={toast.id} popover="manual" ref={showOnTop} className={`toast ${toast.tone}`}>{toast.text}</div>}</div></Fragment>;
+  return <Fragment key={lang}>{config && <StoreLooks items={config.economy.store} />}<BackButton /><Soundtrack path={pathname} />{body}{me?.onboarded && !fatal && !opened && <Opening name={me.name} onDone={() => setOpened(true)} />}<div aria-live="polite">{toast && <div key={toast.id} popover="manual" ref={showOnTop} className={`toast ${toast.tone}`}>{toast.text}</div>}</div></Fragment>;
 }
 await startLang();
 createRoot(document.getElementById('root')).render(TEST_BUILD && !chosen ? <TestStart /> : <BrowserRouter><AppProvider><Shell /></AppProvider></BrowserRouter>);

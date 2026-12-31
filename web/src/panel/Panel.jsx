@@ -3,17 +3,20 @@
 // The ELU team's own panel, apart from the app. Its own file in the build: VITE_PANEL=0 leaves it out completely.
 import { useEffect, useState } from 'react';
 import { NavLink, Navigate, Route, Routes, useLocation, useNavigate, useParams } from 'react-router-dom';
-import { ArrowLeft, Banknote, Flag, Gauge, House, LogOut, MessageSquareText, Package, Search, Users } from 'lucide-react';
+import { ArrowLeft, Banknote, Flag, Gauge, House, ImagePlus, LogOut, MessageSquareText, Package, Plus, Search, Users } from 'lucide-react';
 import { api, post } from '../api.js';
 import { useApp } from '../store.jsx';
 import { photoUrl } from '../photo.js';
+import { mediaUrl, uploadMedia } from '../media.js';
+import { GiftIcon } from '../gifts.jsx';
 import { Amount, Avatar, Empty, Go, Loaded, Name, ago, day, fmt, money, useLoad } from '../ui.jsx';
-import { Preview } from '../looks.jsx';
+import { Preview, StoreLooks } from '../looks.jsx';
 import './panel.css';
 
 const NAV = [['', 'Overview', Gauge], ['people', 'People', Users], ['inventory', 'Inventory', Package], ['rooms', 'Rooms', House], ['posts', 'Posts', MessageSquareText], ['reports', 'Reports', Flag], ['payouts', 'Payouts', Banknote]];
 const lasts = (d) => (d ? `${d} days` : 'For good');
 const KINDS = { frame: 'Frames', entry: 'Entries', bubble: 'Chat bubbles', theme: 'Room themes' };
+const Pics = ({ list }) => (list?.length ? <div className="p-media">{list.map((m) => (m.kind === 'video' ? <video key={m.id} src={`${mediaUrl(m.id)}#t=0.1`} controls playsInline preload="metadata" /> : <a key={m.id} href={mediaUrl(m.id)} target="_blank" rel="noreferrer"><img src={mediaUrl(m.id)} alt="" /></a>))}</div> : null);
 
 export default function Panel() {
   const { me } = useApp(), nav = useNavigate(), { pathname } = useLocation();
@@ -109,18 +112,45 @@ function Account({ u, save }) {
 }
 
 function Inventory() {
-  const { me, refreshConfig, say } = useApp(), load = useLoad('/admin/inventory'), [kind, setKind] = useState('all'), [edit, setEdit] = useState(null);
+  const { me, refreshConfig, say } = useApp(), load = useLoad('/admin/inventory'), [kind, setKind] = useState('all'), [edit, setEdit] = useState(null), [adding, setAdding] = useState(false);
+  const remove = (x) => async () => { if (!confirm(`Delete ${x.name}?`)) return; load.setData(await api('DELETE', `/admin/inventory/${x.id}`)); await refreshConfig(); setEdit(null); say('Deleted'); };
   const save = async () => { const prices = Object.fromEntries(edit.start.map((p) => [p.days, Number(edit.prices[p.days])]).filter(([d, n]) => n !== edit.start.find((p) => p.days === Number(d)).price)); load.setData(await post(`/admin/inventory/${edit.id}`, { off: edit.off, prices })); await refreshConfig(); setEdit(null); say('Store updated'); };
-  return <><h1>Inventory</h1><p className="muted">Everything people can own, how many have it, and what it costs. Price changes start right away; nobody pays a price they didn’t see.</p>
-    <div className="p-chips">{[['all', 'All'], ['vip', 'VIP and badge'], ...Object.entries(KINDS)].map(([id, l]) => <button key={id} aria-pressed={id === kind} onClick={() => setKind(id)}>{l}</button>)}</div>
+  return <><div className="p-title"><h1>Inventory</h1>{!adding && <button className="btn small" onClick={() => setAdding(true)}><Plus size={18} />Add new</button>}</div>
+    {adding && <AddItem onDone={async (all, x) => { load.setData(all); await refreshConfig(); setAdding(false); setKind(x.kind); say(`${x.name} is on sale`); }} onCancel={() => setAdding(false)} />}<p className="muted">Everything people can own, how many have it, and what it costs. Price changes start right away; nobody pays a price they didn’t see.</p>
+    <div className="p-chips">{[['all', 'All'], ['gift', 'Gifts'], ['vip', 'VIP and badge'], ...Object.entries(KINDS)].map(([id, l]) => <button key={id} aria-pressed={id === kind} onClick={() => setKind(id)}>{l}</button>)}</div>
     <Loaded load={load}>{(all) => <div className="p-goods">{all.filter((x) => kind === 'all' || x.kind === kind || (kind === 'vip' && x.kind === 'verified')).map((x) => { const on = edit?.id === x.id; return <section key={x.id} className={`p-card ${x.off ? 'off' : ''}`}>
-      <div className="p-row">{KINDS[x.kind] && <span className={`p-pic k-${x.kind}`}><Preview item={x} me={{ ...me, frame: null }} Avatar={Avatar} size={42} /></span>}<span className="grow"><b>{x.name}</b><small>{fmt(x.owners)} {x.owners === 1 ? 'person has' : 'people have'} it{x.vip ? `, comes with VIP ${x.vip}` : ''}{x.pass ? ', from the pass' : ''}</small></span>
+      <div className="p-row">{x.kind === 'gift' && <GiftIcon gift={x.id} size={52} />}{KINDS[x.kind] && <span className={`p-pic k-${x.kind}`}><Preview item={x} me={{ ...me, frame: null }} Avatar={Avatar} size={42} /></span>}<span className="grow"><b>{x.name}</b><small>{x.kind === 'gift' ? `Gift, sent ${fmt(x.sent)} times` : `${fmt(x.owners)} ${x.owners === 1 ? 'person has' : 'people have'} it`}{x.added && ', added by you'}{x.vip ? `, comes with VIP ${x.vip}` : ''}{x.pass ? ', from the pass' : ''}</small></span>
         {x.sold && !on && <button className="btn small ghost" onClick={() => setEdit({ id: x.id, off: !!x.off, start: x.start, prices: Object.fromEntries(x.plans.map((p) => [p.days, String(p.price)])) })}>Edit</button>}</div>
-      {on ? <><div className="p-form">{edit.start.map((p) => <label key={p.days}>{lasts(p.days)}<input inputMode="numeric" value={edit.prices[p.days]} onChange={(e) => setEdit({ ...edit, prices: { ...edit.prices, [p.days]: e.target.value.replace(/\D/g, '').slice(0, 6) } })} /></label>)}</div>
+      {on ? <><div className="p-form">{edit.start.map((p) => <label key={p.days}>{x.kind === 'gift' ? 'Price' : lasts(p.days)}<input inputMode="numeric" value={edit.prices[p.days]} onChange={(e) => setEdit({ ...edit, prices: { ...edit.prices, [p.days]: e.target.value.replace(/\D/g, '').slice(0, 6) } })} /></label>)}</div>
         <label className="check"><input type="checkbox" checked={!edit.off} onChange={(e) => setEdit({ ...edit, off: !e.target.checked })} />On sale</label>
-        <div className="grid2"><Go disabled={edit.start.some((p) => !Number(edit.prices[p.days]))} onClick={save}>Save</Go><button className="btn ghost" onClick={() => setEdit(null)}>Cancel</button></div></>
-        : <p className="p-prices">{x.off ? <i className="bad">Not on sale</i> : x.plans ? x.plans.map((p) => <span key={p.days}>{lasts(p.days)} <Amount kind="diamonds" n={p.price} size={14} /></span>) : <span>Not sold on its own</span>}</p>}
+        <div className="grid2"><Go disabled={edit.start.some((p) => !Number(edit.prices[p.days]))} onClick={save}>Save</Go><button className="btn ghost" onClick={() => setEdit(null)}>Cancel</button></div>{x.added && <Go className="btn quiet" onClick={remove(x)}>Delete</Go>}</>
+        : <p className="p-prices">{x.off ? <i className="bad">Not on sale</i> : x.plans ? x.plans.map((p) => <span key={p.days}>{x.kind !== 'gift' && lasts(p.days)} <Amount kind="diamonds" n={p.price} size={14} /></span>) : <span>Not sold on its own</span>}</p>}
     </section>; })}</div>}</Loaded></>;
+}
+const NEW_KINDS = [['gift', 'Gift'], ['frame', 'Frame'], ['entry', 'Entry'], ['bubble', 'Chat bubble'], ['theme', 'Room theme']];
+const ABOUT = { gift: 'People send it in rooms.', frame: 'A ring around someone’s picture.', entry: 'A banner when someone walks into a room.', bubble: 'The bubble around what someone says in rooms.', theme: 'A background for someone’s own rooms.' };
+const LENGTHS = [['7', '7 days'], ['30', '30 days'], ['0', 'For good']];
+/** Adds a gift or a store item. The picture on the right is exactly what people will see. */
+function AddItem({ onDone, onCancel }) {
+  const { me, attempt } = useApp(), [f, setF] = useState({ kind: 'gift', name: '', line: '', icon: '', a: '#7a3ff2', b: '#ff8fc4', price: '', prices: {}, picture: null }), [busy, setBusy] = useState(false);
+  const put = (k) => (e) => setF({ ...f, [k]: e.target.value }), num = (v) => v.replace(/\D/g, '').slice(0, 6), gift = f.kind === 'gift';
+  const prices = Object.fromEntries(Object.entries(f.prices).filter(([, v]) => Number(v)).map(([d, v]) => [d, Number(v)]));
+  const look = { id: `${f.kind}-new`, kind: f.kind, name: f.name || 'New item', line: f.line || 'walks in', look: { a: f.a, b: f.b, icon: f.icon } };
+  const ready = f.name.trim().length > 1 && (gift ? Number(f.price) && (f.icon || f.picture) : Object.keys(prices).length && (f.kind !== 'entry' || f.line.trim()));
+  const pick = async (e) => { const file = e.target.files[0]; e.target.value = ''; if (!file) return; setBusy(true); await attempt(async () => { const m = await uploadMedia(file); setF((x) => ({ ...x, picture: m.id })); }); setBusy(false); };
+  return <section className="p-card p-add"><h2>Add to the inventory</h2>
+    <div className="p-chips">{NEW_KINDS.map(([id, l]) => <button key={id} aria-pressed={id === f.kind} onClick={() => setF({ ...f, kind: id })}>{l}</button>)}</div>
+    <p className="muted">{ABOUT[f.kind]}</p>
+    <div className={`p-show k-${f.kind}`}>{gift ? <span className="gift-pic snap" style={{ '--g': '96px' }}>{f.picture ? <img src={mediaUrl(f.picture)} alt="" /> : f.icon || '🎁'}</span> : <><StoreLooks items={[look]} /><Preview key={f.kind} item={look} me={{ ...me, frame: null }} Avatar={Avatar} size={96} /></>}</div>
+    <div className="p-form"><label className="wide">Name<input value={f.name} maxLength="24" onChange={put('name')} placeholder={gift ? 'Peacock' : 'Royal lotus'} /></label>
+      {f.kind === 'entry' && <label className="wide">What people see<input value={f.line} maxLength="40" onChange={put('line')} placeholder="arrives on an elephant" /></label>}
+      {f.kind !== 'theme' && f.kind !== 'bubble' && <label>Emoji{gift ? '' : ' (optional)'}<input value={f.icon} maxLength="8" onChange={(e) => setF({ ...f, icon: e.target.value.replace(/[\x20-\x7e]/g, '') })} placeholder="🦚" /></label>}
+      {gift ? <><label>Price in diamonds<input inputMode="numeric" value={f.price} onChange={(e) => setF({ ...f, price: num(e.target.value) })} placeholder="150" /></label>
+        <label className="btn ghost photo-btn wide" aria-busy={busy}><ImagePlus size={19} /><span>{busy ? 'Uploading…' : f.picture ? 'Change picture' : 'Add a picture (optional)'}</span><input type="file" accept="image/*" disabled={busy} onChange={pick} /></label></>
+        : <><label>Colour 1<input type="color" value={f.a} onChange={put('a')} /></label><label>Colour 2<input type="color" value={f.b} onChange={put('b')} /></label></>}</div>
+    {!gift && <><p className="muted">Price in diamonds. Leave a length empty if you don’t want to sell it.</p><div className="p-form three">{LENGTHS.map(([d, l]) => <label key={d}>{l}<input inputMode="numeric" value={f.prices[d] || ''} onChange={(e) => setF({ ...f, prices: { ...f.prices, [d]: num(e.target.value) } })} placeholder={{ 7: '60', 30: '200', 0: '500' }[d]} /></label>)}</div></>}
+    <div className="grid2"><Go disabled={!ready || busy} onClick={async () => { const b = { kind: f.kind, name: f.name, line: f.kind === 'entry' ? f.line : '', icon: f.kind === 'theme' || f.kind === 'bubble' ? '' : f.icon, a: f.a, b: f.b, ...(gift ? { price: Number(f.price), ...(f.picture && { picture: f.picture }) } : { prices }) }; await onDone(await post('/admin/inventory', b), b); }}>Add and start selling</Go><button className="btn ghost" onClick={onCancel}>Cancel</button></div>
+  </section>;
 }
 function Rooms() {
   const { say } = useApp(), load = useLoad('/admin/rooms'), act = (r, b, q, done) => async () => { if (confirm(q)) { await post(`/admin/rooms/${r.id}`, b); say(done); await load.reload(); } };
@@ -130,12 +160,12 @@ function Rooms() {
 function Posts() {
   const { say } = useApp(), load = useLoad('/admin/posts'), [older, setOlder] = useState([]);
   const reload = async () => { setOlder([]); await load.reload(); };
-  return <><h1>Posts</h1><Loaded load={load}>{(d) => { const l = [...d, ...older]; return l.length ? <>{l.map((m) => <section className="p-card" key={m.id}><Who user={m.user} sub={`${m.user.eluId}, ${ago(m.at)}`}><Go className="btn small danger" onClick={async () => { if (confirm('Remove this post?')) { await api('DELETE', `/admin/posts/${m.id}`); say('Post removed'); await reload(); } }}>Remove</Go></Who><blockquote>{m.text}</blockquote></section>)}
+  return <><h1>Posts</h1><Loaded load={load}>{(d) => { const l = [...d, ...older]; return l.length ? <>{l.map((m) => <section className="p-card" key={m.id}><Who user={m.user} sub={`${m.user.eluId}, ${ago(m.at)}`}><Go className="btn small danger" onClick={async () => { if (confirm('Remove this post?')) { await api('DELETE', `/admin/posts/${m.id}`); say('Post removed'); await reload(); } }}>Remove</Go></Who>{m.text && <blockquote>{m.text}</blockquote>}<Pics list={m.media} /></section>)}
     {l.length % 30 === 0 && <Go className="btn ghost" onClick={async () => setOlder([...older, ...await api('GET', `/admin/posts?before=${l.at(-1).id}`)])}>Show more</Go>}</> : <Empty title="No posts yet" />; }}</Loaded></>;
 }
 function Reports() {
   const load = useLoad('/admin/reports'), close = (id, b, q) => async () => { if (!q || confirm(q)) { await post(`/admin/reports/${id}`, b); await load.reload(); } };
-  return <><h1>Reports</h1><Loaded load={load}>{(l) => l.length ? l.map((r) => <section className="p-card" key={r.id}><b>{r.reason}</b><small> {r.type} reported by {r.reporter.name} {r.reporter.eluId}, {ago(r.at)}</small>{r.owner && <Who user={r.owner} />}{r.photo && <img className="report-photo" src={photoUrl(r.photo)} alt="Room cover" />}{r.content && <blockquote>{r.content}</blockquote>}{r.details && <p>{r.details}</p>}
+  return <><h1>Reports</h1><Loaded load={load}>{(l) => l.length ? l.map((r) => <section className="p-card" key={r.id}><b>{r.reason}</b><small> {r.type} reported by {r.reporter.name} {r.reporter.eluId}, {ago(r.at)}</small>{r.owner && <Who user={r.owner} />}{r.photo && <img className="report-photo" src={photoUrl(r.photo)} alt="Room cover" />}<Pics list={r.media} />{r.content && <blockquote>{r.content}</blockquote>}{r.details && <p>{r.details}</p>}
     <div className="grid2"><Go className="btn ghost" onClick={close(r.id, {})}>Close report</Go>{r.type === 'room' && <Go className="btn ghost" onClick={close(r.id, { clean: true })}>Clear name, rules and cover</Go>}{r.type !== 'user' && <Go className="btn danger" onClick={close(r.id, { remove: true }, `Remove this ${r.type}?`)}>Remove {r.type}</Go>}</div></section>) : <Empty title="No open reports" />}</Loaded></>;
 }
 function Payouts() {

@@ -329,7 +329,7 @@ No connection. Check your internet and try again
 Something went wrong. Please try again
 Too fast. Wait a moment and try again
 Take a seat to speak
-The host muted your mic
+Your mic was muted by the host or an admin
 Wrong password
 Not enough {0}
 # F
@@ -346,3 +346,71 @@ Friends are people who follow each other.
 That card doesn’t match
 It’s not your turn
 Avatars with a badge are for verified members.
+# G
+Who gets it?
+On seats
+Myself
+Quantity
+A gift to yourself shows in the room, but doesn’t count for rankings or PK.
+Tap again
+Gift myself
+Make room admin
+Remove as admin
+Room admin
+Room admins
+Admin tools
+No admins yet. Tap a person in your room, then Make room admin. They can mute, remove people and start PK for you.
+You’re an admin here. Tap a person to mute their mic, take them off a seat or remove them from the room.
+{0} is now a room admin
+{0} is no longer a room admin
+Only the host and room admins can do this
+Only the host can do this to an admin
+A room admin removed you from the room
+A room can have up to {0} admins
+Report room
+Share in Moments
+Shared in Moments
+Good morning
+Good afternoon
+Good evening
+Good night
+Gifts
+New 3D gifts
+Roses, cars, castles and a rocket
+See gifts
+Send these in any room, to one person, to everyone, or to yourself.
+Find a room
+Fresh moments
+See all
+Photo
+Video
+Room
+Uploading…
+Making your video smaller…
+{0} here now
+Write something, or add a photo or video
+Up to four photos in one moment
+One video, or up to four photos
+Open a room first, then you can share it here
+This file isn’t a photo ELU can open
+This phone can’t open that video
+This video is too big. Pick a shorter one
+This video couldn’t be made smaller. Pick a shorter one
+This photo is too big
+Play with 4 hearts
+Out of moves
+{0} more moves
+See my score
+Extra moves are for fun and your best score. They don’t earn more coins.
+Diamonds only buy more play. You can’t win diamonds, and extras don’t earn more coins.
+You’ve used all the extras for this run
+Tap a player to throw a rose or a tomato
+Throw at
+Gift to myself
+Game extra
+Someone has left the room. Pick again
+This gift isn’t available right now
+Chai
+Cake
+Crown
+Be the first to post.

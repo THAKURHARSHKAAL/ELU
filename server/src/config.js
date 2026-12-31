@@ -62,13 +62,20 @@ export const economy = {
   ],
   gifts: [
     { id: 'rose', name: 'Rose', icon: '🌹', price: 10 },
+    { id: 'chai', name: 'Chai', icon: '☕', price: 20 },
     { id: 'heart', name: 'Heart', icon: '❤️', price: 50 },
     { id: 'ring', name: 'Ring', icon: '💍', price: 100 },
+    { id: 'cake', name: 'Cake', icon: '🎂', price: 200 },
     { id: 'car', name: 'Car', icon: '🚗', price: 500 },
     { id: 'castle', name: 'Castle', icon: '🏰', price: 1000 },
+    { id: 'crown', name: 'Crown', icon: '👑', price: 2000 },
     { id: 'rocket', name: 'Rocket', icon: '🚀', price: 5000 },
   ],
   store: STORE,
+  maxGiftQty: 999, // the most of one gift in one go
+  // Diamonds in games buy more play and fun only. Diamonds are paid for, so they can never be staked or won: that would make it a money game, which Indian law bans.
+  boosts: { match: { price: 10, max: 3 }, slash: { price: 10, max: 1 } },
+  throws: [{ id: 'clap', icon: '👏', name: 'Clap', price: 0 }, { id: 'rose', icon: '🌹', name: 'Rose', price: 2 }, { id: 'tomato', icon: '🍅', name: 'Tomato', price: 2 }, { id: 'water', icon: '💦', name: 'Splash', price: 5 }, { id: 'confetti', icon: '🎉', name: 'Confetti', price: 5 }],
   giftShare: 0.5, // beans the receiver earns per diamond spent
   beansPerDiamond: 2, // exchanging beans back to diamonds
   paisePerBean: 40, // cash value on withdrawal

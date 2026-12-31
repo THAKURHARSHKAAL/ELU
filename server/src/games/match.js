@@ -1,7 +1,7 @@
 // Fruit Match rules. Runs in the app to play, and on the server to replay the same swaps.
 import { seeded } from './rng.js';
 
-export const COLS = 7, ROWS = 8, KINDS = 6, MOVES = 24, STAR = 10; // a bubble is its colour 0-5, plus STAR if it's a star
+export const COLS = 7, ROWS = 8, KINDS = 6, MOVES = 24, MORE = 5, STAR = 10; // a bubble is its colour 0-5, plus STAR if it's a star
 export const GOALS = [900, 1500, 2300];
 const colour = (v) => v % STAR;
 
@@ -70,9 +70,11 @@ export function swap(g, a, b) {
   g.cells = c;
   return { steps, mixed, cells: c };
 }
-/** Replays a whole game. Returns null if a move wasn't allowed. */
-export function tally(seed, moves) {
+/** Replays a whole game. extra = how many times more moves were bought; `free` is the score without them. Returns null if a move wasn't allowed. */
+export function tally(seed, moves, extra = 0) {
   const g = newBoard(seed);
-  for (const [a, b] of moves) if (!swap(g, a, b)) return null;
-  return { score: g.score, left: g.left };
+  let free = null;
+  g.left += extra * MORE;
+  for (const [i, [a, b]] of moves.entries()) { if (i === MOVES) free = g.score; if (!swap(g, a, b)) return null; }
+  return { score: g.score, free: free ?? g.score, left: g.left, used: moves.length };
 }

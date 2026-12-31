@@ -1,9 +1,9 @@
 import { randomInt, scryptSync, randomBytes, timingSafeEqual } from 'node:crypto';
-import { one, run, all, AppError } from './db.js';
+import { one, run, all, tx, AppError } from './db.js';
 import { publicUser, getUser } from './auth.js';
 import { sendGift } from './wallet.js';
 import { hiddenFrom } from './discover.js';
-import { HEAT, ROOM_NAME, ROOM_THEMES, roomLevel } from './config.js';
+import { economy, HEAT, ROOM_NAME, ROOM_THEMES, roomLevel } from './config.js';
 import { itemOf, PREMIUM_THEMES } from './catalog.js';
 import { owns } from './items.js';
 import { progress } from './pass.js';
@@ -13,7 +13,7 @@ import { voiceToken, setSpeaker, dropFromVoice, voiceEnabled } from './voice.js'
 
 export const CATEGORIES = ['chat', 'music', 'games', 'karaoke', 'friends', 'pk'];
 const SEATS = 9; // seat 0 belongs to the host
-const GRACE_MS = 15_000, PK_MS = 3 * 60_000;
+const GRACE_MS = 15_000, MAX_ADMINS = 10, COMBO_MS = 8_000, PK_MS = 3 * 60_000;
 const live = new Map(); // roomId -> state
 
 const hash = (pw, salt = randomBytes(16).toString('hex')) => `${salt}:${scryptSync(pw, salt, 32).toString('hex')}`;
@@ -51,7 +51,7 @@ export function createRooms(io) {
     const s = live.get(r.id);
     return {
       id: r.id, code: r.code, title: r.title, category: r.category, emoji: r.emoji, hostId: r.host_id, locked: !!r.password, photo: r.photo, rules: r.rules, theme: theme(r), country: r.country, level: level(r.id), heat: heat(r.id),
-      members: [...s.members.values()].map((m) => m.user),
+      members: [...s.members.values()].map((m) => m.user), admins: adminsOf(r.id),
       seats: s.seats.map((x) => x && { userId: x.userId, muted: x.muted, hostMuted: x.hostMuted }),
       pk: s.pk && { a: s.pk.a, b: s.pk.b, endsAt: s.pk.endsAt, over: s.pk.over }, music: s.music, now: Date.now(),
     };
@@ -65,10 +65,16 @@ export function createRooms(io) {
     io.to(chan(id)).emit('room:message', m);
   }
   const roomOf = (userId) => { for (const [id, s] of live) if (s.members.has(userId)) return id; return null; };
-  function ctx(userId, hostOnly) {
+  const adminsOf = (id) => all('SELECT user_id AS id FROM room_admins WHERE room_id = ? ORDER BY rowid', id).map((x) => x.id);
+  /** need: true for the host only, 'admin' for the host and the room's admins. */
+  function ctx(userId, need, targetId) {
     const id = roomOf(userId), r = id && getRoom(id);
     if (!r) throw new AppError('You are not in a room');
-    if (hostOnly && r.host_id !== userId) throw new AppError('Only the host can do this', 403);
+    if (need && r.host_id !== userId) {
+      const admins = adminsOf(id);
+      if (need !== 'admin' || !admins.includes(userId)) throw new AppError(need === 'admin' ? 'Only the host and room admins can do this' : 'Only the host can do this', 403);
+      if (targetId === r.host_id || admins.includes(targetId)) throw new AppError('Only the host can do this to an admin', 403);
+    }
     return { id, r, s: live.get(id) };
   }
 
@@ -197,7 +203,7 @@ export function createRooms(io) {
       push(id); await syncVoice(id, s, u.id);
     },
     'room:stand': async (u, { userId = u.id }) => {
-      const { id, s } = ctx(u.id, userId !== u.id), i = seatOf(s, userId);
+      const { id, s } = ctx(u.id, userId !== u.id && 'admin', userId), i = seatOf(s, userId);
       if (i < 0) return;
       s.seats[i] = null;
       push(id); await syncVoice(id, s, userId);
@@ -205,41 +211,62 @@ export function createRooms(io) {
     'room:mic': (u, { muted }) => {
       const { id, s } = ctx(u.id), x = s.seats[seatOf(s, u.id)];
       if (!x) throw new AppError('Take a seat to speak');
-      if (x.hostMuted && !muted) throw new AppError('The host muted your mic');
+      if (x.hostMuted && !muted) throw new AppError('Your mic was muted by the host or an admin');
       x.muted = !!muted; push(id);
     },
     'room:hostMute': async (u, { userId, muted }) => {
-      const { id, s } = ctx(u.id, true), x = s.seats[seatOf(s, userId)];
+      const { id, s } = ctx(u.id, 'admin', userId), x = s.seats[seatOf(s, userId)];
       if (!x) throw new AppError('This person is not on a seat');
       x.hostMuted = !!muted; if (muted) x.muted = true;
       push(id); await syncVoice(id, s, userId);
     },
     'room:kick': (u, { userId }) => {
-      const { s } = ctx(u.id, true);
+      const { id, r, s } = ctx(u.id, 'admin', userId);
       if (userId === u.id || !s.members.has(userId)) throw new AppError('This person is not in the room');
-      s.kicked.add(userId); leave(userId, 'The host removed you from the room');
+      run('DELETE FROM room_admins WHERE room_id = ? AND user_id = ?', id, userId);
+      s.kicked.add(userId); leave(userId, r.host_id === u.id ? 'The host removed you from the room' : 'A room admin removed you from the room');
     },
+    /** The host makes someone a room admin, or ends it. */
+    'room:admin': (u, { userId, on: make }) => {
+      const { id, s } = ctx(u.id, true), who = getUser(Number(userId));
+      if (!who || who.id === u.id) throw new AppError('Pick someone else');
+      if (!make) { if (run('DELETE FROM room_admins WHERE room_id = ? AND user_id = ?', id, who.id).changes) { system(id, `${who.name} is no longer a room admin`); push(id); } return; }
+      if (!s.members.has(who.id)) throw new AppError('This person is not in the room');
+      const now = adminsOf(id);
+      if (now.includes(who.id)) return;
+      if (now.length >= MAX_ADMINS) throw new AppError(`A room can have up to ${MAX_ADMINS} admins`);
+      run('INSERT INTO room_admins VALUES (?,?)', id, who.id);
+      system(id, `${who.name} is now a room admin`); push(id);
+    },
+    /** All of the room's admins, also those who aren't here. */
+    'room:admins': (u) => adminsOf(ctx(u.id, true).id).map((x) => publicUser(getUser(x))),
     'room:chat': (u, { text }) => {
       const { id, s } = ctx(u.id), t = String(text || '').trim().slice(0, 300), now = Date.now();
       if (!t) return;
       if (now - (s.spoke.get(u.id) || 0) > HEAT.chatEveryMs) { s.spoke.set(u.id, now); s.talk.push(now); progress(u.id, 'talk'); }
       chat(id, { user: publicUser(u), text: t });
     },
-    'room:gift': (u, { toId, giftId, qty }) => {
-      const { id, s } = ctx(u.id);
-      if (!s.members.has(toId)) throw new AppError('This person has left the room');
-      if (![1, 5, 10, 99].includes(qty)) throw new AppError('Pick a quantity');
-      const { gift, cost } = sendGift(u.id, toId, giftId, qty, id);
+    /** To one person, several, or yourself. Sending the same thing again within a few seconds grows one line in the chat. */
+    'room:gift': (u, { toId, toIds = [toId], giftId, qty }) => {
+      const { id, s } = ctx(u.id), to = Array.isArray(toIds) ? [...new Set(toIds)] : [];
+      if (!to.length || to.length > 200) throw new AppError('Pick who gets it');
+      if (!to.every((x) => s.members.has(x))) throw new AppError(to.length > 1 ? 'Someone has left the room. Pick again' : 'This person has left the room');
+      if (!Number.isInteger(qty) || qty < 1 || qty > economy.maxGiftQty) throw new AppError(`Pick a quantity from 1 to ${economy.maxGiftQty}`);
+      // Everyone gets it or nobody does.
+      const sent = tx(() => to.map((x) => sendGift(u.id, x, giftId, qty, id))), { gift, cost } = sent[0];
       sums = null;
-      s.members.get(u.id).user = publicUser(getUser(u.id));
-      const i = seatOf(s, toId);
-      if (s.pk && !s.pk.over && i > 0) s.pk[i <= 4 ? 'a' : 'b'] += cost;
-      chat(id, { user: publicUser(getUser(u.id)), to: s.members.get(toId).user, gift: { icon: gift.icon, name: gift.name, qty } });
+      const from = publicUser(getUser(u.id)), now = Date.now(), key = `${u.id}:${giftId}:${to.join()}`;
+      s.members.get(u.id).user = from;
+      if (s.pk && !s.pk.over) for (const x of to) { const i = seatOf(s, x); if (i > 0 && x !== u.id) s.pk[i <= 4 ? 'a' : 'b'] += cost; }
+      const old = s.chat.findLast((m) => m.gift?.key === key && now - m.at < COMBO_MS), total = qty + (old?.gift.qty || 0);
+      if (old) s.chat.splice(s.chat.indexOf(old), 1);
+      chat(id, { ...(old && { id: old.id }), user: from, to: s.members.get(to[0]).user, others: to.length - 1, gift: { id: gift.id, icon: gift.icon, name: gift.name, qty: total, add: qty, key } });
       push(id);
-      io.to(`user:${u.id}`).to(`user:${toId}`).emit('me:changed');
+      for (const x of new Set([u.id, ...to])) io.to(`user:${x}`).emit('me:changed');
+      return { total };
     },
     'room:pk': (u, { start }) => {
-      const { id, s } = ctx(u.id, true);
+      const { id, s } = ctx(u.id, 'admin');
       clearTimeout(s.pk?.timer);
       if (!start) { s.pk = null; return push(id); }
       const pk = s.pk = { a: 0, b: 0, endsAt: Date.now() + PK_MS, over: false };
@@ -253,7 +280,7 @@ export function createRooms(io) {
     /** Music for everyone in the room. `at` lets every phone play the same bar, also for people who come in later. */
     'room:music': (u, { track }) => {
       const { id, r, s } = ctx(u.id);
-      if (r.host_id !== u.id && seatOf(s, u.id) < 0) throw new AppError('Take a seat to change the music');
+      if (r.host_id !== u.id && seatOf(s, u.id) < 0 && !adminsOf(id).includes(u.id)) throw new AppError('Take a seat to change the music');
       if (!track) { if (s.music) { s.music = null; system(id, `${u.name} stopped the music`); push(id); } return; }
       const m = ROOM_MUSIC.find((x) => x.id === track);
       if (!m) throw new AppError('Pick a kind of music');
@@ -287,11 +314,13 @@ export function createRooms(io) {
   };
   function close(id, text = 'The host closed this room') {
     run('UPDATE rooms SET closed = 1 WHERE id = ?', id);
-    run('DELETE FROM room_visits WHERE room_id = ?', id); run('DELETE FROM room_members WHERE room_id = ?', id);
+    run('DELETE FROM room_visits WHERE room_id = ?', id); run('DELETE FROM room_members WHERE room_id = ?', id); run('DELETE FROM room_admins WHERE room_id = ?', id);
     for (const uid of [...(live.get(id)?.members.keys() || [])]) leave(uid, text);
   }
   /** An admin takes down a room's words and picture but leaves it open. */
   function clean(id) { run("UPDATE rooms SET rules = '', photo = '', title = 'Room ' || code WHERE id = ?", id); push(id); }
+  /** A room as it shows on a moment. Closed rooms are gone. */
+  function brief(id) { const r = getRoom(id); return r ? { id: r.id, title: r.title, emoji: r.emoji, photo: r.photo, category: r.category, locked: !!r.password, count: count(id) } : null; }
   const count = (id) => live.get(id)?.members.size || 0;
-  return { chat, count, roomOf, create, list, home, mine, suggested, clean, join, leave, disconnect, on, close };
+  return { chat, count, brief, roomOf, create, list, home, mine, suggested, clean, join, leave, disconnect, on, close };
 }

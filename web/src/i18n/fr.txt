@@ -329,7 +329,7 @@ Pas de connexion. Vérifiez votre internet et réessayez
 Un problème est survenu. Réessayez
 Trop vite. Attendez un instant et réessayez
 Prenez une place pour parler
-L’hôte a coupé votre micro
+L’hôte ou un admin a coupé votre micro
 Mot de passe incorrect
 Pas assez de {0}
 # F
@@ -346,3 +346,71 @@ Les amis sont les personnes qui se suivent mutuellement.
 Cette carte ne va pas
 Ce n’est pas à vous
 Les avatars avec un badge sont réservés aux membres vérifiés.
+# G
+Pour qui ?
+Sur les sièges
+Moi
+Quantité
+Un cadeau pour soi s’affiche dans le salon, mais ne compte pas pour les classements ni les PK.
+Encore
+M’offrir un cadeau
+Nommer admin du salon
+Retirer des admins
+Admin du salon
+Admins du salon
+Outils d’admin
+Pas encore d’admin. Touchez une personne dans votre salon, puis Nommer admin du salon. Elle peut couper des micros, exclure des gens et lancer un PK pour vous.
+Vous êtes admin ici. Touchez une personne pour couper son micro, la faire descendre du siège ou l’exclure du salon.
+{0} est maintenant admin du salon
+{0} n’est plus admin du salon
+Seuls l’hôte et les admins du salon peuvent faire cela
+Seul l’hôte peut faire cela à un admin
+Un admin vous a exclu du salon
+Un salon peut avoir jusqu’à {0} admins
+Signaler le salon
+Partager dans Moments
+Partagé dans Moments
+Bonjour
+Bon après-midi
+Bonsoir
+Bonne nuit
+Cadeaux
+Nouveaux cadeaux 3D
+Roses, voitures, châteaux et une fusée
+Voir les cadeaux
+Envoyez-les dans n’importe quel salon : à une personne, à tout le monde ou à vous-même.
+Trouver un salon
+Moments récents
+Tout voir
+Photo
+Vidéo
+Salon
+Envoi…
+Réduction de votre vidéo…
+{0} ici en ce moment
+Écrivez quelque chose, ou ajoutez une photo ou une vidéo
+Jusqu’à quatre photos par moment
+Une vidéo, ou jusqu’à quatre photos
+Ouvrez d’abord un salon, puis vous pourrez le partager ici
+Ce fichier n’est pas une photo qu’ELU peut ouvrir
+Ce téléphone ne peut pas ouvrir cette vidéo
+Cette vidéo est trop lourde. Choisissez-en une plus courte
+Impossible de réduire cette vidéo. Choisissez-en une plus courte
+Cette photo est trop lourde
+Jouer avec 4 cœurs
+Plus de coups
+{0} coups de plus
+Voir mon score
+Les coups en plus servent à s’amuser et à battre votre record. Ils ne rapportent pas plus de pièces.
+Les diamants n’achètent que plus de jeu. On ne peut pas gagner de diamants, et les extras ne rapportent pas plus de pièces.
+Vous avez utilisé tous les extras de cette partie
+Touchez un joueur pour lui lancer une rose ou une tomate
+Lancer sur
+Cadeau pour moi
+Extra de jeu
+Quelqu’un a quitté le salon. Choisissez à nouveau
+Ce cadeau n’est pas disponible pour le moment
+Thé
+Gâteau
+Couronne
+Soyez la première personne à publier.

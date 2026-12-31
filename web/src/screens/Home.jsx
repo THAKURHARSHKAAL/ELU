@@ -1,10 +1,12 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
-import { Bell, DoorOpen, Flame, Lock, MessagesSquare, Plus, Search, Users } from 'lucide-react';
+import { Bell, DoorOpen, Flame, Lock, MessagesSquare, Play, Plus, Search, Users } from 'lucide-react';
 import { post } from '../api.js';
 import { useApp } from '../store.jsx';
 import { Amount, Avatar, Empty, Face, Go, Loaded, Page, Sheet, Tick, ago, useLoad } from '../ui.jsx';
 import { photoUrl } from '../photo.js';
+import { mediaUrl } from '../media.js';
+import { GiftGrid, GiftIcon } from '../gifts.jsx';
 import { COUNTRIES, flag } from '../countries.js';
 import { CAT, CreateRoom } from './CreateRoom.jsx';
 
@@ -44,6 +46,20 @@ function Slides({ children }) {
     <div className="dots" aria-hidden="true">{list.map((_, i) => <i key={i} className={i === at ? 'on' : ''} />)}</div></>;
 }
 
+const hello = () => { const h = new Date().getHours(); return h < 5 ? 'Good night' : h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening'; };
+/** The logo with its friends, a hello, and the quickest ways in. */
+function Hello({ onGifts, onKaraoke }) {
+  const { me } = useApp();
+  return <section className="hello-card">
+    <div className="hello-top"><span><small>{hello()}</small><b translate="no">{me.name}</b></span><img src="/crew/crew.webp" alt="ELU" /></div>
+    <nav className="quick" aria-label="Shortcuts">
+      <Link to="/games" className="q-games"><img src="/crew/zed.webp" alt="" /><b>Games</b></Link>
+      <Link to="/moments" className="q-moments"><img src="/crew/mimi.webp" alt="" /><b>Moments</b></Link>
+      <button className="q-karaoke" onClick={onKaraoke}><img src="/crew/sunny.webp" alt="" /><b>Karaoke</b></button>
+      <button className="q-gifts" onClick={onGifts}><img src="/gifts/rose.webp" alt="" /><b>Gifts</b></button>
+      <Link to="/vip" className="q-vip"><img src="/gifts/crown.webp" alt="" /><b>VIP</b></Link>
+    </nav></section>;
+}
 const TABS = [['mine', 'Mine'], ['', 'All'], ['world', 'World']];
 export function Home() {
   const { me } = useApp(), nav = useNavigate(), [params, setParams] = useSearchParams(), tab = params.get('tab') || '';
@@ -58,8 +74,9 @@ export function Home() {
         <Link className="icon" to="/search" aria-label="Search"><Search /></Link>
         <Link className="icon" to="/alerts" aria-label="Notifications"><Bell />{me.alerts > 0 && <em>{me.alerts}</em>}</Link>
       </header>
-      {tab === 'mine' ? <Mine create={() => setSheet('create')} /> : tab === 'world' ? <World /> : <All around={around} create={() => setSheet('create')} />}
+      {tab === 'mine' ? <Mine create={() => setSheet('create')} /> : tab === 'world' ? <World /> : <All around={around} create={() => setSheet('create')} gifts={() => setSheet('gifts')} />}
       <button className="fab" onClick={() => setSheet('together')}><MessagesSquare size={20} />Chat together</button>
+      {sheet === 'gifts' && <Sheet title="Gifts" onClose={() => setSheet('')}><p>Send these in any room, to one person, to everyone, or to yourself.</p><GiftGrid /><button className="btn" onClick={() => setSheet('together')}>Find a room</button></Sheet>}
       {sheet === 'create' && <CreateRoom onClose={() => setSheet('')} />}
       {sheet === 'together' && <Together onClose={() => setSheet('')} create={() => setSheet('create')} />}
     </Page>
@@ -83,17 +100,19 @@ function Mine({ create }) {
 }
 
 const SORTS = [['hot', 'Hot'], ['top', 'Top'], ['new', 'New']];
-function All({ around, create }) {
+function All({ around, create, gifts }) {
   const { me, refreshMe, say } = useApp(), nav = useNavigate(), year = newYear();
   const [sort, setSort] = useState('hot'), [cat, setCat] = useState(''), [country, setCountry] = useState('');
   const load = useLoad(`/rooms?${new URLSearchParams({ sort, ...(cat && { category: cat }), ...(country && { country }) })}`);
   usePoll(load);
-  const { friends = [], countries = [], top = [], families = [], couple } = around.data || {}, ranked = !cat && !country && sort !== 'new';
+  const { friends = [], countries = [], top = [], families = [], couple, moments = [] } = around.data || {}, ranked = !cat && !country && sort !== 'new', list = useRef(null);
   return <>
+    <Hello onGifts={gifts} onKaraoke={() => { setCat('karaoke'); list.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }); }} />
     <Slides>
       {year > 0 && <button key="ny" className="slide s-year" onClick={create}><span className="sparks" aria-hidden="true"><i /><i /><i /></span><span><b>Hello, {year}!</b><small>Start a New Year party room</small><span className="btn small">Open a room</span></span><i><Face avatar="c:jay" moving /></i></button>}
       <div key="coins" className="slide s-coins"><span><b>{me.dailyReady ? 'Your daily coins are ready' : 'Coins claimed today'}</b><small>{me.dailyReady ? 'Free coins for games, every day' : 'Come back tomorrow for more'}</small>
         {me.dailyReady ? <Go className="btn small" onClick={async () => { await post('/me/daily'); await refreshMe(); say('Coins added'); }}>Claim</Go> : <Link className="btn small" to="/games">Play now</Link>}</span><i>🪙</i></div>
+      <button key="gifts" className="slide s-gifts" onClick={gifts}><span><b>New 3D gifts</b><small>Roses, cars, castles and a rocket</small><span className="btn small">See gifts</span></span><i><GiftIcon gift="rocket" size={124} /></i></button>
       <Link key="play" className="slide s-play" to="/games"><span><b>Ludo with friends</b><small>Two to four players, or practise with bots</small><span className="btn small">Open games</span></span><i>🎲</i></Link>
       <Link key="tick" className="slide s-tick" to="/verified"><span><b>{me.verified ? 'You’re verified' : 'Get the blue badge'}</b><small>With two exclusive avatars</small><span className="btn small">See more</span></span><i><Face avatar="c:nova" moving /></i></Link>
     </Slides>
@@ -104,7 +123,10 @@ function All({ around, create }) {
     </nav>
     {friends.length > 0 && <section><h2>Friends in rooms</h2><div className="friends">{friends.map((f) => (
       <button key={f.user.id} onClick={() => nav(`/room/${f.roomId}`)} aria-label={`Join ${f.user.name} in ${f.title}`}><Avatar user={f.user} size={58} live /><b translate="no">{f.user.name}</b><small translate="no">{f.title}</small></button>))}</div></section>}
-    <div className="big-tabs">{SORTS.map(([id, l]) => <button key={id} aria-pressed={sort === id} onClick={() => setSort(id)}>{id === 'hot' && <Flame size={20} fill="currentColor" />}{l}</button>)}</div>
+    {moments.length > 0 && <section><div className="split"><h2>Fresh moments</h2><Link className="strong" to="/moments">See all</Link></div><div className="fresh">{moments.map((m) => <Link key={m.id} to="/moments" aria-label={`${m.user.name}’s moment`}>
+      {m.media[0].kind === 'video' ? <><video src={`${mediaUrl(m.media[0].id)}#t=0.1`} muted playsInline preload="auto" /><i><Play size={20} fill="currentColor" /></i></> : <img src={mediaUrl(m.media[0].id)} alt="" loading="lazy" />}
+      <span><Avatar user={m.user} size={26} /><b translate="no">{m.user.name}</b></span></Link>)}</div></section>}
+    <div className="big-tabs" ref={list}>{SORTS.map(([id, l]) => <button key={id} aria-pressed={sort === id} onClick={() => setSort(id)}>{id === 'hot' && <Flame size={20} fill="currentColor" />}{l}</button>)}</div>
     <div className="chips">
       <select className="country" value={country} onChange={(e) => setCountry(e.target.value)} aria-label="Country"><option value="">🌍 All countries</option>{[...new Set([country, ...countries])].filter(Boolean).map((c) => <option key={c} value={c}>{flag(c)} {c}</option>)}</select>
       {[['', 'All'], ...Object.entries(CAT)].map(([id, l]) => <button key={id} aria-pressed={cat === id} onClick={() => setCat(id)}>{l}</button>)}
@@ -126,7 +148,7 @@ function World() {
         : <div key={i} className={`step p${i + 1} open`}><i className="chair">?</i><b>Open spot</b><span>{i + 1}</span></div>; })}</section>
       {!people.length && <p className="muted center">Send a gift this week to take the top spot{country && ` in ${country}`}.</p>}
       <h2>Highlights</h2>
-      {highlights.length ? <div className="moments-strip">{highlights.map((h) => <Link key={h.id} className="shine" to={`/room/${h.roomId}`}><i>{gifts[h.gift]?.icon || '🎁'}</i><span><b translate="no">{h.from.name}</b><small>sent {gifts[h.gift]?.name || 'a gift'}{h.qty > 1 && ` ×${h.qty}`} to {h.to.name}</small><small>{h.room}, {ago(h.at)}</small></span></Link>)}</div>
+      {highlights.length ? <div className="moments-strip">{highlights.map((h) => <Link key={h.id} className="shine" to={`/room/${h.roomId}`}><i><GiftIcon gift={h.gift} size={62} /></i><span><b translate="no">{h.from.name}</b><small>sent {gifts[h.gift]?.name || 'a gift'}{h.qty > 1 && ` ×${h.qty}`} to {h.to.name}</small><small>{h.room}, {ago(h.at)}</small></span></Link>)}</div>
         : <p className="muted">Today’s biggest gifts show up here.</p>}
     </>}</Loaded>
   </>;
