@@ -1,10 +1,12 @@
 import { createRoot } from 'react-dom/client';
 import { BrowserRouter, Link, Navigate, NavLink, Route, Routes, useLocation, useNavigate } from 'react-router-dom';
 import { Fragment, Suspense, lazy, useEffect, useState } from 'react';
-import { Gamepad2, House, MessageCircle, Mic, MicOff, Sparkles, UserRound, PhoneOff } from 'lucide-react';
+import { Gamepad2, Mic, MicOff, PhoneOff } from 'lucide-react';
+import { winter } from './party.jsx';
 import '@fontsource-variable/inter';
 import './style.css';
 import './extras.css';
+import './royal.css';
 import { AppProvider, useApp } from './store.jsx';
 import { Empty, Go, Sheet, Skeleton } from './ui.jsx';
 import { Login, Setup } from './screens/Login.jsx';
@@ -17,10 +19,12 @@ import { Chats, Chat, Alerts } from './screens/Chats.jsx';
 import { EditProfile, Me, MyProfile, Profile, Verified } from './screens/Profile.jsx';
 import { Badges, Bag, Level, Svip, Tasks, Visitors } from './screens/Mine.jsx';
 import { Details, Feedback, Invite, Settings } from './screens/Settings.jsx';
-import { Leaderboard, Wallet } from './screens/Wallet.jsx';
+import { Wallet } from './screens/Wallet.jsx';
 import { Pass, Store, Vip } from './screens/Store.jsx';
 import { Arcade } from './games/Arcade.jsx';
-import { Couples, Families, Family } from './screens/Social.jsx';
+import { Families, Family } from './screens/Social.jsx';
+import { Leaderboard } from './screens/Top.jsx';
+import { Couples } from './screens/Couple.jsx';
 import { Opening } from './screens/Opening.jsx';
 import { TestStart } from './screens/TestStart.jsx';
 import { Search } from './screens/Search.jsx';
@@ -33,7 +37,7 @@ import { startLang } from './i18n/index.js';
 import './sfx.js';
 
 const Panel = import.meta.env.VITE_PANEL !== '0' ? lazy(() => import('./panel/Panel.jsx')) : null;
-const NAV = [['/', 'Rooms', House], ['/games', 'Games', Gamepad2], ['/moments', 'Moments', Sparkles], ['/chats', 'Chats', MessageCircle], ['/me', 'Me', UserRound]];
+const NAV = [['/', 'Rooms', winter() ? 'nav_room' : 'nav_room2'], ['/games', 'Games', 'nav_game'], ['/moments', 'Moments', 'nav_moments'], ['/chats', 'Messages', 'nav_chats'], ['/me', 'Me', winter() ? 'nav_me' : 'nav_me2']];
 
 function Dock() {
   const { me, room, game, audio, seat, setMic, leaveRoom } = useApp(), { pathname } = useLocation();
@@ -47,8 +51,8 @@ function Dock() {
         {seat && <Go className="icon" disabled={audio.state !== 'on' && !audio.mic} onClick={() => setMic(!audio.mic)} aria-label={audio.mic ? 'Mute' : 'Unmute'}>{audio.mic ? <Mic /> : <MicOff />}</Go>}
         <button className="icon" onClick={leaveRoom} aria-label="Leave room"><PhoneOff /></button>
       </div>}
-      <nav aria-label="Main">{NAV.map(([to, label, Icon]) => (
-        <NavLink key={to} to={to} end={to === '/'}><Icon size={23} />{label}{to === '/chats' && me.unread > 0 && <em>{me.unread > 99 ? '99+' : me.unread}</em>}{to === '/me' && (me.alerts > 0 || me.visitors > 0 || me.ready > 0) && <em className="dot" aria-label="New notifications" />}</NavLink>
+      <nav aria-label="Main">{NAV.map(([to, label, art]) => (
+        <NavLink key={to} to={to} end={to === '/'}><img src={`/art/${art}.webp`} alt="" draggable="false" /><span>{label}</span>{to === '/chats' && me.unread > 0 && <em>{me.unread > 99 ? '99+' : me.unread}</em>}{to === '/me' && (me.alerts > 0 || me.visitors > 0 || me.ready > 0) && <em className="dot" aria-label="New notifications" />}</NavLink>
       ))}</nav>
     </div>
   );

@@ -1273,3 +1273,111 @@ VIP {0} for {1} days and more, with any pack
 VIP guest
 Gift it
 Go
+# J
+CP
+Rank
+CP Ranking
+Ranking
+Daily
+Weekly
+Monthly
+Period
+Receive
+Recharge
+Lucky boxes
+Room leaderboard
+Gifters leaderboard
+Receivers leaderboard
+Recharge leaderboard
+Lucky box leaderboard
+Games leaderboard
+Glory · Honour · Legend
+Ends in
+This week ends in
+{0} days {1} hours {2} minutes
+Hidden
+Nobody is here yet. You could be the first.
+Only you see your number
+Your room isn’t on the list yet
+You aren’t on the list yet
+Gifts received in the room
+Gifts you send to others
+Gifts you get from others
+Diamonds you buy
+Diamonds you give away in lucky boxes
+Coins you win in games with others
+Each day, week and month starts at midnight in India, and weeks start on Monday. Nobody sees anyone else’s numbers. Locked rooms, gifts to yourself and free gifts don’t count. People who hide their SVIP level aren’t on the recharge list.
+Happy New Year {0}
+Royal
+Refresh
+Get more free coins
+Feed activity
+Friend requests
+System assistant
+System notices
+Comments on your moments show up here.
+New followers show up here. Follow them back to be friends.
+Love journey
+Weekly rewards
+Love points
+TOP 1
+TOP {0}
+Top {0}
+No couple has points yet this week. One gift to your CP and this place is yours.
+Day {0} together
+Pair up with one special friend. Gifts you send each other bring you to the castle.
+Collected
+Yours now. Look in your bag
+Each of you collects every step once. Coins are free play money for games.
+No CP yet
+Each of you
+Both of you get everything by itself when the week ends. Winners also get the Couple of the week medal.
+Couple of the week
+Weeks in the top 3 couples
+Top {0} couple of the week
+You two were the top {0} couple of the week. Your rewards are in your bag
+Every diamond you two spend on gifts to each other is one point.
+The week runs from Monday to Sunday, until midnight in India.
+The three couples with the most points win the weekly rewards.
+The love journey counts all your points since the day you became CP.
+Free gifts and gifts from others don’t count. If you end your CP, your points are gone.
+The top couples of the past 6 weeks
+Nobody yet. This week’s winners will be the first.
+Look at this week’s top couples on ELU
+You don’t have a CP yet
+You two aren’t there yet
+You already collected this
+walks in, in love
+Love castle frame
+First love frame
+First love entry
+First love plate
+First love card
+First love mic ring
+First love page
+Second love frame
+Second love entry
+Second love plate
+Second love card
+Second love mic ring
+Third love frame
+Third love entry
+Third love plate
+Third love card
+Rules
+Day {0}
+CP, day {0}
+Find your CP
+Find someone to ask
+Ask to be my CP
+Asked {0} to be your CP
+End CP
+End your CP? Your days and points will be lost.
+One of you already has a CP
+Locked
+Nothing new
+This week’s stars
+Highlights
+Ludo with friends
+Open games
+With two exclusive avatars

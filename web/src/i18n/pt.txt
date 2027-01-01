@@ -1273,3 +1273,111 @@ VIP {0} por {1} dias e mais, com qualquer pacote
 Convidado VIP
 Presentear
 Ir
+# J
+CP
+Ranking
+Ranking de CP
+Ranking
+Diário
+Semanal
+Mensal
+Período
+Receber
+Recarga
+Caixas da sorte
+Ranking de salas
+Ranking de quem presenteia
+Ranking de quem recebe
+Ranking de recarga
+Ranking de caixas da sorte
+Ranking de jogos
+Glória · Honra · Lenda
+Termina em
+Esta semana termina em
+{0} dias {1} horas {2} minutos
+Oculto
+Ninguém aqui ainda. Você pode ser o primeiro.
+Só você vê seu número
+Sua sala ainda não está na lista
+Você ainda não está na lista
+Presentes recebidos na sala
+Presentes que você envia
+Presentes que você recebe
+Diamantes que você compra
+Diamantes que você distribui em caixas da sorte
+Moedas que você ganha em jogos com outros
+Cada dia, semana e mês começa à meia-noite na Índia, e a semana começa na segunda. Ninguém vê os números dos outros. Salas trancadas, presentes para si e presentes grátis não contam. Quem esconde o nível SVIP não aparece na lista de recarga.
+Feliz Ano Novo {0}
+Real
+Atualizar
+Ganhe mais moedas grátis
+Atividade do feed
+Pedidos de amizade
+Assistente do sistema
+Avisos do sistema
+Comentários nos seus momentos aparecem aqui.
+Novos seguidores aparecem aqui. Siga de volta para serem amigos.
+Jornada do amor
+Prêmios da semana
+Pontos de amor
+TOP 1
+TOP {0}
+Top {0}
+Nenhum casal tem pontos esta semana. Um presente para seu CP e este lugar é seu.
+Dia {0} juntos
+Forme par com alguém especial. Os presentes entre vocês levam ao castelo.
+Coletado
+Agora é seu. Veja na sua bolsa
+Cada um coleta cada etapa uma vez. Moedas são dinheiro grátis de brincadeira para jogos.
+Sem CP ainda
+Para cada um
+Os dois recebem tudo automaticamente quando a semana acaba. Os vencedores também ganham a medalha Casal da semana.
+Casal da semana
+Semanas no top 3 de casais
+Casal top {0} da semana
+Vocês foram o casal top {0} da semana. Seus prêmios estão na bolsa
+Cada diamante gasto em presentes entre vocês vale um ponto.
+A semana vai de segunda a domingo, até a meia-noite na Índia.
+Os três casais com mais pontos ganham os prêmios da semana.
+A jornada do amor conta todos os pontos desde o dia em que viraram CP.
+Presentes grátis e de outros não contam. Se encerrar o CP, os pontos somem.
+Os melhores casais das últimas 6 semanas
+Ninguém ainda. Os vencedores desta semana serão os primeiros.
+Veja os melhores casais da semana no ELU
+Você ainda não tem um CP
+Vocês ainda não chegaram lá
+Você já coletou isto
+chega apaixonado
+Moldura castelo do amor
+Moldura primeiro amor
+Entrada primeiro amor
+Placa primeiro amor
+Cartão primeiro amor
+Anel de mic primeiro amor
+Página primeiro amor
+Moldura segundo amor
+Entrada segundo amor
+Placa segundo amor
+Cartão segundo amor
+Anel de mic segundo amor
+Moldura terceiro amor
+Entrada terceiro amor
+Placa terceiro amor
+Cartão terceiro amor
+Regras
+Dia {0}
+CP, dia {0}
+Encontre seu CP
+Procure alguém para pedir
+Pedir para ser meu CP
+Você pediu para {0} ser seu CP
+Encerrar CP
+Encerrar o CP? Seus dias e pontos serão perdidos.
+Um de vocês já tem um CP
+Bloqueado
+Nada novo
+Estrelas da semana
+Destaques
+Ludo com amigos
+Abrir jogos
+Com dois avatares exclusivos

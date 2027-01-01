@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Plus } from 'lucide-react';
 import { Link, useNavigate } from 'react-router-dom';
 import { post } from '../api.js';
 import { useApp } from '../store.jsx';
@@ -6,7 +7,7 @@ import { SOLO } from '../games/Arcade.jsx';
 import { play } from '../sfx.js';
 import { Cover, Drift, Reel } from '../games/Look.jsx';
 import { Hud } from '../games/Arcade.jsx';
-import { Amount, Go, Loaded, Page, Sheet, useBack, useLoad, fmt } from '../ui.jsx';
+import { Amount, Avatar, Go, Loaded, Page, Sheet, useBack, useLoad, fmt } from '../ui.jsx';
 
 export const GAMES = {
   ludo: { name: 'Fruit Ludo', text: 'First to bring 2 fruits home wins', max: 4 },
@@ -34,13 +35,12 @@ export function Games() {
   const { me, refreshMe, emit, gamesTick, say } = useApp(), nav = useNavigate();
   const [pick, setPick] = useState(null), tables = useLoad('/games', [gamesTick]), [only, setOnly] = useState('');
   return (
-    <Page title="Games" actions={<Amount kind="coins" n={me.coins} />}>
+    <Page title="Games" actions={<Link className="coin-pill" to="/tasks" aria-label="Get more free coins"><Avatar user={me} size={30} /><Amount kind="coins" n={me.coins} /><i><Plus size={15} strokeWidth={3} /></i></Link>}>
       {me.dailyReady && <div className="banner"><span><b>Your daily coins are ready</b><small>Coins are free and only for games</small></span><Go onClick={async () => { await post('/me/daily'); await refreshMe(); play('coin'); say('Coins added'); }}>Claim</Go></div>}
       <header className="series"><div><h2>Fruit Party</h2><p>One series, nine games</p></div><Drift /></header>
-      <h3>Play alone</h3>
-      <div className="game-grid">{Object.entries({ ...SOLO, spin: { name: 'Fruit Spin' } }).map(([id, x]) => <Link key={id} className="game-card juicy" to={`/games/${id}`}><Cover id={id} /><b>{x.name}</b><small>{SHORT[id]}</small></Link>)}</div>
-      <h3>Play with friends</h3>
-      <div className="game-grid">{Object.entries(GAMES).map(([id, x]) => <button key={id} className="game-card juicy" onClick={() => setPick(id)}><Cover id={id} /><b>{x.name}</b><small>{x.text}</small></button>)}</div>
+      <div className="game-grid two">{['ludo', 'carrom'].map((id) => <button key={id} className="game-card juicy" onClick={() => setPick(id)}><Cover id={id} /><b>{GAMES[id].name}</b><small>{GAMES[id].text}</small></button>)}</div>
+      <div className="game-grid three">{Object.entries(GAMES).filter(([id]) => id !== 'ludo' && id !== 'carrom').map(([id, x]) => <button key={id} className="game-card juicy" onClick={() => setPick(id)}><Cover id={id} /><b>{x.name}</b></button>)}
+        {Object.entries({ ...SOLO, spin: { name: 'Fruit Spin' } }).map(([id, x]) => <Link key={id} className="game-card juicy" to={`/games/${id}`}><Cover id={id} /><b>{x.name}</b><small>{SHORT[id]}</small></Link>)}</div>
       <div className="split"><h2>Game rooms</h2><button className="btn small" onClick={() => setPick(only || 'ludo')}>Start a game</button></div>
       <div className="chips tab-chips">{[['', 'All'], ...Object.entries(GAMES).map(([id, x]) => [id, x.name])].map(([id, l]) => <button key={id} aria-pressed={only === id} onClick={() => setOnly(id)}>{l}</button>)}</div>
       <Loaded load={tables}>{(all) => { const list = all.filter((t) => !only || t.type === only); return list.length ? <div className="list">{list.map((t) => (

@@ -1273,3 +1273,111 @@ VIP {0} pendant {1} jours et plus, avec n’importe quel pack
 Invité VIP
 L’offrir
 Aller
+# J
+CP
+Rang
+Classement CP
+Rangs
+Jour
+Semaine
+Mois
+Période
+Recevoir
+Recharge
+Boîtes chance
+Classement des salons
+Classement des donneurs
+Classement des receveurs
+Classement des recharges
+Classement des boîtes chance
+Classement des jeux
+Gloire · Honneur · Légende
+Fin dans
+La semaine se termine dans
+{0} jours {1} heures {2} minutes
+Masqué
+Personne ici pour l’instant. Soyez le premier.
+Vous seul voyez votre chiffre
+Votre salon n’est pas encore dans la liste
+Vous n’êtes pas encore dans la liste
+Cadeaux reçus dans le salon
+Cadeaux que vous envoyez
+Cadeaux que vous recevez
+Diamants que vous achetez
+Diamants que vous offrez dans les boîtes chance
+Pièces gagnées en jouant avec d’autres
+Chaque jour, semaine et mois commence à minuit en Inde, et la semaine le lundi. Personne ne voit les chiffres des autres. Les salons verrouillés, les cadeaux à soi-même et les cadeaux gratuits ne comptent pas. Qui masque son niveau SVIP n’est pas dans la liste des recharges.
+Bonne année {0}
+Royal
+Actualiser
+Obtenir plus de pièces gratuites
+Activité du fil
+Demandes d’amis
+Assistant système
+Avis système
+Les commentaires sur vos moments apparaissent ici.
+Vos nouveaux abonnés apparaissent ici. Suivez-les aussi pour devenir amis.
+Voyage d’amour
+Prix de la semaine
+Points d’amour
+TOP 1
+TOP {0}
+Top {0}
+Aucun couple n’a de points cette semaine. Un cadeau à votre CP et cette place est à vous.
+Jour {0} ensemble
+Formez un duo avec un ami spécial. Vos cadeaux vous mènent au château.
+Récupéré
+C’est à vous. Regardez dans votre sac
+Chacun récupère chaque étape une fois. Les pièces sont de l’argent fictif gratuit pour les jeux.
+Pas encore de CP
+Pour chacun
+Vous recevez tout automatiquement à la fin de la semaine. Les gagnants reçoivent aussi la médaille Couple de la semaine.
+Couple de la semaine
+Semaines dans le top 3 des couples
+Couple top {0} de la semaine
+Vous étiez le couple top {0} de la semaine. Vos prix sont dans votre sac
+Chaque diamant dépensé en cadeaux entre vous vaut un point.
+La semaine va du lundi au dimanche, jusqu’à minuit en Inde.
+Les trois couples ayant le plus de points gagnent les prix de la semaine.
+Le voyage d’amour compte tous vos points depuis le jour où vous êtes devenus CP.
+Les cadeaux gratuits et ceux des autres ne comptent pas. Si vous mettez fin à votre CP, vos points sont perdus.
+Les meilleurs couples des 6 dernières semaines
+Personne encore. Les gagnants de cette semaine seront les premiers.
+Découvrez les meilleurs couples de la semaine sur ELU
+Vous n’avez pas encore de CP
+Vous n’y êtes pas encore
+Vous avez déjà récupéré ceci
+arrive, le cœur amoureux
+Cadre château d’amour
+Cadre premier amour
+Entrée premier amour
+Plaque premier amour
+Carte premier amour
+Anneau micro premier amour
+Page premier amour
+Cadre deuxième amour
+Entrée deuxième amour
+Plaque deuxième amour
+Carte deuxième amour
+Anneau micro deuxième amour
+Cadre troisième amour
+Entrée troisième amour
+Plaque troisième amour
+Carte troisième amour
+Règles
+Jour {0}
+CP, jour {0}
+Trouvez votre CP
+Trouver quelqu’un à inviter
+Demander d’être mon CP
+Demande envoyée à {0} pour être votre CP
+Mettre fin au CP
+Mettre fin à votre CP ? Vos jours et points seront perdus.
+L’un de vous a déjà un CP
+Verrouillé
+Rien de nouveau
+Stars de la semaine
+Temps forts
+Ludo entre amis
+Ouvrir les jeux
+Avec deux avatars exclusifs

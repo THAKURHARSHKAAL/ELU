@@ -1273,3 +1273,111 @@ VIP {0} selama {1} hari dan lainnya, dengan paket apa pun
 Tamu VIP
 Hadiahkan
 Buka
+# J
+CP
+Peringkat
+Peringkat CP
+Peringkat
+Harian
+Mingguan
+Bulanan
+Periode
+Terima
+Isi ulang
+Kotak hoki
+Papan peringkat ruang
+Papan peringkat pemberi
+Papan peringkat penerima
+Papan peringkat isi ulang
+Papan peringkat kotak hoki
+Papan peringkat game
+Jaya · Hormat · Legenda
+Berakhir dalam
+Minggu ini berakhir dalam
+{0} hari {1} jam {2} menit
+Disembunyikan
+Belum ada siapa pun. Kamu bisa jadi yang pertama.
+Hanya kamu yang melihat angkamu
+Ruangmu belum ada di daftar
+Kamu belum ada di daftar
+Hadiah yang diterima di ruang
+Hadiah yang kamu kirim ke orang lain
+Hadiah yang kamu dapat dari orang lain
+Berlian yang kamu beli
+Berlian yang kamu bagikan di kotak hoki
+Koin yang kamu menangkan saat main dengan orang lain
+Setiap hari, minggu, dan bulan mulai tengah malam di India, dan minggu mulai hari Senin. Tak ada yang melihat angka orang lain. Ruang terkunci, hadiah untuk diri sendiri, dan hadiah gratis tidak dihitung. Yang menyembunyikan level SVIP tidak ada di daftar isi ulang.
+Selamat Tahun Baru {0}
+Royal
+Segarkan
+Dapatkan lebih banyak koin gratis
+Aktivitas feed
+Permintaan teman
+Asisten sistem
+Pemberitahuan sistem
+Komentar di Momen kamu muncul di sini.
+Pengikut baru muncul di sini. Ikuti balik untuk berteman.
+Perjalanan cinta
+Hadiah mingguan
+Poin cinta
+TOP 1
+TOP {0}
+Top {0}
+Belum ada pasangan yang punya poin minggu ini. Satu hadiah untuk CP-mu dan tempat ini milik kalian.
+Hari ke-{0} bersama
+Berpasangan dengan satu teman spesial. Hadiah kalian membawa ke kastel.
+Sudah diambil
+Sekarang milikmu. Lihat di tasmu
+Masing-masing mengambil tiap langkah sekali. Koin adalah uang mainan gratis untuk game.
+Belum punya CP
+Untuk masing-masing
+Kalian berdua mendapat semuanya otomatis saat minggu berakhir. Pemenang juga mendapat medali Pasangan minggu ini.
+Pasangan minggu ini
+Minggu di 3 pasangan teratas
+Pasangan top {0} minggu ini
+Kalian pasangan top {0} minggu ini. Hadiahmu ada di tas
+Setiap Berlian untuk hadiah satu sama lain bernilai satu poin.
+Minggu berjalan dari Senin sampai Minggu, hingga tengah malam di India.
+Tiga pasangan dengan poin terbanyak memenangkan hadiah mingguan.
+Perjalanan cinta menghitung semua poin sejak hari kalian menjadi CP.
+Hadiah gratis dan hadiah dari orang lain tidak dihitung. Jika CP diakhiri, poinmu hilang.
+Pasangan teratas 6 minggu terakhir
+Belum ada. Pemenang minggu ini akan jadi yang pertama.
+Lihat pasangan teratas minggu ini di ELU
+Kamu belum punya CP
+Kalian belum sampai di sana
+Kamu sudah mengambil ini
+masuk dengan jatuh cinta
+Bingkai kastel cinta
+Bingkai cinta pertama
+Entri cinta pertama
+Plat cinta pertama
+Kartu cinta pertama
+Cincin mik cinta pertama
+Halaman cinta pertama
+Bingkai cinta kedua
+Entri cinta kedua
+Plat cinta kedua
+Kartu cinta kedua
+Cincin mik cinta kedua
+Bingkai cinta ketiga
+Entri cinta ketiga
+Plat cinta ketiga
+Kartu cinta ketiga
+Aturan
+Hari ke-{0}
+CP, hari ke-{0}
+Temukan CP-mu
+Cari orang untuk diajak
+Ajak jadi CP-ku
+{0} sudah diajak jadi CP-mu
+Akhiri CP
+Akhiri CP? Hari dan poinmu akan hilang.
+Salah satu dari kalian sudah punya CP
+Terkunci
+Belum ada yang baru
+Bintang minggu ini
+Sorotan
+Ludo bareng teman
+Buka game
+Dengan dua avatar eksklusif

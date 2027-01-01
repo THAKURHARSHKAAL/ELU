@@ -57,10 +57,10 @@ test('gifts: any quantity, several people at once, yourself, and all or nothing'
   await sleep(30);
   const [a, b] = dee.msgs.filter((m) => m.gift);
   assert.deepEqual([a.id === b.id, b.gift.qty, b.gift.add, b.others], [true, 10, 3, 1]);
-  const before = one('SELECT gift_sent AS n FROM users WHERE id = ?', ana.id).n, board = (await ana.get('/leaderboard/senders')).body[0].score;
+  const before = one('SELECT gift_sent AS n FROM users WHERE id = ?', ana.id).n, board = (await ana.get('/top/send/day')).body.mine.score;
   assert.ok((await gift([ana.id], 10)).ok);
   assert.deepEqual([ana.bal().diamonds, ana.bal().beans], [700, 50]);
-  assert.deepEqual([one('SELECT gift_sent AS n FROM users WHERE id = ?', ana.id).n, (await ana.get('/leaderboard/senders')).body[0].score, all('SELECT 1 FROM gifts WHERE from_id = to_id').length], [before, board, 0], 'gifts to yourself don’t count');
+  assert.deepEqual([one('SELECT gift_sent AS n FROM users WHERE id = ?', ana.id).n, (await ana.get('/top/send/day')).body.mine.score, all('SELECT 1 FROM gifts WHERE from_id = to_id').length], [before, board, 0], 'gifts to yourself don’t count');
 });
 
 const jpeg = `/9j/${'A'.repeat(200)}`, mp4 = Buffer.concat([Buffer.from([0, 0, 0, 24]), Buffer.from('ftypisom'), Buffer.from(Array.from({ length: 5000 }, (_, i) => i % 251))]);

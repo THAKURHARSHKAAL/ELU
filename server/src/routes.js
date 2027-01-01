@@ -17,7 +17,8 @@ import { spin, SYMBOLS, TRIPLE, PAIR, BETS } from './games/spin.js';
 import { rateLimit } from './limit.js';
 import { adminRoutes } from './admin.js';
 import { addPhoto, readPhoto, removePhotos, usePhoto } from './photos.js';
-import { coupleOf, cpRoutes, endCouples, familyRoutes, isBlocked as blocked, leaveFamily, topCouples, topFamilies } from './social.js';
+import { board } from './top.js';
+import { closeWeeks, coupleOf, cpRoutes, endCouples, familyRoutes, isBlocked as blocked, leaveFamily, topCouples, topFamilies } from './social.js';
 import { findPeople, world } from './discover.js';
 import { dropExtras, extraRoutes } from './extra.js';
 import { dropMine, mineRoutes, privately, visited, welcomeInvited } from './mine.js';
@@ -217,7 +218,8 @@ export function createRoutes({ io, rooms, games }) {
   });
 
   r.use('/family', familyRoutes({ notify }));
-  r.use('/cp', cpRoutes({ notify }));
+  r.use('/cp', cpRoutes({ notify, me }));
+  closeWeeks(notify); setInterval(() => { try { closeWeeks(notify); } catch (e) { console.error(e); } }, 60_000).unref?.();
 
   // ---- Direct messages ----
   r.get('/chats', (req, res) => {
@@ -290,17 +292,16 @@ export function createRoutes({ io, rooms, games }) {
     res.json({ ok: true });
   });
 
+  // Three piles: what happened with your moments, people, and everything ELU itself has to say.
+  const PILE = "CASE WHEN link LIKE '/u/%' THEN 'friends' WHEN link IN ('/me/profile', '/moments') THEN 'feed' ELSE 'system' END";
+  r.get('/notifications/counts', (req, res) => res.json({ feed: 0, friends: 0, system: 0, ...Object.fromEntries(all(`SELECT ${PILE} AS pile, COUNT(*) AS n FROM notifications WHERE user_id = ? AND read = 0 GROUP BY pile`, req.user.id).map((x) => [x.pile, x.n])) }));
   r.get('/notifications', (req, res) => {
-    const rows = all('SELECT id, text, link, read, created_at AS at FROM notifications WHERE user_id = ? ORDER BY id DESC LIMIT 50', req.user.id);
-    run('UPDATE notifications SET read = 1 WHERE user_id = ? AND read = 0', req.user.id);
+    const pile = ['feed', 'friends', 'system'].includes(req.query.show) ? req.query.show : '';
+    const rows = all(`SELECT id, text, link, read, created_at AS at FROM notifications WHERE user_id = ? AND (? = '' OR ${PILE} = ?) ORDER BY id DESC LIMIT 50`, req.user.id, pile, pile);
+    run(`UPDATE notifications SET read = 1 WHERE user_id = ? AND read = 0 AND (? = '' OR ${PILE} = ?)`, req.user.id, pile, pile);
     res.json(rows);
   });
-  r.get('/leaderboard/:kind', (req, res) => {
-    const kind = { senders: 'gift_sent', receivers: 'gift_received', games: 'game_win' }[req.params.kind];
-    if (!kind) throw new AppError('Unknown leaderboard', 404);
-    res.json(all(`SELECT user_id, SUM(ABS(delta)) AS score FROM ledger WHERE kind = ? AND created_at > ? GROUP BY user_id ORDER BY score DESC LIMIT 50`, kind, Date.now() - 7 * 864e5)
-      .map((x) => ({ score: x.score, user: publicUser(getUser(x.user_id)) })));
-  });
+  r.get('/top/:kind/:period', (req, res) => res.json(board(req.user, req.params.kind, req.params.period)));
 
   // ---- Wallet ----
   r.get('/wallet', (req, res) => res.json({

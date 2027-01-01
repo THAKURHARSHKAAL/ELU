@@ -6,6 +6,10 @@ import { economy } from './config.js';
 import { getUser, publicUser, userByEluId } from './auth.js';
 import { move } from './wallet.js';
 import { familyLevel, familyRoom } from './ranks.js';
+import { CP } from './catalog.js';
+import { addVip, give } from './items.js';
+import { hiddenFrom } from './discover.js';
+import { span, weekStart } from './periods.js';
 
 const WEEK = 7 * 864e5;
 const check = (schema, body) => { const p = z.object(schema).safeParse(body || {}); if (!p.success) throw new AppError(p.error.issues[0].message); return p.data; };
@@ -84,22 +88,66 @@ export function familyRoutes({ notify }) {
 }
 
 // ---- Couples ----
-const LOVE = '(SELECT COALESCE(SUM(g.cost), 0) FROM gifts g WHERE g.created_at >= c.created_at AND ((g.from_id = c.a AND g.to_id = c.b) OR (g.from_id = c.b AND g.to_id = c.a)))';
+const LOVE = loveSince('c.created_at');
+const SEEN = '(SELECT COUNT(*) FROM users u WHERE u.id IN (c.a, c.b) AND u.banned = 0 AND u.deleted = 0) = 2';
 const couple = (c) => ({ id: c.id, a: publicUser(getUser(c.a)), b: publicUser(getUser(c.b)), points: c.points, days: 1 + Math.floor((Date.now() - c.created_at) / 864e5) });
-export const topCouples = (limit) => all(`SELECT c.*, ${LOVE} AS points FROM couples c WHERE c.status = 'active' ORDER BY points DESC, c.created_at LIMIT ?`, limit).map(couple);
 export const coupleOf = (id) => { const c = one(`SELECT c.*, ${LOVE} AS points FROM couples c WHERE c.status = 'active' AND (c.a = ? OR c.b = ?)`, id, id); return c ? couple(c) : null; };
-export const endCouples = (id) => run('DELETE FROM couples WHERE a = ? OR b = ?', id, id);
+/** The couples who gave each other the most this week or month. Without gifts there is no place. */
+export const topCouples = (limit, period = 'week', hidden = new Set()) => bestCouples(...span(period), limit + hidden.size).filter((c) => !hidden.has(c.a) && !hidden.has(c.b)).slice(0, limit).map(couple);
+function bestCouples(from, to, limit) { return all(`SELECT * FROM (SELECT c.*, ${loveSince('MAX(c.created_at, ?)', 'AND g.created_at < ?')} AS points FROM couples c WHERE c.status = 'active' AND c.created_at < ? AND ${SEEN}) WHERE points > 0 ORDER BY points DESC, created_at, id LIMIT ?`, from, to, to, limit); }
+function loveSince(from, more = '') { return `(SELECT COALESCE(SUM(g.cost), 0) FROM gifts g WHERE g.created_at >= ${from} ${more} AND ((g.from_id = c.a AND g.to_id = c.b) OR (g.from_id = c.b AND g.to_id = c.a)))`; }
+export const endCouples = (id) => { run('DELETE FROM cp_claims WHERE couple_id IN (SELECT id FROM couples WHERE a = ? OR b = ?)', id, id); run('DELETE FROM couples WHERE a = ? OR b = ?', id, id); };
+
+/** Closes every week that is over: writes down its three best couples and hands them their rewards. Safe to call again and again. */
+export function closeWeeks(notify = () => {}, now = Date.now()) {
+  const last = weekStart(now) - WEEK, done = one('SELECT MAX(week) AS w FROM cp_weeks').w;
+  // The first time, older weeks only fill the history: nobody knew there was something to win.
+  for (let w = done === null ? last - 5 * WEEK : Math.max(done + WEEK, last - 5 * WEEK); w <= last; w += WEEK) tx(() => {
+    if (!run('INSERT OR IGNORE INTO cp_weeks (week) VALUES (?)', w).changes) return;
+    bestCouples(w, w + WEEK, 3).forEach((c, i) => {
+      const prize = CP.week[i], rewarded = +(done !== null);
+      run('INSERT INTO cp_tops (week, place, a, b, since, rewarded) VALUES (?,?,?,?,?,?)', w, i + 1, c.a, c.b, c.created_at, rewarded);
+      if (rewarded) for (const id of [c.a, c.b]) {
+        move(id, 'coins', prize.coins, 'cp_week', `Top ${i + 1} couple of the week`); addVip(getUser(id), prize.vip, CP.days * 864e5);
+        for (const x of prize.items) give(id, x, CP.days);
+        notify(id, `You two were the top ${i + 1} couple of the week. Your rewards are in your bag`, '/cp?tab=rewards');
+      }
+    });
+  });
+}
 const accept = (c) => tx(() => {
   if (coupleOf(c.a) || coupleOf(c.b)) throw new AppError('One of you already has a CP');
   run('DELETE FROM couples WHERE id != ? AND (a IN (?,?) OR b IN (?,?))', c.id, c.a, c.b, c.a, c.b);
-  run("UPDATE couples SET status = 'active', created_at = ? WHERE id = ?", Date.now(), c.id);
+  run("UPDATE couples SET status = 'active', created_at = ? WHERE id = ?", Date.now(), c.id); run('DELETE FROM cp_claims WHERE couple_id = ?', c.id);
 });
 
-export function cpRoutes({ notify }) {
+export function cpRoutes({ notify, me }) {
   const r = Router();
   r.get('/home', (req, res) => {
     const id = req.user.id, ask = (mine) => all(`SELECT * FROM couples WHERE status = 'pending' AND ${mine ? 'a' : 'b'} = ? ORDER BY id DESC LIMIT 30`, id).map((c) => ({ id: c.id, user: publicUser(getUser(mine ? c.b : c.a)) }));
-    res.json({ mine: coupleOf(id), received: ask(false), sent: ask(true), top: topCouples(30) });
+    const mine = coupleOf(id), hidden = hiddenFrom(id), board = (period) => { const top = topCouples(50, period, hidden); return { top, mine: mine && own(mine.id, period, top) }; };
+    const claimed = mine ? all('SELECT step FROM cp_claims WHERE couple_id = ? AND user_id = ?', mine.id, id).map((x) => x.step) : [];
+    const past = all('SELECT * FROM cp_tops WHERE place = 1 AND week >= ? ORDER BY week DESC LIMIT 6', weekStart() - 6 * WEEK).filter((x) => !hidden.has(x.a) && !hidden.has(x.b)).map((x) => ({ x, a: getUser(x.a), b: getUser(x.b) })).filter(({ a, b }) => a && b && !a.deleted && !b.deleted && !a.banned && !b.banned)
+      .map(({ x, a, b }) => ({ from: x.week, to: x.week + WEEK - 1, days: Math.max(1, Math.ceil((x.week + WEEK - x.since) / 864e5)), a: publicUser(a), b: publicUser(b) }));
+    res.json({ mine, received: ask(false), sent: ask(true), ends: span('week')[1], week: board('week'), month: board('month'), past, claimed, steps: CP.steps, prizes: CP.week, days: CP.days });
+  });
+  /** The couple's own place, also when it's too low for the list. */
+  const own = (coupleId, period, top) => {
+    const at = top.findIndex((c) => c.id === coupleId);
+    if (at >= 0) return { rank: at + 1, points: top[at].points };
+    const list = bestCouples(...span(period), -1), i = list.findIndex((c) => c.id === coupleId);
+    return i < 0 ? { rank: null, points: 0 } : { rank: i + 1, points: list[i].points };
+  };
+  r.post('/claim', (req, res) => {
+    const { step } = check({ step: z.number().int().min(0).max(CP.steps.length - 1) }, req.body), id = req.user.id, s = CP.steps[step];
+    tx(() => {
+      const c = coupleOf(id);
+      if (!c) throw new AppError('You don’t have a CP yet');
+      if (c.points < s.at) throw new AppError('You two aren’t there yet');
+      if (!run('INSERT OR IGNORE INTO cp_claims (couple_id, step, user_id) VALUES (?,?,?)', c.id, step, id).changes) throw new AppError('You already collected this');
+      move(id, 'coins', s.coins, 'cp_step', 'Love journey'); give(id, s.item, s.days);
+    });
+    res.json(me(id));
   });
   r.post('/ask', (req, res) => {
     const id = req.user.id, u = getUser(check({ userId: z.number().int() }, req.body).userId);
@@ -123,7 +171,7 @@ export function cpRoutes({ notify }) {
   });
   r.post('/end', (req, res) => {
     const c = coupleOf(req.user.id);
-    if (c) { run('DELETE FROM couples WHERE id = ?', c.id); notify(c.a.id === req.user.id ? c.b.id : c.a.id, `${req.user.name} ended your CP`, '/cp'); }
+    if (c) { endCouples(req.user.id); notify(c.a.id === req.user.id ? c.b.id : c.a.id, `${req.user.name} ended your CP`, '/cp'); }
     res.json({ ok: true });
   });
   return r;

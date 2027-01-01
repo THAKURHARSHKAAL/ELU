@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
-import { Send, UserPlus } from 'lucide-react';
+import { Link, useParams, useSearchParams } from 'react-router-dom';
+import { Bell, Headset, Send, Sparkles, UserPlus } from 'lucide-react';
 import { post } from '../api.js';
 import { useApp } from '../store.jsx';
 import { mediaUrl } from '../media.js';
@@ -19,7 +19,12 @@ export function ChatList() {
         <Link className="row" key={c.user.id} to={`/chats/${c.user.id}`}><span className="row-main"><Avatar user={c.user} /><span><Name user={c.user} /><small className={c.unread ? 'strong' : ''}>{c.mine && 'You: '}<Words t={c.text} /></small></span></span><span className="meta">{ago(c.at)}{c.unread > 0 && <em>{c.unread}</em>}</span></Link>))}</div>
         : <Empty title="No chats yet"><p>Find someone and say hi.</p><Link className="btn" to="/search">Find people</Link></Empty>}</Loaded>;
 }
-export const Chats = () => <Page title="Chats" actions={<Link className="icon" to="/search" aria-label="Find people"><UserPlus /></Link>}><ChatList /></Page>;
+const TILES = [['/alerts?show=feed', 'Feed activity', Sparkles, 'feed'], ['/alerts?show=friends', 'Friend requests', UserPlus, 'friends'], ['/feedback', 'System assistant', Headset], ['/alerts?show=system', 'System notices', Bell, 'system']];
+export function Chats() {
+  const { me } = useApp(), n = useLoad('/notifications/counts', [me.alerts]);
+  return <Page title="Messages" actions={<Link className="icon" to="/search" aria-label="Find people"><UserPlus /></Link>}>
+    <nav className="note-tiles" aria-label="Notifications">{TILES.map(([to, l, Icon, pile], i) => <Link key={to} to={to} className={`n${i}`}><i><Icon size={25} />{n.data?.[pile] > 0 && <em>{n.data[pile] > 99 ? '99+' : n.data[pile]}</em>}</i>{l}</Link>)}</nav><ChatList /></Page>;
+}
 /** ELU writes these itself when you share, so they are translated. */
 const Words = ({ t }) => (['Come and join me in this room', 'Look at this moment'].includes(t) ? <span>{t}</span> : <bdi>{t}</bdi>);
 /** A room or a moment someone shared with you. */
@@ -44,7 +49,7 @@ export function Chat() {
   );
 }
 export function Alerts() {
-  const load = useLoad('/notifications'), { refreshMe } = useApp();
+  const [q] = useSearchParams(), show = q.get('show') || '', load = useLoad(`/notifications${show && `?show=${show}`}`), { refreshMe } = useApp();
   useEffect(() => { if (load.data) refreshMe().catch(() => {}); }, [load.data, refreshMe]);
-  return <Page title="Notifications" back><Loaded load={load}>{(l) => l.length ? <div className="list">{l.map((n) => <Link className="row" key={n.id} to={n.link || '/alerts'}><span className={n.read ? '' : 'strong'}>{n.text}</span><span className="meta">{ago(n.at)}</span></Link>)}</div> : <Empty title="Nothing new"><p>New followers and wallet updates show up here.</p></Empty>}</Loaded></Page>;
+  return <Page title={{ feed: 'Feed activity', friends: 'Friend requests', system: 'System notices' }[show] || 'Notifications'} back><Loaded load={load}>{(l) => l.length ? <div className="list">{l.map((n) => <Link className="row" key={n.id} to={n.link || '/alerts'}><span className={n.read ? '' : 'strong'}>{n.text}</span><span className="meta">{ago(n.at)}</span></Link>)}</div> : <Empty title="Nothing new"><p>{{ feed: 'Comments on your moments show up here.', friends: 'New followers show up here. Follow them back to be friends.' }[show] || 'New followers and wallet updates show up here.'}</p></Empty>}</Loaded></Page>;
 }

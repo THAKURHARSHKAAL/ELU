@@ -103,6 +103,13 @@ STORE.push(
   { id: 'plate-giver', kind: 'plate', name: 'Great giver', wealth: 25, look: look('#ff9a3c', '#c2183f', '', '🔥') },
   { id: 'plate-star', kind: 'plate', name: 'Superstar', charm: 25, look: look('#37c9ff', '#4a3df0', '', '🌟') },
 );
+// What the week's three best couples wear for seven days, and what the love journey brings. Never sold.
+const LOVE = [['#ffe08a', '#e8327f', 'royal', '👑'], ['#dfeaf5', '#c25aa8', 'wings', '💞'], ['#ffc9a0', '#b8447c', 'laurel', '🌷']];
+LOVE.forEach(([a, b, orn, icon], i) => { const n = i + 1, name = ['First love', 'Second love', 'Third love'][i]; STORE.push(
+  { id: `frame-cp${n}`, kind: 'frame', name: `${name} frame`, cp: n, look: look(a, b, orn) }, { id: `entry-cp${n}`, kind: 'entry', name: `${name} entry`, line: 'walks in, in love', cp: n, look: look(b, a, '', icon) },
+  { id: `plate-cp${n}`, kind: 'plate', name: `${name} plate`, cp: n, look: look(b, a, '', icon) }, { id: `card-cp${n}`, kind: 'card', name: `${name} card`, cp: n, look: look(a, b, '', icon) },
+  ...(n < 3 ? [{ id: `ring-cp${n}`, kind: 'ring', name: `${name} mic ring`, cp: n, look: look(a, b) }] : []), ...(n === 1 ? [{ id: 'page-cp1', kind: 'page', name: `${name} page`, cp: 1, look: look(a, b, '', icon) }] : [])); });
+STORE.push({ id: 'frame-castle', kind: 'frame', name: 'Love castle frame', cp: 9, look: look('#ffb3d6', '#8f3fd0', 'royal') });
 /** Short numbers people can have as their ELU ID. */
 for (const [price, list] of [[300, ['20261', '51015', '70809', '24680', '13579', '98989']], [600, ['12321', '45654', '78987', '10101', '50505', '90909']], [1500, ['11122', '33344', '55566', '77788', '12345', '67890']], [5000, ['11111', '55555', '77777', '99999']]]) for (const n of list) STORE.push({ id: `id-${n}`, kind: 'id', name: n, plans: [{ days: 30, price }, { days: 90, price: Math.round(price * 2.7) }] });
 /** SVIP: every level has its own frame, entry and bubble; higher ones add a mic ring and a profile page. */
@@ -132,4 +139,20 @@ export const PASS = {
   // Coins are free only, so the paid side never has them.
   free: { 1: { coins: 50 }, 3: { coins: 80 }, 5: { item: 'bubble-leaf', days: 7 }, 7: { coins: 100 }, 9: { coins: 120 }, 11: { item: 'frame-wave', days: 7 }, 13: { coins: 150 }, 15: { coins: 180 }, 17: { item: 'entry-petals', days: 7 }, 20: { coins: 300 } },
   plus: { 1: { item: 'bubble-star', days: 30 }, 4: { item: 'frame-petal', days: 30 }, 7: { item: 'entry-comet', days: 30 }, 10: { item: 'entry-disco', days: 30 }, 13: { item: 'theme-galaxy', days: 30 }, 16: { item: 'frame-star', days: 30 }, 20: { item: 'frame-pass', days: 0 } },
+};
+
+// ---- Couples. points = diamonds the two gave each other. Coins are the free kind. Nothing here is left to chance. ----
+export const CP = {
+  // The love journey: each of the two collects these once for every step they reach together.
+  steps: [
+    { at: 1000, coins: 500, item: 'card-rose', days: 7 }, { at: 5000, coins: 1500, item: 'ring-love', days: 15 }, { at: 20000, coins: 4000, item: 'page-love', days: 30 },
+    { at: 60000, coins: 8000, item: 'entry-cp3', days: 30 }, { at: 150000, coins: 15000, item: 'frame-castle', days: 0 },
+  ],
+  // The best three couples of a week. Both get everything, by themselves, when the week ends.
+  days: 7,
+  week: [
+    { coins: 18000, vip: 3, items: ['frame-cp1', 'entry-cp1', 'plate-cp1', 'card-cp1', 'ring-cp1', 'page-cp1'] },
+    { coins: 10000, vip: 2, items: ['frame-cp2', 'entry-cp2', 'plate-cp2', 'card-cp2', 'ring-cp2'] },
+    { coins: 4000, vip: 1, items: ['frame-cp3', 'entry-cp3', 'plate-cp3', 'card-cp3'] },
+  ],
 };

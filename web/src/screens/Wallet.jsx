@@ -5,7 +5,7 @@ import { payWithRazorpay } from '../pay.js';
 import { useApp } from '../store.jsx';
 import { GiftIcon } from '../gifts.jsx';
 import { Preview } from '../looks.jsx';
-import { Amount, Avatar, VipMark, Empty, Go, Loaded, Page, Sheet, Tabs, UserRow, ago, fmt, money, useLoad, typedId } from '../ui.jsx';
+import { Amount, Avatar, VipMark, Go, Loaded, Page, Sheet, Tabs, UserRow, ago, fmt, money, useLoad, typedId } from '../ui.jsx';
 
 export const KIND = { purchase: 'Bought', refund: 'Refund', gift_sent: 'Gift sent', gift_received: 'Gift received', gift_self: 'Gift to myself', game_extra: 'Game extra', exchange: 'Exchange', withdraw: 'Withdrawal', withdraw_refund: 'Withdrawal returned', seller_in: 'From seller', seller_out: 'Sold', store: 'Store', daily: 'Daily reward', welcome: 'Welcome gift', game_stake: 'Game entry', game_win: 'Game won', game_refund: 'Game cancelled', spin: 'Lucky Spin', spin_win: 'Lucky Spin win', arcade: 'Solo game', pass: 'ELU Pass', admin: 'ELU team', box_out: 'Lucky box sent', box_in: 'From a lucky box', box_back: 'Lucky box returned', agency: 'Agency earnings', agency_bd: 'BD earnings', invite: 'Invited a friend', task: 'Task reward', family: 'Family' };
 
@@ -73,9 +73,4 @@ function Sell({ onClose, done }) {
     <label>Customer’s ELU ID<input value={f.eluId} onChange={(e) => setF({ ...f, eluId: typedId(e.target.value) })} placeholder="48291057" inputMode="numeric" autoComplete="off" spellCheck="false" /></label>
     <label>Diamonds<input inputMode="numeric" value={f.diamonds} onChange={(e) => setF({ ...f, diamonds: e.target.value.replace(/\D/g, '') })} /><small>{fmt(me.stock)} in stock</small></label>
     <Go disabled={!f.eluId || !n || n > me.stock} onClick={async () => { const r = await post('/wallet/transfer', { eluId: f.eluId, diamonds: n }); await done(`Sent ${fmt(n)} diamonds to ${r.name}`); }}>Send {fmt(n)} diamonds</Go></Sheet>;
-}
-export function Leaderboard() {
-  const [kind, setKind] = useState('senders'), load = useLoad(`/leaderboard/${kind}`), cur = { senders: 'diamonds', receivers: 'beans', games: 'coins' }[kind];
-  return <Page title="This week’s top" back><Tabs value={kind} onChange={setKind} items={[['senders', 'Gifters'], ['receivers', 'Hosts'], ['games', 'Players']]} />
-    <Loaded load={load}>{(l) => l.length ? <ol className="list ranks">{l.map((x, i) => <li key={x.user.id}><b className={`rank r${i + 1}`}>{i + 1}</b><UserRow user={x.user}><Amount kind={cur} n={x.score} /></UserRow></li>)}</ol> : <Empty title="No scores yet"><p>The last 7 days count.</p></Empty>}</Loaded></Page>;
 }

@@ -89,6 +89,12 @@ At `/panel`, only for accounts with the admin role; the server checks this on ev
 
 It is in the app for testing. To leave it out of the app, build with `VITE_PANEL=0`; the server can keep serving it on the website. In the on-phone demo everyone is an admin of their own demo.
 
+## Rankings and CP
+
+`/top` has six leaderboards (room, send, receive, recharge, lucky boxes, games), each by day, week and month. Periods follow India time and weeks start on Monday (`server/src/periods.js`, `server/src/top.js`). People see places, never other people's numbers, and only their own. Locked rooms, gifts to yourself and free gifts don't count, and people who hide their SVIP level aren't on the recharge list. The games board counts coins won, never money or diamonds.
+
+`/cp` has the love journey (five steps), the couple ranking and the weekly rewards. The top three couples get fixed rewards when the week ends; the server closes the week by itself. Steps and rewards are in `CP` in `server/src/catalog.js`.
+
 ## Rooms: admins and gifts
 
 The host taps someone and picks Make room admin (up to 10). Room admins can mute, take people off seats, remove guests, start PK and play music. Only the host can act on an admin.

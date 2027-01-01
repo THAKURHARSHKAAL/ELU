@@ -10,7 +10,9 @@ import { GiftGrid, GiftIcon } from '../gifts.jsx';
 import { COUNTRIES, flag } from '../countries.js';
 import { CAT, CreateRoom } from './CreateRoom.jsx';
 import { Events } from '../room/Events.jsx';
+import { Crest } from './Social.jsx';
 import { keepStar } from '../recent.js';
+import { Framed, Night, newYear } from '../party.jsx';
 
 const short = (n) => new Intl.NumberFormat('en', { notation: 'compact', maximumFractionDigits: 1 }).format(n);
 const Heat = ({ n }) => <em className="hot" aria-label={`Heat ${n}`}><Flame size={14} fill="currentColor" />{short(n)}</em>;
@@ -30,7 +32,7 @@ const RoomCard = ({ r, place }) => (
   <Link className={`cover cat-${r.category} ${place ? `top${place}` : ''}`} to={`/room/${r.id}`}>
     <span className="cover-art"><Cover r={r} />
       <span className="cover-tag">{r.pk ? 'PK live' : CAT[r.category]}</span>
-      {place > 0 && <span className="crest" aria-label={`Number ${place}`}>{place}</span>}
+      {place > 0 && <><img className="edge" src={`/art/card${place}.webp`} alt="" draggable="false" /><span className="crest" aria-label={`Number ${place}`}>{place}</span></>}
       <span className="cover-foot"><span className="faces-row">{r.faces.map((f, k) => <i key={k}><Face avatar={f} /></i>)}</span>
         <span className="cover-count">{r.locked ? <Lock size={13} aria-label="Locked" /> : r.count > 0 && <span className="bars" aria-hidden="true"><i /><i /><i /></span>}{r.count}<span className="sr"> people</span></span></span></span>
     <span className="cover-name"><b translate="no">{r.title}</b><Heat n={r.heat} /></span>
@@ -38,9 +40,6 @@ const RoomCard = ({ r, place }) => (
   </Link>
 );
 const usePoll = (...loads) => useEffect(() => { const t = setInterval(() => { if (!document.hidden) loads.forEach((l) => l.reload()); }, 10_000); return () => clearInterval(t); }, loads.map((l) => l.reload));
-
-/** From 28 December to 7 January. */
-function newYear() { const d = new Date(), m = d.getMonth(); return m === 11 && d.getDate() >= 28 ? d.getFullYear() + 1 : m === 0 && d.getDate() <= 7 ? d.getFullYear() : 0; }
 
 function Slides({ children }) {
   const ref = useRef(null), [at, setAt] = useState(0), list = children.filter(Boolean);
@@ -51,9 +50,9 @@ function Slides({ children }) {
 const hello = () => { const h = new Date().getHours(); return h < 5 ? 'Good night' : h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening'; };
 /** The logo with its friends, a hello, and the quickest ways in. */
 function Hello({ onGifts, onKaraoke }) {
-  const { me } = useApp();
-  return <section className="hello-card">
-    <div className="hello-top"><span><small>{hello()}</small><b translate="no">{me.name}</b></span><img src="/crew/crew.webp" alt="ELU" /></div>
+  const { me } = useApp(), year = newYear();
+  return <section className="hello-card"><Night />
+    <div className="hello-top"><span><small>{year ? `Happy New Year ${year}` : hello()}</small><b translate="no">{me.name}</b></span><img src={year ? '/art/duo.webp' : '/crew/crew.webp'} alt="ELU" /></div>
     <nav className="quick" aria-label="Shortcuts">
       <Link to="/games" className="q-games"><img src="/crew/zed.webp" alt="" /><b>Games</b></Link>
       <Link to="/moments" className="q-moments"><img src="/crew/mimi.webp" alt="" /><b>Moments</b></Link>
@@ -129,9 +128,9 @@ function All({ around, create, gifts }) {
       <Link key="tick" className="slide s-tick" to="/verified"><span><b>{me.verified ? 'You’re verified' : 'Get the blue badge'}</b><small>With two exclusive avatars</small><span className="btn small">See more</span></span><i><img className="slide-man" src="/c/nova-full.webp" alt="" draggable="false" /></i></Link>
     </Slides>
     <nav className="trio" aria-label="Rankings">
-      <Link to="/cp" className="t-cp"><b>Couples</b><i className="gem">💖</i><span>{couple ? <><Avatar user={couple.a} size={38} /><Avatar user={couple.b} size={38} /></> : around.data && 'Find yours'}</span></Link>
-      <Link to="/top" className="t-rank"><b>Rankings</b><i className="gem">🏆</i><span>{top.length ? top.map((x) => <Avatar key={x.user.id} user={x.user} size={32} />) : around.data && 'Be first'}</span></Link>
-      <Link to="/families" className="t-fam"><b>Families</b><i className="gem">👑</i><span>{families.length ? families.map((x) => <i key={x.id} className="crest">{x.emoji}</i>) : around.data && 'Start one'}</span></Link>
+      <Link to="/cp" className="t-cp"><b>CP</b><img className="gem" src="/art/castle.webp" alt="" /><span>{couple ? <><Framed user={couple.a} place={1} size={31} /><Framed user={couple.b} place={1} size={31} /></> : around.data && 'Find yours'}</span></Link>
+      <Link to="/top" className="t-rank"><b>Rank</b><img className="gem" src="/art/trophy.webp" alt="" /><span>{top.length ? top.slice(0, 2).map((x, i) => <Framed key={x.user.id} user={x.user} place={i + 1} size={31} />) : around.data && 'Be first'}</span></Link>
+      <Link to="/families" className="t-fam"><b>Family</b><img className="gem" src="/gifts/crown.webp" alt="" /><span>{families.length ? families.map((x) => <Crest key={x.id} e={x.emoji} level={x.level} size={34} />) : around.data && 'Start one'}</span></Link>
     </nav>
     {friends.length > 0 && <section><h2>Friends in rooms</h2><div className="friends">{friends.map((f) => (
       <button key={f.user.id} onClick={() => nav(`/room/${f.roomId}`)} aria-label={`Join ${f.user.name} in ${f.title}`}><Avatar user={f.user} size={58} live /><b translate="no">{f.user.name}</b><small translate="no">{f.title}</small></button>))}</div></section>}
@@ -156,7 +155,7 @@ function World() {
   return <>
     <div className="split world-top"><h2>This week’s stars</h2><select className="country" value={country} onChange={(e) => setCountry(e.target.value)} aria-label="Country"><option value="">🌍 Everywhere</option>{COUNTRIES.map(([c]) => <option key={c} value={c}>{flag(c)} {c}</option>)}</select></div>
     <Loaded load={load} skeleton="world">{({ people, highlights }) => <>
-      <section className="podium">{[1, 0, 2].map((i) => { const x = people[i]; return x ? <Link key={i} className={`step p${i + 1}`} to={`/u/${x.user.id}`}><Avatar user={x.user} size={i ? 66 : 84} live={!i} /><b translate="no">{x.user.name}</b><Amount kind="diamonds" n={short(x.score)} size={14} /><span>{i + 1}</span></Link>
+      <section className="podium">{[1, 0, 2].map((i) => { const x = people[i]; return x ? <Link key={i} className={`step p${i + 1}`} to={`/u/${x.user.id}`}><Framed user={x.user} size={i ? 56 : 72} place={i + 1} /><b translate="no">{x.user.name}</b><Amount kind="diamonds" n={short(x.score)} size={14} /><span>{i + 1}</span></Link>
         : <div key={i} className={`step p${i + 1} open`}><i className="chair">?</i><b>Open spot</b><span>{i + 1}</span></div>; })}</section>
       {!people.length && <p className="muted center">Send a gift this week to take the top spot{country && ` in ${country}`}.</p>}
       <h2>Highlights</h2>

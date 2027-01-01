@@ -1,7 +1,7 @@
 // Settings and the pages they open: blocked people, account, network check, about, feedback, invitations and wallet history.
 import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { Brush, ChevronRight, Clock, Copy, Database, Eye, FileText, Info, ImagePlus, LifeBuoy, LogOut, Moon, Repeat2, Scale, Share2, ShieldCheck, ShieldX, Smartphone, Sun, Trash2, Wifi, X } from 'lucide-react';
+import { Crown, Brush, ChevronRight, Clock, Copy, Database, Eye, FileText, Info, ImagePlus, LifeBuoy, LogOut, Moon, Repeat2, Scale, Share2, ShieldCheck, ShieldX, Smartphone, Sun, Trash2, Wifi, X } from 'lucide-react';
 import { TEST_BUILD, api, choose, get, post, session } from '../api.js';
 import { accounts, dropAccount } from '../accounts.js';
 import { signOut } from '../login.js';
@@ -16,7 +16,7 @@ import { mediaUrl, uploadMedia } from '../media.js';
 import { KIND } from './Wallet.jsx';
 import { Toggle } from './Mine.jsx';
 
-export const VERSION = '1.5';
+export const VERSION = '1.6';
 const SWITCH = 'elu-room-switch';
 export const roomSwitch = () => localStorage.getItem(SWITCH) === '1';
 function Licences({ onClose }) {
@@ -72,7 +72,7 @@ export function Settings() {
       <h2>Rooms and sound</h2><div className="card-list">
         <Toggle label="Next room button" hint="A button in rooms that takes you to another one" on={next} onChange={(v) => { localStorage.setItem(SWITCH, v ? '1' : '0'); setNext(v); }} />
         <Toggle label="Music in the app" on={music} onChange={(v) => { setMusicOn(v); setM(v); }} /><Toggle label="Sounds and vibration" on={sound} onChange={(v) => { setSound(v); setS(v); play('pop', 3); }} /></div>
-      <h2>Look and language</h2><div className="stack"><fieldset><legend>Appearance</legend><div className="looks">{[['time', 'By time of day', Clock], ['light', 'Light', Sun], ['dark', 'Dark', Moon], ['auto', 'Same as phone', Smartphone]].map(([id, l, Icon]) => <button key={id} aria-pressed={look === id} onClick={() => { setTheme(id); setLook(id); }}><Icon size={22} />{l}</button>)}</div>
+      <h2>Look and language</h2><div className="stack"><fieldset><legend>Appearance</legend><div className="looks">{[['royal', 'Royal', Crown], ['time', 'By time of day', Clock], ['light', 'Light', Sun], ['dark', 'Dark', Moon], ['auto', 'Same as phone', Smartphone]].map(([id, l, Icon]) => <button key={id} aria-pressed={look === id} onClick={() => { setTheme(id); setLook(id); }}><Icon size={22} />{l}</button>)}</div>
         {look === 'time' && <><div className="grid2 hours">{['Day starts', 'Night starts'].map((l, i) => <label key={l}>{l}<input type="time" value={hours[i]} onChange={(e) => { if (!e.target.value) return; const h = hours.with(i, e.target.value); setH(h); setHours(h); }} /></label>)}</div><small>Light by day, dark by night. ELU changes by itself.</small></>}</fieldset><LangPick /></div>
       <h2>This phone</h2><div className="card-list">
         <Row icon={Brush} label="Clear chat history" onClick={async () => { if (confirm('Clear all your private chats? Only your side is cleared.')) { setMe(await post('/mine/clear-chats')); say('Your chats are cleared'); } }} />

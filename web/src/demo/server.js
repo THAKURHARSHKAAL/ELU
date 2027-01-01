@@ -12,6 +12,8 @@ import { keepLocal } from '../media.js';
 import { connect } from '../../../server/src/sockets.js';
 import { bump } from '../../../server/src/tasks.js';
 import { putInBag } from '../../../server/src/items.js';
+import { closeWeeks } from '../../../server/src/social.js';
+import { WEEK, weekStart } from '../../../server/src/periods.js';
 
 /** So you don't wait 15 minutes or 30 people in the demo. */
 function headStart(u) {
@@ -128,6 +130,19 @@ await as(lina, 'POST', `/family/${stars}/join`); await as(omar, 'POST', `/family
 await as(kabir, 'POST', '/family/create', { name: 'Demo Gamers', emoji: '🎮' });
 await as(kabir, 'POST', '/cp/ask', { userId: meera.id }); await as(meera, 'POST', '/cp/ask', { userId: kabir.id });
 await act(kabir, 'room:gift', { toId: meera.id, giftId: 'ring', qty: 1 });
+
+// Three couples, older gifts, purchases, boxes and wins, so every leaderboard has someone on it.
+for (const [a, b] of [[omar, lina], [dewi, aarav]]) { await as(a, 'POST', '/cp/ask', { userId: b.id }); await as(b, 'POST', '/cp/ask', { userId: a.id }); }
+for (const [f, weeks] of [[kabir, 7], [omar, 4], [dewi, 2]]) sql("UPDATE couples SET created_at = ? WHERE status = 'active' AND (a = ? OR b = ?)", weekStart() - weeks * WEEK + 5e6, f.id, f.id);
+const demoGift = (from, to, gift, cost, qty, at, host) => sql('INSERT INTO gifts (from_id, to_id, room_id, cost, gift, qty, created_at) VALUES (?,?,?,?,?,?,?)', from.id, to.id, host ? one('SELECT id FROM rooms WHERE host_id = ?', host.id).id : null, cost * qty, gift, qty, at);
+const NOW = Date.now(), LASTS = [[kabir, meera], [kabir, meera], [omar, lina], [kabir, meera], [omar, lina], [dewi, aarav]];
+LASTS.forEach(([a, b], i) => demoGift(a, b, 'castle', 1000, 2, weekStart() - (6 - i) * WEEK + 3 * 864e5));
+for (const [a, b, gift, cost, qty, host] of [[lina, omar, 'rocket', 5000, 2, omar], [omar, lina, 'crown', 2000, 1, omar], [kabir, meera, 'car', 500, 3, riya], [aarav, dewi, 'cake', 200, 4, dewi], [riya, joao, 'car', 500, 2, joao], [sofia, riya, 'cake', 200, 2, riya], [joao, sofia, 'heart', 50, 4, joao]]) demoGift(a, b, gift, cost, qty, NOW - 6e4, host);
+const demoLedger = (f, currency, delta, kind) => sql("INSERT INTO ledger (user_id, currency, delta, balance, kind, note, created_at) VALUES (?,?,?,0,?,'Demo',?)", f.id, currency, delta, kind, NOW - 6e4);
+[lina, riya, omar, kabir, sofia].forEach((f, i) => demoLedger(f, 'diamonds', [12500, 5800, 2800, 1080, 520][i], 'purchase'));
+[omar, lina, dewi, riya].forEach((f, i) => demoLedger(f, 'diamonds', -[5000, 2000, 1000, 500][i], 'box_out'));
+[joao, kabir, meera, dewi, sofia, aarav].forEach((f, i) => demoLedger(f, 'coins', [2400, 1800, 900, 600, 400, 200][i], 'game_win'));
+sql('DELETE FROM cp_weeks'); closeWeeks();
 
 // Two moments with pictures, and one that shares a room.
 const PICS = import.meta.glob('./*.jpg', { eager: true, query: '?url', import: 'default' });
