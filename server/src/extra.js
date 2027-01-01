@@ -20,7 +20,7 @@ export function dropExtras(userId) {
   run('UPDATE agencies SET bd_id = NULL WHERE bd_id = ?', userId);
 }
 
-export function extraRoutes(r, { rooms, notify, target, sendMessage }) {
+export function extraRoutes(r, { rooms, notify, target, sendMessage, notStranger }) {
   // ---- Comments ----
   const momentOf = (id, userId) => { const m = one('SELECT * FROM moments WHERE id = ?', Number(id)); if (!m || isBlocked(m.user_id, userId)) throw new AppError('This moment was deleted', 404); return m; };
   const comments = (m, userId) => { const hidden = hiddenFrom(userId); return all('SELECT * FROM moment_comments WHERE moment_id = ? ORDER BY id DESC LIMIT 200', m.id).filter((c) => !hidden.has(c.user_id)).reverse().map((c) => ({ id: c.id, text: c.text, at: c.created_at, user: publicUser(getUser(c.user_id)), mine: c.user_id === userId || m.user_id === userId })); };
@@ -45,6 +45,7 @@ export function extraRoutes(r, { rooms, notify, target, sendMessage }) {
     if (b.moment) momentOf(b.moment, req.user.id);
     const to = [...new Set(b.toIds)].map(target);
     for (const u of to) if (u.id === req.user.id || isBlocked(u.id, req.user.id)) throw new AppError('You can’t message this person', 403);
+    for (const u of to) notStranger(req.user.id, u);
     for (const u of to) sendMessage(req.user, u, b.room ? 'Come and join me in this room' : 'Look at this moment', b.room ? { room: b.room } : { moment: b.moment });
     if (b.moment) run('UPDATE moments SET shares = shares + ? WHERE id = ?', Math.max(1, to.length), b.moment);
     res.json({ sent: to.length });
@@ -91,9 +92,16 @@ export function extraRoutes(r, { rooms, notify, target, sendMessage }) {
       host: h && { ...brief(agencyOf(h.agency_id)), state: h.status }, bd: { month: earned(userId, 'agency_bd', since), total: earned(userId, 'agency_bd', 0), agencies: brought.map((x) => ({ ...brief(x), hosts: one("SELECT COUNT(*) AS n FROM agency_hosts WHERE agency_id = ? AND status = 'host'", x.id).n, month: earned(userId, 'agency_bd', since, x.name) })) } };
   }
   const openAgency = (userId) => { const a = owned(userId); if (a?.status !== 'open') throw new AppError('Your agency isn’t open yet', 403); return a; };
-  const put = (userId, agency, status) => run('INSERT OR REPLACE INTO agency_hosts VALUES (?,?,?,?)', userId, agency, status, Date.now());
+  const note = (userId, agency, status) => run('INSERT INTO agency_log (user_id, agency_id, status, at) VALUES (?,?,?,?)', userId, agency, status, Date.now());
+  const put = (userId, agency, status) => { run('INSERT OR REPLACE INTO agency_hosts VALUES (?,?,?,?)', userId, agency, status, Date.now()); note(userId, agency, status); };
   const roomFor = (a) => { if (one("SELECT COUNT(*) AS n FROM agency_hosts WHERE agency_id = ? AND status = 'host'", a.id).n >= economy.agency.maxHosts) throw new AppError('This agency is full'); };
   r.get('/agency', (req, res) => res.json(page(req.user.id)));
+  /** Looks an agency up before asking to join it. */
+  r.get('/agency/find', (req, res) => {
+    const u = userByEluId(req.query.id), a = u && owned(u.id);
+    res.json({ agency: a?.status === 'open' ? { ...brief(a), hosts: one("SELECT COUNT(*) AS n FROM agency_hosts WHERE agency_id = ? AND status = 'host'", a.id).n } : null });
+  });
+  r.get('/agency/record', (req, res) => res.json(all('SELECT l.id, l.status, l.at, a.name FROM agency_log l JOIN agencies a ON a.id = l.agency_id WHERE l.user_id = ? ORDER BY l.id DESC LIMIT 50', req.user.id)));
   r.post('/agency/open', (req, res) => {
     const b = check({ name: words(24, 'Name'), bd: z.string().trim().max(12).default('') }, req.body), id = req.user.id, by = b.bd && userByEluId(b.bd);
     if (owned(id)) throw new AppError('You already have an agency');
@@ -125,17 +133,17 @@ export function extraRoutes(r, { rooms, notify, target, sendMessage }) {
   r.post('/agency/answer', (req, res) => {
     const { yes } = check({ yes: z.boolean() }, req.body), h = one("SELECT * FROM agency_hosts WHERE user_id = ? AND status = 'invited'", req.user.id), a = h && agencyOf(h.agency_id);
     if (!h) throw new AppError('This invitation is gone', 404);
-    if (yes) { roomFor(a); put(req.user.id, a.id, 'host'); notify(a.owner_id, `${req.user.name} is now a host of your agency`, '/agency'); } else run('DELETE FROM agency_hosts WHERE user_id = ?', req.user.id);
+    if (yes) { roomFor(a); put(req.user.id, a.id, 'host'); notify(a.owner_id, `${req.user.name} is now a host of your agency`, '/agency'); } else { run('DELETE FROM agency_hosts WHERE user_id = ?', req.user.id); note(req.user.id, a.id, 'declined'); }
     res.json(page(req.user.id));
   });
   r.post('/agency/host', (req, res) => {
     const b = check({ userId: z.number().int(), yes: z.boolean() }, req.body), a = openAgency(req.user.id), h = one('SELECT * FROM agency_hosts WHERE user_id = ? AND agency_id = ?', b.userId, a.id);
     if (!h) throw new AppError('They aren’t in your agency', 404);
     if (b.yes) { if (h.status !== 'asked') throw new AppError('They have to say yes themselves'); roomFor(a); put(h.user_id, a.id, 'host'); notify(h.user_id, `You’re now a host of ${a.name}`, '/agency'); }
-    else { run('DELETE FROM agency_hosts WHERE user_id = ?', h.user_id); if (h.status === 'host') notify(h.user_id, `You’re no longer a host of ${a.name}`, '/agency'); }
+    else { run('DELETE FROM agency_hosts WHERE user_id = ?', h.user_id); note(h.user_id, a.id, h.status === 'host' ? 'removed' : 'refused'); if (h.status === 'host') notify(h.user_id, `You’re no longer a host of ${a.name}`, '/agency'); }
     res.json(page(req.user.id));
   });
-  r.post('/agency/leave', (req, res) => { const h = one('SELECT * FROM agency_hosts WHERE user_id = ?', req.user.id); if (h) { run('DELETE FROM agency_hosts WHERE user_id = ?', req.user.id); if (h.status === 'host') notify(agencyOf(h.agency_id).owner_id, `${req.user.name} left your agency`, '/agency'); } res.json(page(req.user.id)); });
+  r.post('/agency/leave', (req, res) => { const h = one('SELECT * FROM agency_hosts WHERE user_id = ?', req.user.id); if (h) { run('DELETE FROM agency_hosts WHERE user_id = ?', req.user.id); note(req.user.id, h.agency_id, h.status === 'host' ? 'left' : 'cancelled'); if (h.status === 'host') notify(agencyOf(h.agency_id).owner_id, `${req.user.name} left your agency`, '/agency'); } res.json(page(req.user.id)); });
 
   /** A message's card: the room or moment it shares. */
   const cardOf = (m) => {

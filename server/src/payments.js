@@ -3,6 +3,7 @@ import { config, economy } from './config.js';
 import { one, run, tx, AppError } from './db.js';
 import { move } from './wallet.js';
 import { getUser } from './auth.js';
+import { addVip, give, putInBag } from './items.js';
 
 const { keyId, keySecret, webhookSecret } = config.razorpay;
 export const payProvider = keyId ? 'razorpay' : config.devMode ? 'test' : null;
@@ -56,6 +57,11 @@ const completeOrder = (ref, amount, currency) => tx(() => {
   if (o.price !== amount || o.currency !== currency) { console.error('Payment amount mismatch', ref, amount, currency); return; }
   run("UPDATE orders SET status = 'paid' WHERE id = ?", o.id);
   move(o.user_id, 'diamonds', o.diamonds, 'purchase', `${o.diamonds} diamonds`);
+  if (one("SELECT COUNT(*) AS n FROM orders WHERE user_id = ? AND status IN ('paid', 'refunded')", o.user_id).n > 1) return;
+  const f = economy.first;
+  addVip(getUser(o.user_id), 1, f.vipDays * 864e5);
+  for (const x of f.items) give(o.user_id, x, f.days);
+  for (const [x, n] of Object.entries(f.gifts)) putInBag(o.user_id, x, n);
 });
 
 /** Full refund or chargeback: take back what is still unspent. */

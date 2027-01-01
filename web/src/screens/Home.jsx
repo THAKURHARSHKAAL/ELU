@@ -3,7 +3,7 @@ import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { Bell, DoorOpen, Flame, Lock, MessagesSquare, Play, Plus, Search, Users } from 'lucide-react';
 import { post } from '../api.js';
 import { useApp } from '../store.jsx';
-import { Amount, Avatar, Empty, Face, Go, Loaded, Page, Sheet, Tick, ago, useLoad } from '../ui.jsx';
+import { Amount, Avatar, Empty, Face, Go, Loaded, Page, Sheet, Tick, ago, nameColor, useLoad } from '../ui.jsx';
 import { photoUrl } from '../photo.js';
 import { mediaUrl } from '../media.js';
 import { GiftGrid, GiftIcon } from '../gifts.jsx';
@@ -21,7 +21,7 @@ const Cover = ({ r }) => <><i>{r.emoji}</i>{r.photo && <img src={photoUrl(r.phot
 export const RoomRow = ({ r, go }) => (
   <Link className="row room-row" to={`/room/${r.id}`}>
     <span className={`thumb cat-${r.category}`}><Cover r={r} /></span>
-    <span className="room-text"><b>{r.locked && <Lock size={14} aria-label="Locked" />}<bdi>{r.title}</bdi></b><small>{r.country && `${flag(r.country)} `}{r.rules || `${CAT[r.category]} with ${r.hostName}`}</small></span>
+    <span className="room-text"><b>{r.locked && <Lock size={14} aria-label="Locked" />}<bdi className={r.host?.svip >= 3 ? nameColor(r.host) : undefined}>{r.title}</bdi></b><small>{r.country && `${flag(r.country)} `}{r.rules || `${CAT[r.category]} with ${r.hostName}`}</small></span>
     <span className="room-busy">{r.count > 0 ? <><span className="busy"><Users size={14} />{r.count}</span><Heat n={r.heat} /></> : <small>Empty</small>}</span>
     {go && <span className="btn small">Go</span>}
   </Link>
@@ -30,7 +30,7 @@ const RoomCard = ({ r, place }) => (
   <Link className={`cover cat-${r.category} ${place ? `top${place}` : ''}`} to={`/room/${r.id}`}>
     <span className="cover-art"><Cover r={r} />
       <span className="cover-tag">{r.pk ? 'PK live' : CAT[r.category]}</span>
-      {place > 0 && <span className="medal" aria-label={`Number ${place}`}>{place}</span>}
+      {place > 0 && <span className="crest" aria-label={`Number ${place}`}>{place}</span>}
       <span className="cover-foot"><span className="faces-row">{r.faces.map((f, k) => <i key={k}><Face avatar={f} /></i>)}</span>
         <span className="cover-count">{r.locked ? <Lock size={13} aria-label="Locked" /> : r.count > 0 && <span className="bars" aria-hidden="true"><i /><i /><i /></span>}{r.count}<span className="sr"> people</span></span></span></span>
     <span className="cover-name"><b translate="no">{r.title}</b><Heat n={r.heat} /></span>
@@ -98,7 +98,7 @@ function Mine({ create }) {
   const load = useLoad('/rooms/mine'), [list, setList] = useState('recent');
   usePoll(load);
   return <>
-    <button className="create-card" onClick={create}><span className="btn"><Plus size={22} /></span><span><b>Create my room</b><small>Pick a cover, set your rules and invite friends</small></span><Face avatar="c:meera" moving /></button>
+    <button className="create-card" onClick={create}><span className="btn"><Plus size={22} /></span><span><b>Create my room</b><small>Pick a cover, set your rules and invite friends</small></span><img className="slide-man" src="/c/meera-full.webp" alt="" draggable="false" /></button>
     <Loaded load={load} skeleton="rooms">{(d) => { const [, , hint] = MINE.find((x) => x[0] === list), rooms = d[list]; return <>
       {d.own.length > 0 && <><h2>{d.own.length > 1 ? 'My rooms' : 'My room'}</h2><div className="list">{d.own.map((r) => <RoomRow key={r.id} r={r} />)}</div></>}
       <div className="big-tabs">{MINE.map(([id, l]) => <button key={id} aria-pressed={list === id} onClick={() => setList(id)}>{l}</button>)}</div>
@@ -120,13 +120,13 @@ function All({ around, create, gifts }) {
   return <>
     <Hello onGifts={gifts} onKaraoke={() => { setCat('karaoke'); list.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }); }} />
     <Slides>
-      {year > 0 && <button key="ny" className="slide s-year" onClick={create}><span className="sparks" aria-hidden="true"><i /><i /><i /></span><span><b>Hello, {year}!</b><small>Start a New Year party room</small><span className="btn small">Open a room</span></span><i><Face avatar="c:jay" moving /></i></button>}
+      {year > 0 && <button key="ny" className="slide s-year" onClick={create}><span className="sparks" aria-hidden="true"><i /><i /><i /></span><span><b>Hello, {year}!</b><small>Start a New Year party room</small><span className="btn small">Open a room</span></span><i><img className="slide-man" src="/c/jay-full.webp" alt="" draggable="false" /></i></button>}
       {star && <Link key="star" className="slide s-star" to={`/u/${star.user.id}`}><span><b>Star of the week</b><small translate="no">{star.user.name}</small><span className="btn small">See profile</span></span><i><Avatar user={star.user} size={104} live /></i></Link>}
       <div key="coins" className="slide s-coins"><span><b>{me.dailyReady ? 'Your daily coins are ready' : 'Coins claimed today'}</b><small>{me.dailyReady ? 'Free coins for games, every day' : 'Come back tomorrow for more'}</small>
         {me.dailyReady ? <Go className="btn small" onClick={async () => { await post('/me/daily'); await refreshMe(); say('Coins added'); }}>Claim</Go> : <Link className="btn small" to="/games">Play now</Link>}</span><i>🪙</i></div>
       <button key="gifts" className="slide s-gifts" onClick={gifts}><span><b>New 3D gifts</b><small>Roses, cars, castles and a rocket</small><span className="btn small">See gifts</span></span><i><GiftIcon gift="rocket" size={124} /></i></button>
       <Link key="play" className="slide s-play" to="/games"><span><b>Ludo with friends</b><small>Carrom, pool and more, or practise with bots</small><span className="btn small">Open games</span></span><i>🎲</i></Link>
-      <Link key="tick" className="slide s-tick" to="/verified"><span><b>{me.verified ? 'You’re verified' : 'Get the blue badge'}</b><small>With two exclusive avatars</small><span className="btn small">See more</span></span><i><Face avatar="c:nova" moving /></i></Link>
+      <Link key="tick" className="slide s-tick" to="/verified"><span><b>{me.verified ? 'You’re verified' : 'Get the blue badge'}</b><small>With two exclusive avatars</small><span className="btn small">See more</span></span><i><img className="slide-man" src="/c/nova-full.webp" alt="" draggable="false" /></i></Link>
     </Slides>
     <nav className="trio" aria-label="Rankings">
       <Link to="/cp" className="t-cp"><b>Couples</b><i className="gem">💖</i><span>{couple ? <><Avatar user={couple.a} size={38} /><Avatar user={couple.b} size={38} /></> : around.data && 'Find yours'}</span></Link>

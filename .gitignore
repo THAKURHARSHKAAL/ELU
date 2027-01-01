@@ -11,3 +11,4 @@ google-services.json
 *.jks
 local.properties
 .gradle/
+__pycache__/

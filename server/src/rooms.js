@@ -1,12 +1,13 @@
 import { randomInt, scryptSync, randomBytes, timingSafeEqual } from 'node:crypto';
 import { one, run, all, tx, AppError } from './db.js';
 import { publicUser, getUser } from './auth.js';
-import { sendGift } from './wallet.js';
+import { sendFree, sendGift } from './wallet.js';
 import { hiddenFrom } from './discover.js';
 import { economy, HEAT, LAYOUTS, ROOM_NAME, ROOM_THEMES, roomLevel } from './config.js';
 import { itemOf, PREMIUM_THEMES } from './catalog.js';
 import { owns } from './items.js';
 import { progress } from './pass.js';
+import { bump } from './tasks.js';
 import { ROOM_MUSIC } from './music.js';
 import { usePhoto } from './photos.js';
 import { dropEvent } from './extra.js';
@@ -195,6 +196,13 @@ export function createRooms(io) {
     if (!m.sockets.size) m.timer = setTimeout(() => leave(userId), GRACE_MS);
   }
 
+  /** A line in the room someone is in. */
+  const shout = (userId, words) => { const id = roomOf(userId); if (id) system(id, words(getUser(userId).name)); };
+  /** Someone changed what they wear: show it in their room right away. */
+  const refresh = (userId) => { const id = roomOf(userId); if (id) { live.get(id).members.get(userId).user = publicUser(getUser(userId)); push(id); } };
+  // Minutes on a seat, for the daily task.
+  setInterval(() => { for (const s of live.values()) for (const x of s.seats) if (x) bump(x.userId, 'mic'); }, 60_000).unref();
+
   const seatOf = (s, userId) => s.seats.findIndex((x) => x?.userId === userId);
   const syncVoice = (id, s, userId) => { const x = s.seats[seatOf(s, userId)]; return setSpeaker(id, userId, !!x && !x.hostMuted); };
 
@@ -265,13 +273,15 @@ export function createRooms(io) {
       chat(id, { user: publicUser(u), text: t, ...(photo && { photo }), ...(s.members.has(to) && { to }) });
     },
     /** To one person, several, or yourself. Sending the same thing again within a few seconds grows one line in the chat. */
-    'room:gift': (u, { toId, toIds = [toId], giftId, qty }) => {
+    'room:gift': (u, { toId, toIds = [toId], giftId, qty, free }) => {
       const { id, s } = ctx(u.id), to = Array.isArray(toIds) ? [...new Set(toIds)] : [];
       if (!to.length || to.length > 200) throw new AppError('Pick who gets it');
       if (!to.every((x) => s.members.has(x))) throw new AppError(to.length > 1 ? 'Someone has left the room. Pick again' : 'This person has left the room');
       if (!Number.isInteger(qty) || qty < 1 || qty > economy.maxGiftQty) throw new AppError(`Pick a quantity from 1 to ${economy.maxGiftQty}`);
       // Everyone gets it or nobody does.
-      const sent = tx(() => to.map((x) => sendGift(u.id, x, giftId, qty, id))), { gift, cost } = sent[0];
+      if (free && to.includes(u.id)) throw new AppError('Free gifts are for your friends');
+      const { gift, cost } = free ? sendFree(u.id, to, giftId, qty) : tx(() => to.map((x) => sendGift(u.id, x, giftId, qty, id)))[0];
+      if (!to.every((x) => x === u.id)) bump(u.id, 'gift', qty * to.length);
       sums = null;
       const from = publicUser(getUser(u.id)), now = Date.now(), key = `${u.id}:${giftId}:${to.join()}`;
       s.members.get(u.id).user = from;
@@ -410,5 +420,5 @@ export function createRooms(io) {
   /** A room as it shows on a moment. Closed rooms are gone. */
   function brief(id) { const r = getRoom(id); return r ? { id: r.id, title: r.title, emoji: r.emoji, photo: r.photo, category: r.category, locked: !!r.password, count: count(id) } : null; }
   const count = (id) => live.get(id)?.members.size || 0;
-  return { chat, count, brief, roomOf, create, list, home, mine, suggested, clean, join, leave, disconnect, on, close };
+  return { shout, refresh, chat, count, brief, roomOf, create, list, home, mine, suggested, clean, join, leave, disconnect, on, close };
 }

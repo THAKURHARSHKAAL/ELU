@@ -7,6 +7,8 @@ export const STORE = [
   { id: 'vip30', kind: 'vip', level: 1, name: 'VIP 1', plans: [{ days: 30, price: 600 }, { days: 90, price: 1700 }] },
   { id: 'vip2', kind: 'vip', level: 2, name: 'VIP 2', plans: [{ days: 30, price: 1500 }, { days: 90, price: 4200 }] },
   { id: 'vip3', kind: 'vip', level: 3, name: 'VIP 3', plans: [{ days: 30, price: 4000 }, { days: 90, price: 11000 }] },
+  { id: 'vip4', kind: 'vip', level: 4, name: 'VIP 4', plans: [{ days: 30, price: 8000 }, { days: 90, price: 22000 }] },
+  { id: 'vip5', kind: 'vip', level: 5, name: 'VIP 5', plans: [{ days: 30, price: 15000 }, { days: 90, price: 42000 }] },
   { id: 'verified30', kind: 'verified', name: 'Verified badge', plans: [{ days: 30, price: 900 }] },
 
   { id: 'frame-mint', kind: 'frame', name: 'Mint ring', plans: [{ days: 0, price: 80 }] },
@@ -55,6 +57,64 @@ export const STORE = [
   { id: 'seat-crystal', kind: 'seat', name: 'Crystal seat', plans: any(120, 400, 1200), vip: 2 },
   { id: 'seat-throne', kind: 'seat', name: 'Royal throne', plans: any(150, 500, 1500), vip: 3 },
 ];
+
+// ---- Things with two colours and an ornament, like the ones the team adds in the admin panel. ----
+const look = (a, b, orn, icon) => ({ a, b, ...(orn && { orn }), ...(icon && { icon }) });
+STORE.push(
+  { id: 'frame-vip4', kind: 'frame', name: 'Ruby crest', vip: 4, look: look('#ff5a6e', '#8a1030', 'wings') },
+  { id: 'frame-vip5', kind: 'frame', name: 'Diamond crest', vip: 5, look: look('#8be9ff', '#5b4bff', 'royal') },
+  { id: 'entry-vip4', kind: 'entry', name: 'Ruby arrival', line: 'arrives in ruby light', vip: 4, look: look('#a3122f', '#ff7b6b', '', '🦁') },
+  { id: 'entry-vip5', kind: 'entry', name: 'Diamond arrival', line: 'arrives like a star', vip: 5, look: look('#2b1f9e', '#35c6ff', '', '🐉') },
+  { id: 'bubble-vip4', kind: 'bubble', name: 'Ruby', vip: 4, look: look('#c2183f', '#ff7a6b') },
+  { id: 'bubble-vip5', kind: 'bubble', name: 'Diamond', vip: 5, look: look('#4a3df0', '#37c9ff') },
+  { id: 'frame-heart', kind: 'frame', name: 'Sweetheart', plans: any(90, 300, 750), look: look('#ff8fb8', '#e8327f', 'hearts') },
+  { id: 'frame-angel', kind: 'frame', name: 'Angel wings', plans: any(150, 500, 1250), look: look('#ffffff', '#9cc9ff', 'wings') },
+
+  { id: 'ring-mint', kind: 'ring', name: 'Mint wave', plans: short(40, 130), look: look('#62e6cf', '#1f9fe0') },
+  { id: 'ring-love', kind: 'ring', name: 'Love beat', plans: short(50, 160), look: look('#ff9cc4', '#e8327f') },
+  { id: 'ring-sun', kind: 'ring', name: 'Sunshine', plans: short(50, 160), look: look('#ffe27a', '#ff8a1f') },
+  { id: 'ring-storm', kind: 'ring', name: 'Purple storm', plans: short(80, 260), look: look('#c6a6ff', '#5a35d6') },
+
+  { id: 'page-sky', kind: 'page', name: 'Clear sky', plans: any(60, 200, 500), look: look('#9be3ff', '#3a8fe6', '', '☁️') },
+  { id: 'page-love', kind: 'page', name: 'Falling hearts', plans: any(80, 260, 650), look: look('#ffc2da', '#e8609c', '', '💗') },
+  { id: 'page-night', kind: 'page', name: 'Starry night', plans: any(80, 260, 650), look: look('#1c2358', '#7a4fe0', '', '✨') },
+  { id: 'page-gold', kind: 'page', name: 'Golden hour', plans: any(120, 400, 1000), look: look('#ffe08a', '#e08a1f', '', '👑'), vip: 3 },
+
+  { id: 'card-rose', kind: 'card', name: 'Rose promise', plans: any(80, 260, 650), look: look('#ff8fa8', '#b3123f', '', '🌹') },
+  { id: 'card-moon', kind: 'card', name: 'Moonlight', plans: any(80, 260, 650), look: look('#5661d8', '#1b1f55', '', '🌙') },
+  { id: 'card-swan', kind: 'card', name: 'Two swans', plans: any(120, 400, 1000), look: look('#a5efe0', '#3fa9e0', '', '🦢') },
+
+  { id: 'box-mint', kind: 'box', name: 'Mint box', plans: short(40, 130), look: look('#20b8a4', '#8ef2df') },
+  { id: 'box-royal', kind: 'box', name: 'Royal box', plans: short(60, 200), look: look('#5a35d6', '#ffd24a') },
+  { id: 'box-night', kind: 'box', name: 'Midnight box', plans: short(60, 200), look: look('#1d2547', '#62e6cf') },
+
+  { id: 'emoji-zoo', kind: 'emoji', name: 'ELU friends', plans: any(60, 200, 500) },
+  { id: 'emoji-mood', kind: 'emoji', name: 'Big moods', plans: any(40, 130, 320), vip: 3 },
+
+  { id: 'set-petal', kind: 'set', name: 'Petal set', items: ['frame-petal', 'entry-petals', 'bubble-candy'], plans: short(150, 500) },
+  { id: 'set-comet', kind: 'set', name: 'Comet set', items: ['frame-star', 'entry-comet', 'bubble-neon'], plans: short(210, 700) },
+  { id: 'set-love', kind: 'set', name: 'Love set', items: ['frame-heart', 'ring-love', 'page-love', 'card-rose'], plans: short(240, 780) },
+
+  // Name plates, from levels and memberships only.
+  { id: 'plate-heart', kind: 'plate', name: 'Kind heart', wealth: 5, look: look('#ff8fb8', '#e8327f', '', '💝') },
+  { id: 'plate-idol', kind: 'plate', name: 'Room idol', charm: 5, look: look('#a08cf0', '#5a35d6', '', '🎤') },
+  { id: 'plate-vip', kind: 'plate', name: 'VIP guest', vip: 1, look: look('#f3c65a', '#a8710c', '', '👑') },
+  { id: 'plate-svip', kind: 'plate', name: 'SVIP legend', svip: 1, look: look('#1b1f55', '#d1427f', '', '💎') },
+  { id: 'plate-giver', kind: 'plate', name: 'Great giver', wealth: 25, look: look('#ff9a3c', '#c2183f', '', '🔥') },
+  { id: 'plate-star', kind: 'plate', name: 'Superstar', charm: 25, look: look('#37c9ff', '#4a3df0', '', '🌟') },
+);
+/** Short numbers people can have as their ELU ID. */
+for (const [price, list] of [[300, ['20261', '51015', '70809', '24680', '13579', '98989']], [600, ['12321', '45654', '78987', '10101', '50505', '90909']], [1500, ['11122', '33344', '55566', '77788', '12345', '67890']], [5000, ['11111', '55555', '77777', '99999']]]) for (const n of list) STORE.push({ id: `id-${n}`, kind: 'id', name: n, plans: [{ days: 30, price }, { days: 90, price: Math.round(price * 2.7) }] });
+/** SVIP: every level has its own frame, entry and bubble; higher ones add a mic ring and a profile page. */
+const S = [['#d6e3ee', '#7f96a8', 'laurel', '🦌'], ['#7ff0d6', '#1f7fe0', 'laurel', '🐬'], ['#ffd66b', '#c26a10', 'wings', '🦅'], ['#ff8a6b', '#b3123f', 'wings', '🦁'], ['#c6a6ff', '#5a35d6', 'royal', '🐲'], ['#ffe9a0', '#e8327f', 'royal', '🦄']];
+S.forEach(([a, b, orn, icon], i) => { const n = i + 1; STORE.push(
+  { id: `frame-svip${n}`, kind: 'frame', name: `SVIP ${n} frame`, svip: n, look: look(a, b, orn) }, { id: `entry-svip${n}`, kind: 'entry', name: `SVIP ${n} entry`, line: 'is here. Make way', svip: n, look: look(b, a, '', icon) }, { id: `bubble-svip${n}`, kind: 'bubble', name: `SVIP ${n} bubble`, svip: n, look: look(b, a) },
+  ...(n > 1 ? [{ id: `ring-svip${n}`, kind: 'ring', name: `SVIP ${n} mic ring`, svip: n, look: look(a, b) }] : []), ...(n > 2 ? [{ id: `page-svip${n}`, kind: 'page', name: `SVIP ${n} page`, svip: n, look: look(a, b, '', icon) }] : [])); });
+/** What each ten levels bring. Wealth grows with gifts you send, Charm with gifts you get. */
+const STEPS = [[10, 'bubble'], [20, 'frame', 'laurel'], [30, 'entry'], [40, 'ring'], [50, 'frame', 'stars'], [60, 'page'], [70, 'frame', 'wings'], [80, 'entry'], [90, 'frame', 'royal']];
+const TONE = { wealth: ['Wealth', ['#ffe08a', '#d98a12'], ['#8ef2df', '#178f9c'], ['#ff9a6b', '#b3123f'], '🦅'], charm: ['Charm', ['#ffc2da', '#e0528f'], ['#d9c8ff', '#6a4ddb'], ['#9be3ff', '#3353d6'], '🦋'] };
+for (const [way, [word, ...t]] of Object.entries(TONE)) for (const [n, kind, orn] of STEPS) { const [a, b] = t[n < 40 ? 0 : n < 70 ? 1 : 2]; STORE.push({ id: `${kind}-${way[0]}${n}`, kind, name: `${word} ${n} ${{ bubble: 'bubble', frame: 'frame', entry: 'entry', ring: 'mic ring', page: 'page' }[kind]}`, ...(kind === 'entry' && { line: 'is here. Make way' }), [way]: n, look: look(a, b, orn, ['entry', 'page'].includes(kind) && t[3]) }); }
+
 export const itemOf = (id) => STORE.find((x) => x.id === id);
 export const PREMIUM_THEMES = STORE.filter((x) => x.kind === 'theme').map((x) => x.id.slice(6));
 

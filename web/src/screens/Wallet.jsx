@@ -3,9 +3,11 @@ import { Link } from 'react-router-dom';
 import { post } from '../api.js';
 import { payWithRazorpay } from '../pay.js';
 import { useApp } from '../store.jsx';
-import { Amount, Empty, Go, Loaded, Page, Sheet, Tabs, UserRow, ago, fmt, money, useLoad, typedId } from '../ui.jsx';
+import { GiftIcon } from '../gifts.jsx';
+import { Preview } from '../looks.jsx';
+import { Amount, Avatar, VipMark, Empty, Go, Loaded, Page, Sheet, Tabs, UserRow, ago, fmt, money, useLoad, typedId } from '../ui.jsx';
 
-const KIND = { purchase: 'Bought', refund: 'Refund', gift_sent: 'Gift sent', gift_received: 'Gift received', gift_self: 'Gift to myself', game_extra: 'Game extra', exchange: 'Exchange', withdraw: 'Withdrawal', withdraw_refund: 'Withdrawal returned', seller_in: 'From seller', seller_out: 'Sold', store: 'Store', daily: 'Daily reward', welcome: 'Welcome gift', game_stake: 'Game entry', game_win: 'Game won', game_refund: 'Game cancelled', spin: 'Lucky Spin', spin_win: 'Lucky Spin win', arcade: 'Solo game', pass: 'ELU Pass', admin: 'ELU team', box_out: 'Lucky box sent', box_in: 'From a lucky box', box_back: 'Lucky box returned', agency: 'Agency earnings', agency_bd: 'BD earnings' };
+export const KIND = { purchase: 'Bought', refund: 'Refund', gift_sent: 'Gift sent', gift_received: 'Gift received', gift_self: 'Gift to myself', game_extra: 'Game extra', exchange: 'Exchange', withdraw: 'Withdrawal', withdraw_refund: 'Withdrawal returned', seller_in: 'From seller', seller_out: 'Sold', store: 'Store', daily: 'Daily reward', welcome: 'Welcome gift', game_stake: 'Game entry', game_win: 'Game won', game_refund: 'Game cancelled', spin: 'Lucky Spin', spin_win: 'Lucky Spin win', arcade: 'Solo game', pass: 'ELU Pass', admin: 'ELU team', box_out: 'Lucky box sent', box_in: 'From a lucky box', box_back: 'Lucky box returned', agency: 'Agency earnings', agency_bd: 'BD earnings', invite: 'Invited a friend', task: 'Task reward', family: 'Family' };
 
 // Google Play only allows its own billing for digital goods, so the Play build hides other ways to pay.
 const PLAY_BUILD = import.meta.env.VITE_PLAY_BUILD === '1';
@@ -14,14 +16,15 @@ export function Wallet() {
   const [tab, setTab] = useState('get'), [sheet, setSheet] = useState('');
   const done = async (msg) => { setSheet(''); await refreshMe(); await load.reload(); say(msg); };
   return (
-    <Page title="Wallet" back>
+    <Page title="Wallet" back actions={<Link className="btn small ghost" to="/wallet/details">Details</Link>}>
       <section className="purse">
         <div><small>Diamonds</small><strong><Amount kind="diamonds" n={me.diamonds} size={28} /></strong><span>For gifts and the store</span></div>
         <div><small>Beans</small><strong><Amount kind="beans" n={me.beans} size={20} /></strong><span>Earned from gifts</span></div>
         <div><small>Coins</small><strong><Amount kind="coins" n={me.coins} size={20} /></strong><span>Free, for games</span></div>
       </section>
       {me.role === 'seller' && <div className="banner"><span><b>Seller stock: {fmt(me.stock)} diamonds</b><small>Send to a customer by ELU ID</small></span><button className="btn small" onClick={() => setSheet('sell')}>Sell</button></div>}
-      <Tabs value={tab} onChange={setTab} items={[['get', 'Buy'], ['earn', 'Cash out'], ['log', 'History']]} />
+      <Tabs value={tab} onChange={setTab} items={[['get', 'Buy'], ['earn', 'Cash out']]} />
+      {me.firstBuy && !PLAY_BUILD && config.payments && <button className="first-buy" onClick={() => setSheet('first')}><span className="first-pic"><GiftIcon gift="candy" size={44} /><VipMark level={1} size={16} /></span><span><b>First purchase gift</b><small>{`VIP 1 for ${e.first.vipDays} days and more, with any pack`}</small></span><span className="btn small">See</span></button>}
       {tab === 'get' && (PLAY_BUILD ? <p className="notice">Buying isn’t available in this version of the app yet.</p> : <>
         {config.payments === 'test' && <p className="notice">Test mode: buying is free and no money moves.</p>}
         {config.payments ? <div className="packs">{e.packs.map((p) => <Go key={p.id} className="pack" onClick={async () => { 
@@ -35,12 +38,20 @@ export function Wallet() {
         <p>Your beans are worth <b>{money(Math.floor(me.beans * e.paisePerBean))}</b>. You can cash out from {fmt(e.minWithdrawBeans)} beans ({money(e.minWithdrawBeans * e.paisePerBean)}).</p>
         <div className="grid2"><button className="btn" disabled={me.beans < e.minWithdrawBeans} onClick={() => setSheet('out')}>Withdraw money</button><button className="btn ghost" disabled={me.beans < e.beansPerDiamond} onClick={() => setSheet('swap')}>Swap to diamonds</button></div>
         <Loaded load={load}>{(d) => d.withdrawals.length ? <div className="list">{d.withdrawals.map((w) => <div className="row" key={w.id}><span className="row-main"><span><b>{money(w.paise)} by {w.method}</b><small>{ago(w.at)}</small></span></span><span className={`tag ${w.status}`}>{{ pending: 'In review', paid: 'Paid', rejected: 'Rejected' }[w.status]}</span></div>)}</div> : null}</Loaded></div>}
-      {tab === 'log' && <Loaded load={load}>{(d) => <div className="list">{d.ledger.map((x) => <div className="row" key={x.id}><span className="row-main"><span><b>{KIND[x.kind] || x.kind}</b><small>{x.note}, {ago(x.at)}</small></span></span><Amount kind={x.currency} n={`${x.delta > 0 ? '+' : '−'}${fmt(Math.abs(x.delta))}`} /></div>)}</div>}</Loaded>}
+      {sheet === 'first' && <FirstBuy onClose={() => setSheet('')} />}
       {sheet === 'out' && <Withdraw onClose={() => setSheet('')} done={done} />}
       {sheet === 'swap' && <Swap onClose={() => setSheet('')} done={done} />}
       {sheet === 'sell' && <Sell onClose={() => setSheet('')} done={done} />}
     </Page>
   );
+}
+/** Everything in it is listed, and nothing depends on luck. */
+function FirstBuy({ onClose }) {
+  const { me, config } = useApp(), { first, free, store } = config.economy;
+  return <Sheet title="First purchase gift" onClose={onClose}><p>Buy any pack for the first time and you get all of this on top, once.</p>
+    <div className="gets"><div className="get"><VipMark level={1} size={30} /><b>VIP 1</b><small>{`${first.vipDays} days`}</small></div>{first.items.map((id) => store.find((x) => x.id === id)).map((x) => <div key={x.id} className={`get k-${x.kind}`}><Preview item={x} me={me} Avatar={Avatar} size={58} /><b>{x.name}</b><small>{`${first.days} days`}</small></div>)}
+      {Object.entries(first.gifts).map(([id, n]) => <div key={id} className="get"><GiftIcon gift={id} size={58} /><b>{free.find((g) => g.id === id).name}</b><small>×{n}</small></div>)}</div>
+    <button className="btn" onClick={onClose}>Choose a pack</button></Sheet>;
 }
 function Withdraw({ onClose, done }) {
   const { me, config } = useApp(), e = config.economy, [f, setF] = useState({ beans: String(me.beans), method: 'UPI', account: '' });

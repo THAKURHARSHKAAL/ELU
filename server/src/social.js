@@ -3,23 +3,28 @@ import { Router } from 'express';
 import { z } from 'zod';
 import { all, one, run, tx, AppError } from './db.js';
 import { economy } from './config.js';
-import { getUser, publicUser } from './auth.js';
+import { getUser, publicUser, userByEluId } from './auth.js';
 import { move } from './wallet.js';
+import { familyLevel, familyRoom } from './ranks.js';
 
-const WEEK = 7 * 864e5, MAX_MEMBERS = 100;
+const WEEK = 7 * 864e5;
 const check = (schema, body) => { const p = z.object(schema).safeParse(body || {}); if (!p.success) throw new AppError(p.error.issues[0].message); return p.data; };
 export const isBlocked = (a, b) => !!one('SELECT 1 FROM blocks WHERE (user_id = ? AND target_id = ?) OR (user_id = ? AND target_id = ?)', a, b, b, a);
 
 // ---- Families ----
 const POINTS = `(SELECT COALESCE(SUM(g.cost), 0) FROM family_members m JOIN gifts g ON g.from_id = m.user_id AND g.created_at > MAX(m.joined_at, ?) WHERE m.family_id = f.id AND m.status = 'member')`;
-export const topFamilies = (limit) => all(`SELECT f.id, f.name, f.emoji, f.owner_id, ${POINTS} AS points, (SELECT COUNT(*) FROM family_members m WHERE m.family_id = f.id AND m.status = 'member') AS members
-  FROM families f ORDER BY points DESC, members DESC, f.id LIMIT ?`, Date.now() - WEEK, limit).map(({ owner_id, ...f }) => ({ ...f, avatar: getUser(owner_id).avatar }));
+const everGiven = (id) => one(`SELECT ${POINTS} AS n FROM families f WHERE f.id = ?`, 0, id).n;
+/** Without words, the week's best. With words, families by name or by their leader's ID. */
+export const topFamilies = (limit, q = '') => all(`SELECT f.id, f.name, f.emoji, f.owner_id, ${POINTS} AS points, (SELECT COUNT(*) FROM family_members m WHERE m.family_id = f.id AND m.status = 'member') AS members
+  FROM families f WHERE ? = '' OR f.name LIKE ? ESCAPE '\\' OR f.owner_id = ? ORDER BY points DESC, members DESC, f.id LIMIT ?`, Date.now() - WEEK, q, `%${q.replace(/[\\%_]/g, '\\$&')}%`, (q && userByEluId(q)?.id) || 0, limit)
+  .map(({ owner_id, ...f }) => { const boss = getUser(owner_id), level = familyLevel(everGiven(f.id)); return { ...f, avatar: boss.avatar, leader: boss.name, level, room: familyRoom(level) }; });
 const seatIn = (userId) => one('SELECT * FROM family_members WHERE user_id = ?', userId);
 const familyOr404 = (id) => { const f = one('SELECT * FROM families WHERE id = ?', Number(id)); if (!f) throw new AppError('This family no longer exists', 404); return f; };
 function info(f, viewer) {
   const people = (status) => all(`SELECT u.*, m.joined_at FROM family_members m JOIN users u ON u.id = m.user_id WHERE m.family_id = ? AND m.status = ? ORDER BY m.joined_at`, f.id, status).map(publicUser);
-  const mine = seatIn(viewer);
+  const mine = seatIn(viewer), total = everGiven(f.id), level = familyLevel(total);
   return {
+    level, total, room: familyRoom(level), next: level < 10 ? 2000 * level ** 2 : null,
     id: f.id, name: f.name, emoji: f.emoji, notice: f.notice, ownerId: f.owner_id, points: one(`SELECT ${POINTS} AS n FROM families f WHERE f.id = ?`, Date.now() - WEEK, f.id).n,
     members: people('member'), requests: f.owner_id === viewer ? people('pending') : [], status: mine?.family_id === f.id ? mine.status : mine ? 'other' : null,
   };
@@ -37,7 +42,7 @@ export const leaveFamily = (userId) => tx(() => {
 
 export function familyRoutes({ notify }) {
   const r = Router();
-  r.get('/top', (req, res) => res.json(topFamilies(50)));
+  r.get('/top', (req, res) => res.json(topFamilies(50, String(req.query.q || '').trim().slice(0, 30))));
   r.get('/mine', (req, res) => { const s = seatIn(req.user.id); res.json({ family: s ? info(familyOr404(s.family_id), req.user.id) : null }); });
   r.get('/:id/info', (req, res) => res.json(info(familyOr404(req.params.id), req.user.id)));
   r.post('/create', (req, res) => {
@@ -68,7 +73,8 @@ export function familyRoutes({ notify }) {
     if (!s || s.family_id !== f.id || b.userId === f.owner_id) throw new AppError('This person is not in your family');
     if (!b.accept) run('DELETE FROM family_members WHERE user_id = ?', b.userId);
     else if (s.status === 'pending') {
-      if (one("SELECT COUNT(*) AS n FROM family_members WHERE family_id = ? AND status = 'member'", f.id).n >= MAX_MEMBERS) throw new AppError(`A family can have ${MAX_MEMBERS} members`);
+      const most = familyRoom(familyLevel(everGiven(f.id)));
+      if (one("SELECT COUNT(*) AS n FROM family_members WHERE family_id = ? AND status = 'member'", f.id).n >= most) throw new AppError(`A family at this level can have ${most} members`);
       run("UPDATE family_members SET status = 'member', joined_at = ? WHERE user_id = ?", Date.now(), b.userId);
       notify(b.userId, `Welcome to ${f.name} ${f.emoji}`, `/family/${f.id}`);
     }

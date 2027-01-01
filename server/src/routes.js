@@ -18,9 +18,9 @@ import { rateLimit } from './limit.js';
 import { adminRoutes } from './admin.js';
 import { addPhoto, readPhoto, removePhotos, usePhoto } from './photos.js';
 import { coupleOf, cpRoutes, endCouples, familyRoutes, isBlocked as blocked, leaveFamily, topCouples, topFamilies } from './social.js';
-import { move } from './wallet.js';
 import { findPeople, world } from './discover.js';
 import { dropExtras, extraRoutes } from './extra.js';
+import { dropMine, mineRoutes, privately, visited, welcomeInvited } from './mine.js';
 
 const MIN_AGE = 18;
 const parse = (schema, body) => {
@@ -37,6 +37,7 @@ export function createRoutes({ io, rooms, games }) {
     run('INSERT INTO notifications (user_id, text, link, created_at) VALUES (?,?,?,?)', userId, msg, link || null, Date.now());
     io.to(`user:${userId}`).emit('me:changed');
   };
+  wallet.whenSvip((id, level) => { notify(id, `You reached SVIP ${level}. Your new things are in your bag`, '/svip'); rooms.shout(id, (name) => `${name} is SVIP ${level} now`); });
   onReward((id, msg) => notify(id, msg, '/pass'));
   const target = (id) => {
     const u = getUser(Number(id));
@@ -74,7 +75,7 @@ export function createRoutes({ io, rooms, games }) {
     const u = getUser(id);
     return {
       ...publicUser(u), name: u.name, onboarded: !!u.onboarded, diamonds: u.diamonds, beans: u.beans, coins: u.coins, stock: u.stock, vipUntil: Math.max(...vipUntils(u)), vipUntils: vipUntils(u), verifiedUntil: u.verified_until, link: u.link, cover: u.cover,
-      dailyReady: u.last_daily !== today(),
+      dailyReady: u.last_daily !== today(), ...privately(u),
       items: ownedItems(id),
       blocked: all('SELECT target_id FROM blocks WHERE user_id = ?', id).map((x) => x.target_id),
       unread: one('SELECT COUNT(*) AS n FROM messages WHERE to_id = ? AND read = 0', id).n,
@@ -108,9 +109,7 @@ export function createRoutes({ io, rooms, games }) {
       tx(() => {
         run('UPDATE users SET birthdate = ?, onboarded = 1 WHERE id = ?', b.birthdate, req.user.id);
         if (!friend) return;
-        run('UPDATE users SET invited_by = ? WHERE id = ?', friend.id, req.user.id);
-        move(req.user.id, 'coins', economy.inviteCoins, 'invite', `Invited by ${friend.name}`);
-        if (one('SELECT COUNT(*) AS n FROM users WHERE invited_by = ?', friend.id).n <= 50) move(friend.id, 'coins', economy.inviteCoins, 'invite', `${b.name} joined with your code`);
+        welcomeInvited(req.user.id, friend.id);
         notify(friend.id, `${b.name} joined ELU with your code`, `/u/${req.user.id}`);
       });
     }
@@ -120,11 +119,11 @@ export function createRoutes({ io, rooms, games }) {
   });
   r.delete('/me', (req, res) => {
     const id = req.user.id;
-    rooms.leave(id); leaveFamily(id); endCouples(id); removePhotos(id); dropMomentsOf(id); dropExtras(id); run('DELETE FROM media WHERE user_id = ? AND used = 0', id); run('DELETE FROM room_admins WHERE user_id = ?', id);
+    rooms.leave(id); leaveFamily(id); endCouples(id); removePhotos(id); dropMomentsOf(id); dropExtras(id); dropMine(id); run('DELETE FROM media WHERE user_id = ? AND used = 0', id); run('DELETE FROM room_admins WHERE user_id = ?', id);
     for (const x of all('SELECT id FROM rooms WHERE host_id = ? AND closed = 0', id)) rooms.close(x.id);
     tx(() => {
       // Money records stay for accounting; everything personal goes.
-      run(`UPDATE users SET deleted = 1, auth_uid = 'deleted:' || id, name = 'Deleted user', avatar = '👤', bio = '', country = '', birthdate = NULL, handle = NULL, profession = '', link = '', cover = 'aqua', gender = '', verified_until = 0, frame = NULL, entry = NULL, bubble = NULL WHERE id = ?`, id);
+      run(`UPDATE users SET deleted = 1, auth_uid = 'deleted:' || id, name = 'Deleted user', avatar = '👤', bio = '', country = '', birthdate = NULL, handle = NULL, profession = '', link = '', cover = 'aqua', gender = '', verified_until = 0, frame = NULL, entry = NULL, bubble = NULL, ring = NULL, page = NULL, card = NULL, box = NULL, plate = NULL, nice = NULL, badges = '[]' WHERE id = ?`, id);
       for (const t of ['pass', 'pass_daily', 'pass_rewards', 'arcade']) run(`DELETE FROM ${t} WHERE user_id = ?`, id);
       run('DELETE FROM moment_likes WHERE user_id = ? OR moment_id IN (SELECT id FROM moments WHERE user_id = ?)', id, id);
       run('DELETE FROM messages WHERE from_id = ? OR to_id = ?', id, id);
@@ -159,6 +158,7 @@ export function createRoutes({ io, rooms, games }) {
   });
   r.get('/users/:id', (req, res) => {
     const u = target(req.params.id);
+    visited(u.id, req.user);
     res.json({
       ...publicUser(u), link: u.link, cover: u.cover, cp: coupleOf(u.id), posts: one('SELECT COUNT(*) AS n FROM moments WHERE user_id = ?', u.id).n,
       followers: one('SELECT COUNT(*) AS n FROM follows WHERE target_id = ?', u.id).n, following: one('SELECT COUNT(*) AS n FROM follows WHERE user_id = ?', u.id).n,
@@ -221,14 +221,16 @@ export function createRoutes({ io, rooms, games }) {
 
   // ---- Direct messages ----
   r.get('/chats', (req, res) => {
-    const id = req.user.id;
+    const id = req.user.id, from = req.user.chats_from;
     res.json(all(`SELECT other, MAX(id) AS last, SUM(to_id = ? AND read = 0) AS unread FROM
-      (SELECT id, to_id, read, CASE WHEN from_id = ? THEN to_id ELSE from_id END AS other FROM messages WHERE from_id = ? OR to_id = ?)
-      GROUP BY other ORDER BY last DESC LIMIT 100`, id, id, id, id).map((c) => {
+      (SELECT id, to_id, read, CASE WHEN from_id = ? THEN to_id ELSE from_id END AS other FROM messages WHERE (from_id = ? OR to_id = ?) AND id > ?)
+      GROUP BY other ORDER BY last DESC LIMIT 100`, id, id, id, id, from).map((c) => {
       const m = one('SELECT * FROM messages WHERE id = ?', c.last);
       return { user: publicUser(getUser(c.other)), text: m.text, mine: m.from_id === id, at: m.created_at, unread: c.unread };
     }));
   });
+  /** Some people only want messages from those they follow, or wrote to first. */
+  const notStranger = (id, u) => { if (u.no_strangers && !one('SELECT 1 FROM follows WHERE user_id = ? AND target_id = ?', u.id, id) && !one('SELECT 1 FROM messages WHERE from_id = ? AND to_id = ?', u.id, id)) throw new AppError(`${u.name} only takes messages from people they follow`, 403); };
   function sendMessage(from, to, words, card) {
     const { lastInsertRowid } = run('INSERT INTO messages (from_id, to_id, text, card, created_at) VALUES (?,?,?,?,?)', from.id, to.id, words, card ? JSON.stringify(card) : '', Date.now());
     const m = msg(one('SELECT * FROM messages WHERE id = ?', lastInsertRowid));
@@ -236,20 +238,22 @@ export function createRoutes({ io, rooms, games }) {
     io.to(`user:${to.id}`).emit('me:changed');
     return m;
   }
-  const { cardOf } = extraRoutes(r, { rooms, notify, target, sendMessage });
+  const { cardOf } = extraRoutes(r, { rooms, notify, target, sendMessage, notStranger });
+  mineRoutes(r, { notify, me });
   const msg = (m) => ({ id: m.id, from: m.from_id, to: m.to_id, text: m.text, card: cardOf(m), at: m.created_at });
   r.get('/chats/:id', (req, res) => {
     const u = target(req.params.id);
     run('UPDATE messages SET read = 1 WHERE from_id = ? AND to_id = ? AND read = 0', u.id, req.user.id);
     res.json({
       user: publicUser(u),
-      messages: all('SELECT * FROM messages WHERE (from_id = ? AND to_id = ?) OR (from_id = ? AND to_id = ?) ORDER BY id DESC LIMIT 100', req.user.id, u.id, u.id, req.user.id).reverse().map(msg),
+      messages: all('SELECT * FROM messages WHERE ((from_id = ? AND to_id = ?) OR (from_id = ? AND to_id = ?)) AND id > ? ORDER BY id DESC LIMIT 100', req.user.id, u.id, u.id, req.user.id, req.user.chats_from).reverse().map(msg),
     });
   });
   r.post('/chats/:id', rateLimit(40, 60_000, (req) => `dm:${req.user.id}`), (req, res) => {
     const u = target(req.params.id), b = parse({ text: text(1000, 'Message') }, req.body);
     if (u.id === req.user.id) throw new AppError('That’s you');
     if (blocked(req.user.id, u.id)) throw new AppError('You can’t message this person', 403);
+    notStranger(req.user.id, u);
     res.json(sendMessage(req.user, u, b.text));
   });
 
@@ -332,7 +336,7 @@ export function createRoutes({ io, rooms, games }) {
   });
   r.post('/store/wear', (req, res) => {
     const { id, kind } = parse({ id: z.string().max(40).nullable(), kind: z.string().max(10).optional() }, req.body);
-    wear(req.user.id, kind || itemOf(id)?.kind || 'frame', id);
+    wear(req.user.id, kind || itemOf(id)?.kind || 'frame', id); rooms.refresh(req.user.id);
     res.json(me(req.user.id));
   });
   r.get('/pass', (req, res) => res.json(passOf(req.user.id)));

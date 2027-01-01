@@ -10,7 +10,15 @@ import { createRoutes } from '../../../server/src/routes.js';
 import { addMedia, useMedia } from '../../../server/src/media.js';
 import { keepLocal } from '../media.js';
 import { connect } from '../../../server/src/sockets.js';
+import { bump } from '../../../server/src/tasks.js';
+import { putInBag } from '../../../server/src/items.js';
 
+/** So you don't wait 15 minutes or 30 people in the demo. */
+function headStart(u) {
+  bump(u.id, 'mic', 14); bump(u.id, 'gift', 4); bump(u.id, 'talk', 3);
+  putInBag(u.id, 'box', 2); putInBag(u.id, 'candy', 8); putInBag(u.id, 'clover', 3);
+  for (const [i, f] of [friends[0], friends[3], friends[5], friends[1]].entries()) sql('INSERT OR REPLACE INTO visits (owner_id, user_id, n, at) VALUES (?,?,?,?)', u.id, f.id, 4 - i, Date.now() - (i * 50 + 3) * 6e4);
+}
 const copy = (x) => (x === undefined ? undefined : JSON.parse(JSON.stringify(x)));
 const sockets = new Map(), groups = new Map();
 const target = (names) => ({
@@ -51,13 +59,14 @@ export async function request(method, path, body, token) {
   // You also start with play diamonds, to try gifts and games.
   if (url.pathname === '/auth/dev') {
     const u = await userFromToken(out.token); sql("UPDATE users SET role = 'admin' WHERE id = ?", u.id);
-    if (!one("SELECT 1 AS x FROM ledger WHERE user_id = ? AND note = 'Demo'", u.id)) { move(u.id, 'diamonds', 50000, 'admin', 'Demo'); if (out.user) out.user.diamonds = 50000; if (out.me) out.me.diamonds = 50000; }
+    if (!one("SELECT 1 AS x FROM ledger WHERE user_id = ? AND note = 'Demo'", u.id)) { move(u.id, 'diamonds', 50000, 'admin', 'Demo'); headStart(u); if (out.user) out.user.diamonds = 50000; if (out.me) out.me.diamonds = 50000; }
   }
   const dm = method === 'POST' && /^\/chats\/(\d+)$/.exec(url.pathname);
   if (dm) reply(Number(dm[1]), token);
   if (method === 'POST' && url.pathname === '/cp/ask') sayYes(token);
   if (method === 'POST' && url.pathname.startsWith('/agency/')) agencyYes(url.pathname, token);
   const fam = method === 'POST' && /^\/family\/(\d+)\/join$/.exec(url.pathname);
+  if (method === 'POST' && url.pathname === '/mine/feedback') answer(token);
   if (fam) welcome(Number(fam[1]), token);
   return out;
 }
@@ -93,6 +102,10 @@ sql("UPDATE users SET vip2_until = ?, frame = 'frame-vip2', bubble = 'bubble-gol
 sql("UPDATE users SET vip3_until = ?, frame = 'frame-vip3', entry = 'entry-nova', bubble = 'bubble-gold' WHERE id = ?", MONTH, friends[5].id);
 for (const [i, item] of [[1, 'frame-ember'], [2, 'frame-petal'], [3, 'frame-wave'], [4, 'frame-star']]) { sql('INSERT INTO owned_items (user_id, item_id, until) VALUES (?,?,?)', friends[i].id, item, MONTH); sql('UPDATE users SET frame = ? WHERE id = ?', item, friends[i].id); }
 for (const [i, a, b] of [[0, 420, 1310], [1, 780, 960], [2, 350, 1740], [3, 610, 880]]) for (const [type, score] of [['slash', a], ['match', b]]) sql('INSERT INTO arcade (id, user_id, type, seed, score, created_at) VALUES (?,?,?,1,?,?)', crypto.randomUUID(), friends[i].id, type, score, Date.now());
+// What levels, SVIP and badges look like on other people.
+for (const [i, bought, sent, got, more] of [[0, 20000, 48000, 160000, "badges = '[\"charm2\",\"wealth1\"]', plate = 'plate-star', ring = 'ring-love', page = 'page-love'"], [5, 300000, 420000, 90000, "frame = 'frame-svip6', entry = 'entry-svip6', bubble = 'bubble-svip6', ring = 'ring-svip6', page = 'page-svip6', plate = 'plate-svip'"], [4, 6000, 16000, 62000, "frame = 'frame-svip2', ring = 'ring-svip2', plate = 'plate-idol'"], [1, 0, 41000, 3000, "ring = 'ring-sun', card = 'card-moon', box = 'box-royal'"], [7, 1500, 2500, 900, "frame = 'frame-svip1'"]])
+  sql(`UPDATE users SET recharged = ?, gift_sent = ?, gift_got = ?, ${more} WHERE id = ?`, bought, sent, got, friends[i].id);
+for (const [i, item] of [[0, 'ring-love'], [0, 'page-love'], [1, 'ring-sun'], [1, 'card-moon'], [1, 'box-royal']]) sql('INSERT INTO owned_items (user_id, item_id, until) VALUES (?,?,?)', friends[i].id, item, MONTH);
 const act = (f, event, data = {}) => new Promise((ok) => f.socket.handlers[event](data, ok));
 const [riya, kabir, meera, dewi, omar, lina, joao, aarav, sofia] = friends;
 const roomId = rooms.create(getUser(riya.id), { title: 'Demo room', category: 'music', emoji: '🎵', theme: 'berry', rules: 'A demo room. Say hi and send a gift.' });
@@ -157,6 +170,11 @@ async function agencyYes(path, token) {
   if (path === '/agency/ask') later(() => as(omar, 'POST', '/agency/host', { userId: me.id, yes: true }));
 }
 
+/** In the demo the team answers by itself. */
+async function answer(token) {
+  const me = await userFromToken(token);
+  later(async () => { sql("UPDATE feedback SET status = 'closed', reply = 'Thank you! In the demo this answer comes by itself.' WHERE user_id = ? AND status = 'open'", me.id); sql("INSERT INTO notifications (user_id, text, link, created_at) VALUES (?,'The ELU team answered your feedback','/feedback',?)", me.id, Date.now()); io.to(`user:${me.id}`).emit('me:changed'); });
+}
 function later(fn) { setTimeout(() => fn().catch(() => {}), 1200); }
 async function sayYes(token) {
   const me = await userFromToken(token);

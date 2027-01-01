@@ -14,7 +14,9 @@ import { Games, Spin } from './screens/Games.jsx';
 import { Play } from './games/Play.jsx';
 import { Moments } from './screens/Moments.jsx';
 import { Chats, Chat, Alerts } from './screens/Chats.jsx';
-import { EditProfile, Me, MyProfile, Profile, Settings, Verified } from './screens/Profile.jsx';
+import { EditProfile, Me, MyProfile, Profile, Verified } from './screens/Profile.jsx';
+import { Badges, Bag, Level, Svip, Tasks, Visitors } from './screens/Mine.jsx';
+import { Details, Feedback, Invite, Settings } from './screens/Settings.jsx';
 import { Leaderboard, Wallet } from './screens/Wallet.jsx';
 import { Pass, Store, Vip } from './screens/Store.jsx';
 import { Arcade } from './games/Arcade.jsx';
@@ -22,12 +24,11 @@ import { Couples, Families, Family } from './screens/Social.jsx';
 import { Opening } from './screens/Opening.jsx';
 import { TestStart } from './screens/TestStart.jsx';
 import { Search } from './screens/Search.jsx';
-import { Agency } from './screens/Agency.jsx';
-import { BoxArt } from './room/Tools.jsx';
+import { Agency, Control } from './screens/Agency.jsx';
 import { TEST_BUILD, choose, chosen } from './api.js';
 import { setNight } from './theme.js';
 import { Soundtrack, useLang } from './Extras.jsx';
-import { StoreLooks } from './looks.jsx';
+import { BoxArt, StoreLooks } from './looks.jsx';
 import { startLang } from './i18n/index.js';
 import './sfx.js';
 
@@ -47,7 +48,7 @@ function Dock() {
         <button className="icon" onClick={leaveRoom} aria-label="Leave room"><PhoneOff /></button>
       </div>}
       <nav aria-label="Main">{NAV.map(([to, label, Icon]) => (
-        <NavLink key={to} to={to} end={to === '/'}><Icon size={23} />{label}{to === '/chats' && me.unread > 0 && <em>{me.unread > 99 ? '99+' : me.unread}</em>}{to === '/me' && me.alerts > 0 && <em className="dot" aria-label="New notifications" />}</NavLink>
+        <NavLink key={to} to={to} end={to === '/'}><Icon size={23} />{label}{to === '/chats' && me.unread > 0 && <em>{me.unread > 99 ? '99+' : me.unread}</em>}{to === '/me' && (me.alerts > 0 || me.visitors > 0 || me.ready > 0) && <em className="dot" aria-label="New notifications" />}</NavLink>
       ))}</nav>
     </div>
   );
@@ -105,7 +106,7 @@ function Shell() {
         <Route path="/moments" element={<Moments />} /><Route path="/chats" element={<Chats />} /><Route path="/chats/:id" element={<Chat />} />
         <Route path="/alerts" element={<Alerts />} /><Route path="/search" element={<Search />} />
         <Route path="/me" element={<Me />} /><Route path="/me/profile" element={<MyProfile />} /><Route path="/me/edit" element={<EditProfile />} /><Route path="/u/:id" element={<Profile />} />
-        <Route path="/wallet" element={<Wallet />} /><Route path="/store" element={<Store />} /><Route path="/vip" element={<Vip />} /><Route path="/pass" element={<Pass />} /><Route path="/cp" element={<Couples />} /><Route path="/families" element={<Families />} /><Route path="/family/:id" element={<Family />} /><Route path="/verified" element={<Verified />} /><Route path="/top" element={<Leaderboard />} />
+        <Route path="/wallet" element={<Wallet />} /><Route path="/wallet/details" element={<Details />} /><Route path="/level" element={<Level />} /><Route path="/svip" element={<Svip />} /><Route path="/badges" element={<Badges />} /><Route path="/bag" element={<Bag />} /><Route path="/tasks" element={<Tasks />} /><Route path="/visitors" element={<Visitors />} /><Route path="/feedback" element={<Feedback />} /><Route path="/invite" element={<Invite />} /><Route path="/control" element={<Control />} /><Route path="/store" element={<Store />} /><Route path="/vip" element={<Vip />} /><Route path="/pass" element={<Pass />} /><Route path="/cp" element={<Couples />} /><Route path="/families" element={<Families />} /><Route path="/family/:id" element={<Family />} /><Route path="/verified" element={<Verified />} /><Route path="/top" element={<Leaderboard />} />
         <Route path="/agency" element={<Agency />} /><Route path="/settings" element={<Settings />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>

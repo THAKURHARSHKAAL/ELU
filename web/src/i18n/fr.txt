@@ -776,3 +776,500 @@ Vous avez déjà une agence
 Vous avez votre propre agence
 Votre agence n’est pas encore ouverte
 Duel PK
+
+# I
+Un bouton dans les salons qui vous emmène dans un autre
+Une famille de ce niveau peut avoir {0} membres
+Un cadre animé et une entrée de capitaine
+Un ami
+Un fond de profil réservé à votre niveau
+Une plaque sous votre nom
+Un ID court à la place du vôtre. Vous seul l’avez. À la fin, votre ancien ID revient
+Un cadre ailé, une entrée de lion et une bulle rubis
+À propos
+À propos d’ELU
+À propos de {0}
+Compte
+Sécurité du compte
+Les comptes restent sur ce téléphone jusqu’à la déconnexion. À éviter sur un téléphone partagé.
+Écrivez quelques mots sur vous
+Ajouter une photo ou une vidéo
+Ajouter un autre compte
+Plus rien
+Toutes les récompenses
+Toujours là
+Une idée pour ELU
+Répondu
+Historique des demandes
+Reculer de 10 secondes
+Badges
+Sac
+Ballon
+Devenez hôte. Vous gardez tout ce que vous gagnez
+Grandes humeurs
+Chat plus grand
+Personnes bloquées
+Les personnes bloquées ne peuvent ni vous écrire ni voir vos moments.
+Styles de boîte
+Amenez des agences sur ELU et gagnez
+Amenez vos amis sur ELU
+Rassembleur
+Achetez un pack pour la première fois et recevez tout ceci en plus, une seule fois.
+À côté de votre nom, partout sur ELU
+Cartes CP
+Cache vidé
+Capitaine Nova et Prince Rayan
+Charme
+Niveau de charme
+Niveau de charme {0}
+Charmant
+Chat et salons
+Écrivez 3 fois dans un salon
+Vérifier encore
+Vérifiez le nom ou l’ID du chef.
+Vérification…
+Choisir un pack
+Effacer tous vos chats privés ? Seul votre côté est effacé.
+Vider le cache
+Effacer l’historique des chats
+Ciel clair
+Fermer la salle vidéo
+Code copié
+Les pièces comptent pour vos 50 premiers amis. Elles servent seulement aux jeux et ne se vendent pas.
+Pièces reçues
+Nom de salon coloré
+Arrive au niveau de charme {0}. Voir les niveaux
+Arrive au niveau de richesse {0}. Voir les niveaux
+Inclus avec SVIP {0}. Voir SVIP
+Ensemble comète
+Commenter
+Commentaires, {0}
+Connecté
+Pièces du jour récupérées
+Tâches du jour
+Les tâches du jour recommencent à minuit en Inde. Les récompenses sont gratuites et ne se vendent ni ne s’échangent contre de l’argent.
+Jours avec votre CP
+Démo seulement
+Détails
+Arrivée de diamant
+Blason de diamant
+Couronne, arrivée et bulle de diamant
+Diamants offerts dans vos salons
+Un ami vous a invité ?
+ID ELU
+ELU ne voit jamais votre mot de passe Google ou Facebook. Personne chez ELU ne demande vos codes. Gardez à jour le numéro ou l’e-mail de connexion.
+Équipe ELU
+Modifier les règles
+Entrer un code
+Tout le monde voit ce badge maintenant
+Pluie de cœurs
+Familles trouvées
+Nom de la famille ou ID du chef
+Fans de vos événements
+Trouvez votre premier CP
+Terminez une partie de Ludo
+Terminez n’importe quel jeu
+Terminez des tâches pour en avoir gratuitement.
+Cadeau du premier achat
+Avancer de 10 secondes
+Les cadeaux gratuits sont pour vos amis
+Cadeaux gratuits des tâches et des coffres. Envoyez-les dans un salon : touchez le bouton cadeau, puis Sac.
+Les cadeaux gratuits s’affichent dans le salon, sans beans ni niveaux.
+Amical
+Amis invités
+Amis que vous avez amenés
+À partir de SVIP {0}
+Parties gagnées
+Généreux
+Obtenir des coffres
+Prendre mon cadeau
+Obtenir ce pack en boutique
+Place lumineuse
+Heure dorée
+Salon doré
+Bon hôte
+Google, Facebook, mobile ou e-mail
+Grand donateur
+Augmente à chaque cadeau reçu des autres.
+Augmente à chaque cadeau envoyé aux autres.
+Tâches de progression
+Invités dans vos salons
+Aide et avis
+Masquer mon badge SVIP
+L’aspect de vos boîtes chance dans les salons
+En amour
+Dans votre sac : {0}
+Incognito
+Internet
+Les codes d’invitation marchent pendant vos {0} premiers jours
+Invitez 5 amis sur ELU
+Invitez un ami sur ELU
+Récompenses d’invitation
+Ami invité
+C’est à vous
+Rejoindre une agence
+Continuez, il viendra tout seul.
+Bon cœur
+Niveau {0}
+Niveau {0} à {1}
+Annonce de niveau
+Les niveaux ne baissent jamais. Les cadeaux à soi-même et gratuits ne comptent pas.
+Une lumière sous votre place dans chaque salon
+Connexion
+Apparence et langue
+Battement d’amour
+Ensemble amour
+Aimé
+Boîte chance de {0}
+Trèfle porte-bonheur
+Nv {0} · Charme {1}
+Faites-vous un premier ami
+Membre depuis
+Membres de vos salons
+Membres {0}/{1}
+Messages, {0} nouveaux
+Anneaux de micro
+Boîte minuit
+Boîte menthe
+Vague menthe
+Moments publiés
+Argent
+Clair de lune
+Plus d’emojis pour les salons
+Mon compte
+Mon sac
+Plaques de nom
+Test du réseau
+Des nouveautés arrivent souvent.
+Salon suivant
+Bouton salon suivant
+Aucune agence n’a cet ID. Vérifiez le numéro.
+Pas de réponse
+Aucune demande pour l’instant
+Aucune famille trouvée
+Aucun cadeau dans votre sac
+Pas de messages d’inconnus
+Personne n’a ce code d’invitation. Vérifiez et réessayez
+Personne pour l’instant
+Aucun autre salon ouvert pour le moment
+Aucune visite pour l’instant
+Personne ne voit votre niveau, ni en salon ni sur votre profil
+Non connecté
+Non configuré
+Pas autant
+Désactivé
+Seulement pour les {0} premières personnes chaque jour.
+Seules les personnes que vous suivez ou à qui vous avez écrit peuvent vous écrire
+En ouvrir un autre
+Ouvert maintenant
+En ouvrir un
+Ouvrez-en une et amenez des hôtes
+Ouvrir la boutique
+Ouvrez votre profil
+Autres
+Cadres, entrées et nom coloré à vous
+Page de profil à vous
+Roi de la fête
+Pause pour tous
+Paiement ou diamants
+Les gens ne voient pas que vous avez regardé leur profil
+Les gens voient quand vous regardez leur profil. Activez Incognito dans Réglages pour rester caché.
+Ensemble pétale
+Choisissez un son
+Choisissez un montant et un nombre de parts
+Choisissez un emoji
+Choisissez le nombre de places
+Choisissez quoi partager
+Choisissez votre salon
+Lire pour tous
+Jouez, discutez, collectionnez
+Affiche. Touchez pour changer
+Confidentialité
+Pages de profil
+Les profils que vous ouvrez s’affichent ici.
+Tempête violette
+Récompenses rares
+Atteignez SVIP pour la première fois
+Atteignez le niveau 5 de richesse ou de charme
+Retirer de ce téléphone
+Lancer le dé
+Bâtisseur de salons
+Idole du salon
+Salons et son
+Promesse de rose
+Boîte royale
+Arrivée rubis
+Blason rubis
+Ailes, arrivée et bulle rubis
+SVIP vient de tous les diamants que vous avez achetés. Il n’expire pas. Seul un remboursement le fait baisser.
+Membres SVIP
+Rechercher des familles
+Rechercher des membres
+Rechercher des personnes
+Voir
+Voir comment les obtenir
+Voir les tâches
+Envoyez 5 cadeaux dans des salons
+Envoyez un cadeau dans un salon
+Envoyer une photo
+Envoyer gratuitement
+Envoyez votre code à un ami pour commencer.
+Envoyé
+Ensembles
+Plusieurs choses assorties, moins chères qu’une par une
+Partager, {0}
+Afficher
+L’afficher
+Afficher plus
+Affiché
+Chat plus petit
+Quelqu’un d’autre a cet ID maintenant
+Quelque chose ne marche pas
+ID spéciaux
+Nuit étoilée
+Restez 15 minutes sur une place
+Conteur
+Rayon de soleil
+Superstar
+Mon cœur
+Changer
+Changer de compte
+Touchez un de vos badges pour l’afficher ici
+Récompense de tâche
+Tâches
+Dites-nous-en un peu plus
+Dites-nous ce qui s’est passé
+Merci. L’équipe ELU va le lire
+Le fond de votre profil
+Le cadre, l’entrée et la bulle les plus éclatants d’ELU
+Le plus haut niveau
+La lumière autour de votre photo quand vous parlez
+L’aspect de votre carte de couple
+Le propriétaire répond en général sous 24 heures. Voir dans Historique des demandes.
+Le salon où vous êtes l’apprend quand vous montez de niveau
+Son code
+Ils vous ont invité
+Ils vous ont retiré
+Ils ont refusé
+Choses à porter
+Cet emoji vient avec un pack de la boutique
+C’est votre niveau actuel
+Cette connexion est trop ancienne. Ajoutez à nouveau le compte
+Ce téléphone
+Cette tâche n’est pas encore terminée
+Ceci marche pendant vos 7 premiers jours.
+Jusqu’au niveau suivant
+Étoile chance du jour
+Les étoiles du jour sont toutes prises. Réessayez demain
+Coffre au trésor
+Coffres au trésor
+Les coffres sont toujours gratuits. Dedans : des pièces, des cadeaux gratuits ou quelque chose à porter 3 jours.
+Deux cygnes
+Tâche inconnue
+Espace utilisateur
+Version {0}
+Vidéos en attente : {0}
+Vus
+Visitez des salons et dites bonjour, les gens viendront vous voir.
+Visitez le salon de quelqu’un
+Visiteurs
+Voix
+Salons vocaux, jeux et amis. Pour les 18 ans et plus.
+Détails du portefeuille
+Richesse
+Niveau de richesse
+Niveau de richesse {0}
+Les entrées et sorties s’affichent ici.
+De quoi s’agit-il ?
+Ce que vous pouvez faire
+Ce que vous avez envoyé
+Vos demandes aux agences s’affichent ici.
+À qui vous avez demandé et leur réponse
+Vous avez déjà cette récompense
+Vous avez déjà utilisé un code d’invitation
+Vous avez demandé à rejoindre
+Vous êtes devenu hôte
+Vous recevez tous les deux {0} pièces. Votre ami reçoit aussi VIP 1 et un cadre pour {1} jours.
+Vous avez acheté {0} diamants jusqu’ici
+Vous êtes venu avec
+Vous pouvez afficher jusqu’à 3 badges
+Vous n’en avez pas autant dans votre sac
+Vous n’avez pas encore ce badge
+Vous l’avez gagné
+Vous avez reçu {0} pièces
+Vous avez reçu {0} cadeaux gratuits
+Vous avez 1 coffre au trésor
+Vous n’avez pas de coffre. Terminez des tâches pour en avoir un
+Vous en avez {0} sur {1}
+Vous avez {0} coffres au trésor
+Vous n’avez bloqué personne
+Vous n’avez encore regardé personne
+C’est vous qui avez invité cette personne
+Vous êtes parti
+Vous avez dépassé ce niveau
+Vous avez atteint SVIP {0}. Vos nouveautés sont dans votre sac
+Vous avez atteint le plus haut niveau
+Vous avez refusé
+Vous l’avez annulée
+Votre sac est vide. Terminez des tâches dans Moi pour avoir des cadeaux gratuits.
+Vos chats sont effacés
+Votre code
+Votre connexion est bonne.
+Votre connexion est lente. La voix peut couper. Essayez un autre réseau.
+Votre première récompense arrive au niveau {0}.
+Vos cadeaux sont dans votre sac
+Vos salons ressortent dans les listes
+Vos récompenses maintenant
+À vous pour {0} jours
+Vous êtes hôte chez {0}
+Vous êtes incognito : les gens ne voient pas que vous avez regardé leur profil.
+arrive dans une lumière rubis
+arrive comme une étoile
+{0} arrive dans une lumière rubis
+{0} arrive comme une étoile
+{0} est là. Faites place
+{0} vous a invité
+{0} est maintenant SVIP {1}
+Encore {0} diamants pour le niveau {1}
+Encore {0} diamants pour SVIP {1}
+{0} ne reçoit que les messages des personnes qu’il suit
+Il reste {0} étoiles
+{0} choses en une
+{0} fois
+{0} coffres au trésor
+Bulle richesse {0}
+Cadre richesse {0}
+Entrée richesse {0}
+Anneau de micro richesse {0}
+Page richesse {0}
+Bulle charme {0}
+Cadre charme {0}
+Entrée charme {0}
+Anneau de micro charme {0}
+Page charme {0}
+Bulle SVIP {0}
+Cadre SVIP {0}
+Entrée SVIP {0}
+Anneau de micro SVIP {0}
+Page SVIP {0}
+Cadres
+Entrées
+Bulles de chat
+Thèmes de salon
+Bonbon
+Publiez un moment
+Rejoignez une famille
+Profil
+Membre VIP
+Membre SVIP
+Badge SVIP
+Légende SVIP
+Niveau SVIP
+Niveau VIP
+Vérifié
+Membre vérifié
+Nom coloré
+Chaque niveau a sa couleur
+Autre chose
+Licences open source
+Bonsoir 👋
+Raccourcis
+Principal
+Nouvelles notifications
+diamants
+beans
+pièces
+Jouez, discutez et gagnez des récompenses
+Obtenez le badge vérifié
+Badge bleu et deux avatars exclusifs
+Anneau menthe
+Anneau coucher de soleil
+Anneau d’or
+Anneau aurore
+Jardin de pétales
+Vague profonde
+Braise
+Lumière d’étoiles
+Blason d’argent
+Blason royal
+Blason Nova
+Anneau de saison
+Ailes d’ange
+Traînée de comète
+Amis ELU
+dès
+Dès
+Inactif
+Ce que VIP {0} vous offre
+Couronne près de votre nom
+Avec votre niveau, en salons, chats et classements
+Blason VIP
+Un cadre pour votre photo. Un nouveau à chaque niveau
+Grande entrée
+Tout le salon vous voit arriver
+Bulle de chat feuille d’or
+Pour tout ce que vous dites en salon
+Tous les thèmes de salon de la boutique
+Aurore, Galaxie et Fleurs pour vos salons
+Blason animé et arrivée du capitaine
+Monter ne coûte pas de jours : le temps restant d’un niveau inférieur attend puis reprend. VIP ne se renouvelle jamais tout seul.
+Cadeau
+Obtenir VIP {0}
+À partir de VIP {0}
+Jouez ensemble et montez au classement de la semaine
+En créer une
+Meilleures familles de la semaine
+offerts cette semaine par {0}
+{0} membres
+Demander à rejoindre
+Chef
+Signaler la famille
+Créer une famille
+publications
+abonnés
+abonnements
+cadeaux
+Partagez votre premier moment
+Rien ici pour l’instant.
+Rien ici pour l’instant
+Ce que vous achetez, gagnez ou recevez s’affiche ici.
+Porter
+Porté
+Retirer
+À vous
+À vous pour toujours
+Pour toujours
+À vous jusqu’au {0}
+Jusqu’au {0}
+Durée
+{0} jours
+{0} diamants
+{0} pièces
+Payer {0} diamants
+{0} est à vous
+Obtenir {0} diamants
+Pas assez de diamants
+Acheté
+Cadeau reçu
+Cadeau envoyé
+Récompense du jour
+Entrée de jeu
+Partie gagnée
+Cadeau de bienvenue
+La bulle autour de ce que vous dites en salon
+Un anneau autour de votre photo, partout sur ELU
+S’affiche quand vous entrez dans un salon
+Un fond pour vos salons. Choisissez-le à la création ou dans les réglages du salon
+est là. Faites place
+arrive sur une comète
+{0} personnes ici
+Place {0}, libre
+Réduire le salon
+Chat du salon
+Votre badge est actif jusqu’au
+Panneau d’administration
+Gérez personnes, VIP, inventaire et salons
+VIP {0} pendant {1} jours et plus, avec n’importe quel pack
+Invité VIP
+L’offrir
+Aller

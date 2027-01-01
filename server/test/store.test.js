@@ -57,7 +57,7 @@ test('store: durations, gifts to friends, the shown price, and things that run o
   gil.close(); hana.close();
 });
 test('VIP: levels bring their own things, and no paid days are lost', async () => {
-  const ivy = await person('Ivy'), day = 864e5, left = (m) => m.vipUntils.map((t) => Math.max(0, Math.round((t - Date.now()) / day)));
+  const ivy = await person('Ivy'), day = 864e5, left = (m) => m.vipUntils.slice(0, 3).map((t) => Math.max(0, Math.round((t - Date.now()) / day)));
   move(ivy.id, 'diamonds', 20000, 'admin');
   const one1 = (await ivy.post('/store/buy', { id: 'vip30' })).body;
   assert.deepEqual([one1.vip, one1.frame, one1.entry, left(one1)], [1, 'frame-vip1', null, [30, 0, 0]]);

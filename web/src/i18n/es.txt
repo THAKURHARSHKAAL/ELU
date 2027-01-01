@@ -776,3 +776,500 @@ Ya tienes una agencia
 Tienes tu propia agencia
 Tu agencia aún no está abierta
 Batalla PK
+
+# I
+Un botón en las salas que te lleva a otra
+Una familia de este nivel puede tener {0} miembros
+Un marco que se mueve y una entrada de capitán
+Un amigo
+Un fondo de perfil solo de tu nivel
+Una placa debajo de tu nombre
+Un ID corto en lugar del tuyo. Solo lo tienes tú. Cuando termina, vuelve tu ID anterior
+Un marco con alas, una entrada de león y una burbuja de rubí
+Acerca de
+Acerca de ELU
+Acerca de {0}
+Cuenta
+Seguridad de la cuenta
+Las cuentas quedan en este teléfono hasta que cierres sesión. No lo uses en un teléfono compartido.
+Escribe unas palabras sobre ti
+Añadir foto o vídeo
+Añadir otra cuenta
+Se agotaron
+Todas las recompensas
+Siempre aquí
+Una idea para ELU
+Respondido
+Historial de solicitudes
+Atrás 10 segundos
+Insignias
+Mochila
+Globo
+Hazte anfitrión. Te quedas con todo lo que ganas
+Grandes emociones
+Chat más grande
+Personas bloqueadas
+Las personas bloqueadas no pueden escribirte ni ver tus momentos.
+Aspectos de caja
+Trae agencias a ELU y gana
+Trae a tus amigos a ELU
+Trae amigos
+Compra cualquier pack por primera vez y recibes todo esto además, una vez.
+Junto a tu nombre, en todo ELU
+Tarjetas de CP
+Caché borrada
+Capitana Nova y Príncipe Rayan
+Encanto
+Nivel de encanto
+Nivel de encanto {0}
+Encantador
+Chat y salas
+Escribe en una sala 3 veces
+Comprobar de nuevo
+Revisa el nombre o el ID del líder.
+Comprobando…
+Elegir un pack
+¿Borrar todos tus chats privados? Solo se borra tu lado.
+Borrar caché
+Borrar historial de chat
+Cielo despejado
+Cerrar la sala de vídeo
+Código copiado
+Las monedas cuentan para tus primeros 50 amigos. Son solo para juegos y no se venden.
+Monedas recibidas
+Nombre de sala en color
+Llega en el nivel de encanto {0}. Ver niveles
+Llega en el nivel de riqueza {0}. Ver niveles
+Viene con SVIP {0}. Ver SVIP
+Conjunto cometa
+Comentar
+Comentarios, {0}
+Conectado
+Monedas diarias recogidas
+Tareas diarias
+Las tareas diarias vuelven a empezar a medianoche en la India. Las recompensas son gratis y no se venden ni se cambian por dinero.
+Días con tu CP
+Solo demo
+Detalles
+Llegada de diamante
+Blasón de diamante
+Corona, llegada y burbuja de diamante
+Diamantes regalados en tus salas
+¿Te invitó un amigo?
+ID de ELU
+ELU nunca ve tu contraseña de Google o Facebook. Nadie de ELU pide tus códigos. Mantén al día el teléfono o correo con el que entras.
+Equipo ELU
+Editar reglas
+Escribir un código
+Ahora todos ven esta insignia
+Lluvia de corazones
+Familias encontradas
+Nombre de la familia o ID del líder
+Fans de tus eventos
+Encuentra tu primer CP
+Termina una partida de Ludo
+Termina cualquier juego
+Termina tareas para conseguirlos gratis.
+Regalo de la primera compra
+Adelante 10 segundos
+Los regalos gratis son para tus amigos
+Regalos gratis de tareas y cofres. Envíalos en una sala: toca el botón de regalo y luego Mochila.
+Los regalos gratis se ven en la sala, pero no dan beans ni niveles.
+Amigable
+Amigos invitados
+Amigos que trajiste
+Desde SVIP {0}
+Juegos ganados
+Generoso
+Consigue cofres con tareas
+Recoger mi regalo
+Consigue este pack en la tienda
+Asiento brillante
+Hora dorada
+Sala dorada
+Buen anfitrión
+Google, Facebook, móvil o correo
+Gran regalador
+Crece con cada regalo que recibes de otros.
+Crece con cada regalo que envías a otros.
+Tareas de progreso
+Visitantes en tus salas
+Ayuda y comentarios
+Ocultar mi insignia SVIP
+Cómo se ven tus cajas de la suerte en las salas
+Con amor
+En tu mochila: {0}
+Incógnito
+Internet
+Los códigos de invitación valen en tus primeros {0} días
+Invita a 5 amigos a ELU
+Invita a un amigo a ELU
+Recompensas por invitar
+Invitaste a un amigo
+Es tuyo
+Unirse a una agencia
+Sigue así, llega sola.
+Buen corazón
+Nivel {0}
+Nivel {0} a {1}
+Aviso de subida de nivel
+Los niveles nunca bajan. Los regalos a ti mismo y los gratis no cuentan.
+Luz bajo tu asiento en cada sala
+Inicio de sesión
+Aspecto e idioma
+Latido de amor
+Conjunto amor
+Querido
+Caja de la suerte de {0}
+Trébol de la suerte
+Nv {0} · Encanto {1}
+Haz tu primer amigo
+Miembro desde
+Miembros de tus salas
+Miembros {0}/{1}
+Mensajes, {0} nuevos
+Anillos de micro
+Caja medianoche
+Caja menta
+Onda de menta
+Momentos publicados
+Dinero
+Luz de luna
+Más emojis para las salas
+Mi cuenta
+Mi mochila
+Placas de nombre
+Prueba de red
+Llegan cosas nuevas a menudo.
+Siguiente sala
+Botón de siguiente sala
+Ninguna agencia tiene este ID. Revisa el número.
+Sin respuesta
+Aún no hay solicitudes
+No se encontró ninguna familia
+No hay regalos en tu mochila
+Sin mensajes de desconocidos
+Nadie tiene este código de invitación. Revísalo e inténtalo de nuevo
+Nadie aún
+No hay otra sala abierta ahora
+Aún no hay visitas
+Nadie ve tu nivel, ni en salas ni en tu perfil
+Sin conexión
+Sin configurar
+No hay tantos
+Apagado
+Solo para las primeras {0} personas de cada día.
+Solo pueden escribirte quienes sigues o a quienes ya escribiste
+Abrir otro
+Abierta ahora
+Abrir uno
+Abre una y trae anfitriones
+Abrir la tienda
+Abre tu propio perfil
+Otros
+Marcos, entradas y nombre en color propios
+Página de perfil propia
+Alma de la fiesta
+Pausar para todos
+Pago o diamantes
+La gente no ve que miraste su perfil
+La gente ve cuando miras su perfil. Activa Incógnito en Ajustes para seguir oculto.
+Conjunto pétalo
+Elige un sonido
+Elige una cantidad y el número de partes
+Elige un emoji
+Elige cuántos asientos
+Elige qué compartir
+Elige tu sala
+Reproducir para todos
+Juega, chatea, colecciona
+Póster. Toca para cambiar
+Privacidad
+Páginas de perfil
+Los perfiles que abres aparecen aquí.
+Tormenta morada
+Recompensas raras
+Llega a SVIP por primera vez
+Llega al nivel 5 de riqueza o encanto
+Quitar de este teléfono
+Tirar el dado
+Creador de salas
+Ídolo de la sala
+Salas y sonido
+Promesa de rosa
+Caja real
+Llegada de rubí
+Blasón de rubí
+Alas, llegada y burbuja de rubí
+SVIP sale de todos los diamantes que has comprado. No caduca. Solo un reembolso lo baja.
+Miembros SVIP
+Buscar familias
+Buscar miembros
+Buscar personas
+Ver
+Ver cómo conseguirlas
+Ver tareas
+Envía 5 regalos en salas
+Envía un regalo en una sala
+Enviar una foto
+Enviar gratis
+Envía tu código a un amigo para empezar.
+Enviado
+Conjuntos
+Varias cosas que combinan, por menos que una a una
+Compartir, {0}
+Mostrar
+Mostrarla
+Mostrar más
+Mostrándose
+Chat más pequeño
+Otra persona tiene este ID ahora
+Algo no funciona
+ID especiales
+Noche estrellada
+Quédate en un asiento 15 minutos
+Cuentacuentos
+Rayo de sol
+Superestrella
+Amorcito
+Cambiar
+Cambiar de cuenta
+Toca una insignia tuya para mostrarla aquí
+Recompensa de tarea
+Tareas
+Cuéntanos un poco más
+Cuéntanos qué pasó
+Gracias. El equipo de ELU lo leerá
+El fondo de tu perfil
+El marco, la entrada y la burbuja más brillantes de ELU
+El nivel más alto
+La luz alrededor de tu foto mientras hablas
+El aspecto de la tarjeta de pareja
+El dueño suele responder en 24 horas. Lo ves en Historial de solicitudes.
+La sala donde estás se entera cuando subes de nivel
+Su código
+Te invitaron
+Te quitaron
+Dijeron que no
+Cosas para llevar
+Este emoji viene con un pack de la tienda
+Este es tu nivel ahora
+Este inicio de sesión es muy antiguo. Añade la cuenta de nuevo
+Este teléfono
+Esta tarea aún no está terminada
+Esto vale en tus primeros 7 días.
+Hasta el siguiente nivel
+Estrella de la suerte de hoy
+Las estrellas de hoy se acabaron. Inténtalo mañana
+Cofre del tesoro
+Cofres del tesoro
+Los cofres son siempre gratis. Dentro hay monedas, regalos gratis o algo para llevar 3 días.
+Dos cisnes
+Tarea desconocida
+Control de usuario
+Versión {0}
+Vídeos en cola: {0}
+Vistos
+Visita salas y saluda, y la gente te buscará.
+Visita la sala de alguien
+Visitas
+Voz
+Salas de voz, juegos y amigos. Para mayores de 18 años.
+Detalles de la cartera
+Riqueza
+Nivel de riqueza
+Nivel de riqueza {0}
+Lo que entra y sale aparece aquí.
+¿De qué se trata?
+Lo que puedes hacer
+Lo que enviaste
+Cuando pides entrar en una agencia, aparece aquí.
+A quién preguntaste y qué dijeron
+Ya tienes esta recompensa
+Ya usaste un código de invitación
+Pediste entrar
+Te hiciste anfitrión
+Los dos reciben {0} monedas. Tu amigo también recibe VIP 1 y un marco por {1} días.
+Has comprado {0} diamantes hasta ahora
+Llegaste con
+Puedes mostrar hasta 3 insignias
+No tienes tantos en tu mochila
+Aún no tienes esta insignia
+Te lo ganaste
+Recibiste {0} monedas
+Recibiste {0} regalos gratis
+Tienes 1 cofre del tesoro
+No tienes cofre. Termina tareas para conseguir uno
+Tienes {0} de {1}
+Tienes {0} cofres del tesoro
+No has bloqueado a nadie
+Aún no has mirado a nadie
+Tú mismo invitaste a esta persona
+Te fuiste
+Ya pasaste este nivel
+Llegaste a SVIP {0}. Tus cosas nuevas están en tu mochila
+Llegaste al nivel más alto
+Dijiste que no
+Lo retiraste
+Tu mochila está vacía. Termina tareas en Yo para conseguir regalos gratis.
+Tus chats se borraron
+Tu código
+Tu conexión es buena.
+Tu conexión es lenta. La voz puede cortarse. Prueba otra red.
+Tu primera recompensa llega en el nivel {0}.
+Tus regalos están en tu mochila
+Tus salas destacan en las listas
+Tus recompensas ahora
+Tuyo por {0} días
+Eres anfitrión de {0}
+Estás de incógnito: la gente no ve que miraste su perfil.
+llega con luz de rubí
+llega como una estrella
+{0} llega con luz de rubí
+{0} llega como una estrella
+{0} está aquí. Abran paso
+{0} te invitó
+{0} ahora es SVIP {1}
+{0} diamantes más para el nivel {1}
+{0} diamantes más para SVIP {1}
+{0} solo recibe mensajes de quienes sigue
+Quedan {0} estrellas
+{0} cosas en una
+{0} veces
+{0} cofres del tesoro
+Burbuja riqueza {0}
+Marco riqueza {0}
+Entrada riqueza {0}
+Anillo de micro riqueza {0}
+Página riqueza {0}
+Burbuja encanto {0}
+Marco encanto {0}
+Entrada encanto {0}
+Anillo de micro encanto {0}
+Página encanto {0}
+Burbuja SVIP {0}
+Marco SVIP {0}
+Entrada SVIP {0}
+Anillo de micro SVIP {0}
+Página SVIP {0}
+Marcos
+Entradas
+Burbujas de chat
+Temas de sala
+Caramelo
+Publica un momento
+Únete a una familia
+Perfil
+Miembro VIP
+Miembro SVIP
+Insignia SVIP
+Leyenda SVIP
+Nivel SVIP
+Nivel VIP
+Verificado
+Miembro verificado
+Nombre en color
+Cada nivel tiene su color
+Otra cosa
+Licencias de código abierto
+Buenas noches 👋
+Accesos directos
+Principal
+Notificaciones nuevas
+diamantes
+beans
+monedas
+Juega, chatea y consigue recompensas
+Consigue la insignia verificada
+Insignia azul y dos avatares exclusivos
+Anillo menta
+Anillo atardecer
+Anillo dorado
+Anillo aurora
+Jardín de pétalos
+Ola profunda
+Brasa
+Luz de estrellas
+Blasón de plata
+Blasón real
+Blasón Nova
+Anillo de temporada
+Alas de ángel
+Estela de cometa
+Amigos de ELU
+desde
+Desde
+Inactivo
+Qué te da VIP {0}
+Corona junto a tu nombre
+Con tu nivel, en salas, chats y clasificaciones
+Blasón VIP
+Un marco para tu foto. Uno nuevo en cada nivel
+Gran entrada
+Todos en la sala te ven llegar
+Burbuja de chat pan de oro
+Para todo lo que dices en las salas
+Todos los temas de sala de la tienda
+Aurora, Galaxia y Flor para tus salas
+Blasón animado y llegada del capitán
+Subir no te quita días: el tiempo que queda en un nivel menor espera y sigue después. VIP nunca se renueva solo.
+Regalo
+Obtener VIP {0}
+Desde VIP {0}
+Jueguen juntos y suban en la clasificación semanal
+Crear una
+Mejores familias de la semana
+regalados esta semana por {0}
+{0} miembros
+Pedir entrar
+Líder
+Denunciar familia
+Crear una familia
+publicaciones
+seguidores
+siguiendo
+regalos
+Comparte tu primer momento
+Aún no hay nada.
+Aún no hay nada
+Lo que compras, ganas o te regalan aparece aquí.
+Ponérmelo
+Puesto
+Quitar
+Tuyo
+Tuyo para siempre
+Para siempre
+Tuyo hasta {0}
+Hasta {0}
+Por cuánto tiempo
+{0} días
+{0} diamantes
+{0} monedas
+Pagar {0} diamantes
+{0} es tuyo
+Obtener {0} diamantes
+No hay suficientes diamantes
+Comprado
+Regalo recibido
+Regalo enviado
+Recompensa diaria
+Entrada de juego
+Juego ganado
+Regalo de bienvenida
+La burbuja de lo que dices en las salas
+Un anillo alrededor de tu foto, en todo ELU
+Aparece cuando entras en una sala
+Un fondo para tus salas. Elígelo al crear una sala o en sus ajustes
+está aquí. Abran paso
+llega en un cometa
+{0} personas aquí
+Asiento {0}, vacío
+Minimizar sala
+Chat de la sala
+Tu insignia está activa hasta
+Panel de administración
+Gestiona personas, VIP, inventario y salas
+VIP {0} por {1} días y más, con cualquier pack
+Invitado VIP
+Regalarlo
+Ir

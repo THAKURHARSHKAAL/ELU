@@ -1,9 +1,9 @@
 import { useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
-import { Flag, Heart, Plus } from 'lucide-react';
+import { Flag, Heart, Plus, Search } from 'lucide-react';
 import { post } from '../api.js';
 import { useApp } from '../store.jsx';
-import { Amount, Avatar, Empty, Go, Loaded, Name, Page, ReportSheet, Sheet, UserRow, fmt, useLoad } from '../ui.jsx';
+import { Amount, Avatar, Empty, Go, Loaded, Page, ReportSheet, Sheet, UserRow, fmt, useLoad } from '../ui.jsx';
 
 /** Two people with a heart between them. */
 export const Pair = ({ c, size = 84 }) => <div className="pair"><Link to={`/u/${c.a.id}`} aria-label={c.a.name}><Avatar user={c.a} size={size} /></Link><Heart className="beat" size={size * .42} fill="currentColor" aria-hidden="true" /><Link to={`/u/${c.b.id}`} aria-label={c.b.name}><Avatar user={c.b} size={size} /></Link></div>;
@@ -14,7 +14,7 @@ export function Couples() {
   return (
     <Page title="CP" back>
       <Loaded load={load}>{({ mine, received, sent, top }) => <>
-        <section className="cp-hero">{mine ? <>
+        <section className={`cp-hero ${mine?.a.card || mine?.b.card || ''}`}>{mine ? <>
           <Pair c={mine} size={104} /><b translate="no">{mine.a.name} ♥ {mine.b.name}</b>
           <p>Day {mine.days} together, <Amount kind="diamonds" n={mine.points} /> in gifts to each other</p>
           <Go className="pill" onClick={async () => { if (confirm('End your CP? Your days and points will be lost.')) { await post('/cp/end'); await load.reload(); } }}>End CP</Go>
@@ -28,16 +28,19 @@ export function Couples() {
   );
 }
 
+/** A family's badge on a shield that gets richer with its level. */
+export const Crest = ({ e, level, size = 48 }) => <span className={`f-crest c${Math.min(5, Math.ceil(level / 2))}`} style={{ '--w': `${size}px` }}><svg viewBox="0 0 100 110" aria-hidden="true"><path className="c-out" d="M50 3l42 14v38c0 26-18 42-42 52C26 97 8 81 8 55V17z" /><path className="c-in" d="M50 15l31 10v30c0 19-13 31-31 39-18-8-31-20-31-39V25z" /></svg><i translate="no">{e}</i><small>{level}</small></span>;
 const ICONS = ['⭐', '🔥', '👑', '🦁', '🐉', '🦅', '⚡', '🌙', '💎', '🌹', '🎵', '🎮'];
 export function Families() {
-  const { me, config } = useApp(), nav = useNavigate(), load = useLoad('/family/top'), mine = useLoad('/family/mine');
+  const { me, config } = useApp(), nav = useNavigate(), [q, setQ] = useState(''), load = useLoad(`/family/top${q.trim() ? `?q=${encodeURIComponent(q.trim())}` : ''}`), mine = useLoad('/family/mine');
   const [make, setMake] = useState(false), f = mine.data?.family;
   return (
     <Page title="Families" back>
       {mine.data && (f ? <Link className="fam-mine" to={`/family/${f.id}`}><i>{f.emoji}</i><span><small>{f.status === 'pending' ? 'Waiting for the leader' : 'Your family'}</small><b translate="no">{f.name}</b></span><Amount kind="diamonds" n={f.points} /></Link>
         : <div className="banner"><span><b>Join a family</b><small>Play together and climb the weekly ranking</small></span><button className="btn small" onClick={() => setMake(true)}><Plus size={18} />Start one</button></div>)}
-      <h2>This week’s top families</h2>
-      <Loaded load={load}>{(l) => l.length ? <ol className="list ranks">{l.map((x, i) => <li key={x.id}><b className={`rank r${i + 1}`}>{i + 1}</b><Link className="row" to={`/family/${x.id}`}><i className="big">{x.emoji}</i><span className="row-main"><span><b translate="no">{x.name}</b><small>{x.members} {x.members === 1 ? 'member' : 'members'}</small></span></span><Amount kind="diamonds" n={x.points} /></Link></li>)}</ol> : <Empty title="No families yet"><p>Start the first one.</p></Empty>}</Loaded>
+      <div className="search"><Search size={18} /><input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Family name or leader’s ID" aria-label="Search families" /></div>
+      <h2>{q.trim() ? 'Families found' : 'This week’s top families'}</h2>
+      <Loaded load={load}>{(l) => l.length ? <ol className="list ranks">{l.map((x, i) => <li key={x.id}><b className={`rank r${i + 1}`}>{i + 1}</b><Link className="row" to={`/family/${x.id}`}><Crest e={x.emoji} level={x.level} /><span className="row-main"><span><b translate="no">{x.name}</b><small><bdi>{x.leader}</bdi> · {x.members}/{x.room}</small></span></span><Amount kind="diamonds" n={x.points} /></Link></li>)}</ol> : <Empty title={q.trim() ? 'No family found' : 'No families yet'}><p>{q.trim() ? 'Check the name or the leader’s ID.' : 'Start the first one.'}</p></Empty>}</Loaded>
       {make && <StartFamily cost={config.economy.familyCoins} coins={me.coins} onClose={() => setMake(false)} onDone={(id) => nav(`/family/${id}`)} />}
     </Page>
   );
@@ -57,13 +60,13 @@ export function Family() {
   return (
     <Page title="Family" back actions={load.data?.ownerId !== me.id && <button className="icon" onClick={() => setReport(true)} aria-label="Report family"><Flag size={20} /></button>}>
       <Loaded load={load}>{(f) => { const boss = f.ownerId === me.id; return <>
-        <section className="fam-hero"><i>{f.emoji}</i><h2 translate="no">{f.name}</h2><p><Amount kind="diamonds" n={f.points} /> gifted this week by {f.members.length} {f.members.length === 1 ? 'member' : 'members'}</p>
+        <section className="fam-hero"><Crest e={f.emoji} level={f.level} size={104} /><h2 translate="no">{f.name}</h2><div className="fam-level"><span>{`Level ${f.level}`}</span><div className="meter"><i style={{ width: `${f.next ? Math.min(100, (100 * f.total) / f.next) : 100}%` }} /></div><small>{f.next ? `${fmt(f.next - f.total)} more diamonds to level ${f.level + 1}` : 'The highest level'}</small></div><p><Amount kind="diamonds" n={f.points} /> gifted this week by {f.members.length} {f.members.length === 1 ? 'member' : 'members'}</p>
           {f.status === null && <Go onClick={act(`${f.id}/join`, {}, () => { load.reload(); say('Request sent to the leader'); })}>Ask to join</Go>}
           {f.status === 'pending' && <Go className="pill" onClick={act('leave')}>Cancel request</Go>}
           {f.status === 'other' && <small>Leave your current family to join this one.</small>}</section>
         {(f.notice || boss) && <blockquote>{f.notice || 'No welcome message yet.'}{boss && <> <button className="strong" onClick={() => setNotice(f.notice)}>Edit</button></>}</blockquote>}
         {f.requests.length > 0 && <><h2>Want to join</h2><div className="list">{f.requests.map((u) => <UserRow key={u.id} user={u}><Go className="btn small" onClick={act(`${f.id}/member`, { userId: u.id, accept: true })}>Accept</Go><Go className="btn small ghost" onClick={act(`${f.id}/member`, { userId: u.id, accept: false })}>No</Go></UserRow>)}</div></>}
-        <h2>Members</h2><div className="list">{f.members.map((u) => <UserRow key={u.id} user={{ ...u, family: null }} sub={u.id === f.ownerId ? 'Leader' : u.profession || `ID ${u.eluId}`}>{boss && u.id !== me.id && <Go className="btn small ghost" onClick={async () => { if (confirm(`Remove ${u.name} from the family?`)) await act(`${f.id}/member`, { userId: u.id, accept: false })(); }}>Remove</Go>}</UserRow>)}</div>
+        <h2>{`Members ${f.members.length}/${f.room}`}</h2><div className="list">{f.members.map((u) => <UserRow key={u.id} user={{ ...u, family: null }} sub={u.id === f.ownerId ? 'Leader' : u.profession || `ID ${u.eluId}`}>{boss && u.id !== me.id && <Go className="btn small ghost" onClick={async () => { if (confirm(`Remove ${u.name} from the family?`)) await act(`${f.id}/member`, { userId: u.id, accept: false })(); }}>Remove</Go>}</UserRow>)}</div>
         {f.status === 'member' && <Go className="btn quiet wide" onClick={async () => { if (confirm(boss && f.members.length > 1 ? 'Leave? The longest-standing member becomes the leader.' : 'Leave this family?')) await act('leave', {}, () => nav('/families', { replace: true }))(); }}>Leave family</Go>}
       </>; }}</Loaded>
       {report && <ReportSheet type="family" id={Number(id)} onClose={() => setReport(false)} />}

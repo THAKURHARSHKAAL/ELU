@@ -19,7 +19,8 @@ export const session = {
   set: (t) => (t ? localStorage.setItem(KEY, t) : localStorage.removeItem(KEY)),
 };
 
-export async function api(method, path, body) {
+/** quiet: an old login gives an error here instead of sending people to the start. */
+export async function api(method, path, body, quiet) {
   if (DEMO) return (await demo).request(method, path, body, session.get());
   let res;
   try {
@@ -30,7 +31,7 @@ export async function api(method, path, body) {
   } catch { throw new Error('No connection. Check your internet and try again'); }
   const data = await res.json().catch(() => ({}));
   if (!res.ok) {
-    if (res.status === 401 && session.get()) { session.set(null); location.assign('/'); }
+    if (res.status === 401 && session.get() && !quiet) { session.set(null); location.assign('/'); }
     throw Object.assign(new Error(data.error || 'Something went wrong. Please try again'), { status: res.status });
   }
   return data;

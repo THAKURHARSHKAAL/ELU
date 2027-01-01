@@ -47,6 +47,7 @@ Gifts, packs and cash-out rates are in `server/src/config.js`. Store items, VIP 
 | | How you get it | What it does | Turns into |
 | --- | --- | --- | --- |
 | Diamonds | Bought by card or from a seller | Gifts, VIP, store items, Pass Plus | Beans for the person you gift |
+| Free gifts | Tasks, treasure boxes, first purchase | Sent in rooms from the bag | Nothing: no beans, no levels |
 | Beans | Received gifts (half the diamond price) | Cash out or swap to diamonds | Money, after an admin pays it |
 | Coins | Free: daily, solo games, the ELU Pass | Game entry, Lucky Spin | Nothing, ever |
 
@@ -84,7 +85,7 @@ Run `npx cap sync android` afterwards to go back to the normal app. For voice on
 
 ## Admin panel
 
-At `/panel`, only for accounts with the admin role; the server checks this on every request. People (search by name or ELU ID, VIP days, verified badge, pass, inventory, balances, suspend), Inventory (prices, on sale or not, and Add new for gifts, frames, entries, chat bubbles and room themes), Rooms, Posts, Reports and Payouts. Everything admins do is logged.
+At `/panel`, only for accounts with the admin role; the server checks this on every request. People (search by name or ELU ID, VIP days, verified badge, pass, inventory, balances, suspend), Inventory (prices, on sale or not, and Add new for gifts, frames, entries, chat bubbles and room themes), Rooms, Posts, Reports, Feedback (read and answer) and Payouts. Everything admins do is logged.
 
 It is in the app for testing. To leave it out of the app, build with `VITE_PANEL=0`; the server can keep serving it on the website. In the on-phone demo everyone is an admin of their own demo.
 
@@ -101,6 +102,17 @@ The room menu has the rest: lucky boxes, PK, the video hall, the Super Player wh
 - **Room rocket**: gifts of 2,000, 8,000 and 20,000 diamonds a day launch it, and everyone in the room gets an item for a day.
 - **Video hall** plays YouTube through YouTube's own player, in step for everyone. Nothing is downloaded or copied.
 
+## Me: levels, SVIP, badges, bag, tasks
+
+- **Levels** (`server/src/ranks.js`): Wealth grows with diamonds gifted to others, Charm with diamonds received. Every ten levels bring something to wear, at 60, 70 and 80 a rare one.
+- **SVIP 1 to 6**: from all diamonds someone ever bought, so it doesn't run out; a refund lowers it. People can hide it.
+- **VIP 1 to 5**: bought for a number of days.
+- **Special IDs**: short numbers in the store. They replace the 8-digit ID while they last.
+- **Badges** (`medals.js`, `badges.js`) come by themselves. **Tasks** (`tasks.js`) pay coins, free gifts and treasure boxes; the lucky star is for the first 30 people a day.
+- **First purchase gift** and the gift for invited people are in `server/src/config.js`.
+
+Treasure boxes come only from free tasks. Don't sell them: a paid box with a random prize is a chance game.
+
 ## Agencies
 
 People ask to open an agency under Me, and an admin approves it in the panel (Agencies). ELU pays the owner 10% on top of what the hosts earn from gifts, and 2% to the person who brought the agency (BD). Both rates are in `server/src/config.js`. Hosts keep everything they earn.
@@ -115,7 +127,7 @@ Up to four photos or one video of a minute (12 MB) a post, 300 MB a person. The 
 
 ## 3D pictures
 
-The gifts and the characters ELU, Mimi, Sunny and Zed are our own Blender models, in `scripts/render3d/` (`pip install bpy pillow`). `gifts.py <this folder> fin 512 110 rose` renders one, `export.py` makes the app's files.
+The gifts and the characters ELU, Mimi, Sunny and Zed are our own Blender models, in `scripts/render3d/` (`pip install bpy pillow`). So are the 20 cartoon avatars (`avatars.py`), and the SVIP crests, treasure box and free gifts (`extras.py`); `avatars_export.py` makes their files. `gifts.py <this folder> fin 512 110 rose` renders one, `export.py` makes the app's files.
 
 ## ELU IDs
 

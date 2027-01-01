@@ -4,7 +4,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { Armchair, Check, Clapperboard, Crown, Gift, Hand, ImagePlus, KeyRound, Music2, Settings, ShieldCheck, ShieldX, Sparkles, Swords, UserPlus, Volume2, VolumeX, Wallpaper, Heart, AudioLines } from 'lucide-react';
 import { useApp } from '../store.jsx';
 import { Amount, Avatar, Empty, Go, Name, Sheet, fmt } from '../ui.jsx';
-import { SeatArt, wallUrl } from '../looks.jsx';
+import { BoxArt, SeatArt, wallUrl } from '../looks.jsx';
 import { mediaUrl, uploadMedia } from '../media.js';
 import { mine } from '../screens/Store.jsx';
 import { play } from '../sfx.js';
@@ -44,9 +44,11 @@ export function MenuSheet({ r, boss, host, seated, open, onClose, onInvite }) {
 const PIPS = [[4], [0, 8], [0, 4, 8], [0, 2, 6, 8], [0, 2, 4, 6, 8], [0, 2, 3, 5, 6, 8]];
 export const EmojiPic = ({ e, result }) => (e.id === 'dice' && result >= 0 && result !== null ? <span className="e-die">{Array.from({ length: 9 }, (_, i) => <i key={i} className={PIPS[result].includes(i) ? 'on' : ''} />)}</span> : e.pic.startsWith('/') ? <img src={e.pic} alt="" /> : <span>{result !== null && result !== undefined ? e.results[result] : e.pic}</span>);
 export function EmojiSheet({ onClose }) {
-  const { emit } = useApp();
-  return <Sheet title="Emojis" onClose={onClose}><div className="emojis">{EMOJIS.map((e) => <Go key={e.id} className="emo" data-sfx="none" aria-label={e.id} onClick={async () => { await emit('room:emoji', { id: e.id }); onClose(); }}><EmojiPic e={e} />{e.results && <Sparkles size={13} />}</Go>)}</div>
-    <p className="muted">It jumps up over your seat. Dice, hand, coin and number land on something random.</p></Sheet>;
+  const { me, config, emit } = useApp(), packs = config.economy.store.filter((x) => x.kind === 'emoji' && (!x.off || mine(me, x))), [tab, setTab] = useState(''), pack = packs.find((x) => x.id === tab), have = !pack || mine(me, pack);
+  return <Sheet title="Emojis" onClose={onClose}>
+    {packs.length > 0 && <div className="big-tabs"><button aria-pressed={!tab} onClick={() => setTab('')}>Free</button>{packs.map((x) => <button key={x.id} aria-pressed={tab === x.id} onClick={() => setTab(x.id)}>{x.name}</button>)}</div>}
+    <div className={`emojis ${have ? '' : 'locked'}`}>{EMOJIS.filter((e) => (e.pack || '') === tab).map((e) => <Go key={e.id} className="emo" data-sfx="none" disabled={!have} aria-label={e.id} onClick={async () => { await emit('room:emoji', { id: e.id }); onClose(); }}><EmojiPic e={e} />{e.results && <Sparkles size={13} />}</Go>)}</div>
+    {have ? <p className="muted">It jumps up over your seat. Dice, hand, coin and number land on something random.</p> : <Link className="btn" to="/store?tab=emoji">Get this pack in the store</Link>}</Sheet>;
 }
 export function SoundSheet({ onClose }) {
   const { emit, fx, say } = useApp();
@@ -101,12 +103,11 @@ export function AsksSheet({ r, byId, onClose }) {
 // ---- Lucky box ----
 export function useNow(ms = 500) { const [, set] = useState(0); useEffect(() => { const t = setInterval(() => set((n) => n + 1), ms); return () => clearInterval(t); }, [ms]); return Date.now(); }
 export const mmss = (ms) => { const s = Math.max(0, Math.ceil(ms / 1000)); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
-export const BoxArt = ({ open }) => <svg className={`box-art ${open ? 'open' : ''}`} viewBox="0 0 100 100" aria-hidden="true"><ellipse cx="50" cy="92" rx="34" ry="6" fill="#000" opacity=".25" /><g><rect x="16" y="46" width="68" height="44" rx="9" fill="#e23a55" /><rect x="16" y="46" width="68" height="12" fill="#a81c38" opacity=".5" /><rect x="42" y="46" width="16" height="44" fill="#ffd34f" /></g><g className="lid"><rect x="11" y="30" width="78" height="21" rx="8" fill="#ff5a73" /><rect x="42" y="30" width="16" height="21" fill="#ffe27a" /><path d="M50 30C34 32 22 24 28 14s20 2 22 16c2-14 16-26 22-16s-6 18-22 16" fill="none" stroke="#ffd34f" strokeWidth="7" strokeLinejoin="round" /></g></svg>;
 export function BoxSheet({ r, onClose }) {
   const { me, emit, config, say } = useApp(), e = config.economy.box, [f, setF] = useState({ total: 100, parts: 5, wait: 0, world: false }), put = (k, v) => setF({ ...f, [k]: v });
   const Pick = ({ k, list, show }) => <div className="chips">{list.map((v) => <button key={v} aria-pressed={f[k] === v} onClick={() => put(k, v)}>{show(v)}</button>)}</div>;
   return <Sheet title="Lucky box" onClose={onClose}>
-    <div className="box-top"><BoxArt /><p>Give diamonds to the room. The first people to open the box share them by luck. They don’t pay anything.</p></div>
+    <div className="box-top"><BoxArt skin={me.box} /><p>Give diamonds to the room. The first people to open the box share them by luck. They don’t pay anything.</p></div>
     <div className="big-tabs"><button aria-pressed={!f.world} onClick={() => put('world', false)}>This room</button><button aria-pressed={f.world} disabled={r.locked} onClick={() => setF({ ...f, world: true, total: Math.max(f.total, e.worldFrom) })}>Everyone on ELU</button></div>
     {f.world && <p className="muted">People in other rooms see it and can come over. From {fmt(e.worldFrom)} diamonds.</p>}
     <fieldset><legend>Diamonds</legend><Pick k="total" list={e.amounts.filter((x) => !f.world || x >= e.worldFrom)} show={(v) => <Amount kind="diamonds" n={v} size={15} />} /></fieldset>
@@ -119,7 +120,7 @@ export function BoxSheet({ r, onClose }) {
 /** One box: waiting, ready to open, or who got what. */
 export function BoxOpen({ box, clock, onClose }) {
   const { me, emit } = useApp(), now = useNow(250) + clock, [res, setRes] = useState(null), wait = box ? box.opensAt - now : 0;
-  return <Sheet title="Lucky box" onClose={onClose}><div className={`box-open ${res ? 'done' : ''}`}><BoxArt open={!!res} />
+  return <Sheet title="Lucky box" onClose={onClose}><div className={`box-open ${res ? 'done' : ''}`}><BoxArt open={!!res} skin={box?.from.box} />
     {res ? <><h2>{res.mine ? `You got ${fmt(res.mine)} diamonds` : 'Too late this time'}</h2><div className="list">{[...res.results].sort((a, b) => b.n - a.n).map((x) => <div className="row" key={x.user.id}><span className="row-main"><Avatar user={x.user} size={36} /><Name user={{ ...x.user, family: null }} /></span><Amount kind="diamonds" n={x.n} /></div>)}</div></>
       : !box ? <h2>This lucky box is empty now</h2>
         : <><p><bdi>{box.from.name}</bdi> <Amount kind="diamonds" n={box.total} /></p><small>{box.left} of {box.parts} parts left</small>{box.from.id === me.id ? <p className="notice">This box is for the others in the room</p> : wait > 0 ? <button className="btn" disabled>Opens in {mmss(wait)}</button> : <Go className="btn open-it" data-sfx="none" onClick={async () => { const x = await emit('room:box:take', { id: box.id }); setRes(x); play(x.mine ? 'coin' : 'no'); }}>Open</Go>}</>}

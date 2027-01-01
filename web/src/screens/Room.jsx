@@ -1,13 +1,15 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
-import { Brush, Check, ChevronDown, Crown, Expand, Gamepad2, Gift, Hand, Heart, ImagePlus, LayoutGrid, MessageCircle, Mic, MicOff, Pencil, PhoneOff, Plus, Send, Share2, ShieldCheck, Shrink, Smile, Trophy, Users, Volume2, X } from 'lucide-react';
+import { Brush, Check, ChevronDown, Crown, Expand, Gamepad2, Gift, Hand, Heart, ImagePlus, LayoutGrid, MessageCircle, Mic, MicOff, Pencil, PhoneOff, Plus, Send, Share2, ShieldCheck, Shrink, SkipForward, Smile, Trophy, Users, Volume2, X } from 'lucide-react';
 import { Combo, GiftIcon, GiftSheet, GiftShow } from '../gifts.jsx';
 import { useApp } from '../store.jsx';
-import { Amount, Avatar, Empty, Go, Page, ReportSheet, Sheet, Tick, VipMark, fmt, nameColor } from '../ui.jsx';
-import { EntryBanner, SeatArt, wallUrl } from '../looks.jsx';
+import { get } from '../api.js';
+import { roomSwitch } from './Settings.jsx';
+import { Amount, Avatar, Empty, Go, Page, ReportSheet, Sheet, SvipMark, Tick, VipMark, fmt, nameColor } from '../ui.jsx';
+import { BoxArt, EntryBanner, SeatArt, wallUrl } from '../looks.jsx';
 import { MusicSheet, NowPlaying } from '../Extras.jsx';
 import { mediaUrl, uploadMedia } from '../media.js';
-import { AsksSheet, BansSheet, BoxArt, BoxOpen, BoxSheet, EmojiPic, EmojiSheet, LookSheet, MenuSheet, RocketSheet, SoundSheet, WallSheet, WheelSheet, gridOf, mmss, useNow } from '../room/Tools.jsx';
+import { AsksSheet, BansSheet, BoxOpen, BoxSheet, EmojiPic, EmojiSheet, LookSheet, MenuSheet, RocketSheet, SoundSheet, WallSheet, WheelSheet, gridOf, mmss, useNow } from '../room/Tools.jsx';
 import { InfoSheet, UserCard } from '../room/Info.jsx';
 import { ShareSheet } from '../room/Share.jsx';
 import { VideoHall } from '../room/Video.jsx';
@@ -16,7 +18,9 @@ import { ChatList } from './Chats.jsx';
 import { NewGame } from './Games.jsx';
 import { RoomCountry, RoomPhoto, ThemePick } from './CreateRoom.jsx';
 
-export function RoomScreen() {
+/** Each room starts fresh, also when you go straight from one to the next. */
+export const RoomScreen = () => <OneRoom key={useParams().id} />;
+function OneRoom() {
   const id = Number(useParams().id), nav = useNavigate();
   const { room, joinRoom, online, say } = useApp();
   const [err, setErr] = useState(''), [pw, setPw] = useState('');
@@ -31,6 +35,7 @@ export function RoomScreen() {
   return <div className="loading" role="status" aria-label="Joining" />;
 }
 
+const went = []; // rooms 'Next room' already took you to
 const VOICE = { connecting: 'Connecting voice…', again: 'Voice dropped. Reconnecting…', lost: 'Voice isn’t connected.' };
 function Clock({ endsAt, offset }) {
   const [, tick] = useState(0);
@@ -43,7 +48,7 @@ function Clock({ endsAt, offset }) {
 function Floats({ r, clock, open }) {
   const now = useNow(r.boxes.length ? 500 : 5000) + clock, { me } = useApp(), k = r.rocket;
   return <div className="floats">
-    {r.boxes.map((b) => <button key={b.id} className={`float-box ${now >= b.opensAt ? 'ready' : ''}`} onClick={() => open({ box: b.id })} aria-label={`Lucky box from ${b.from.name}`}><BoxArt open={b.got.includes(me.id)} /><small>{b.got.includes(me.id) ? <Check size={13} /> : now < b.opensAt ? mmss(b.opensAt - now) : 'Open'}</small></button>)}
+    {r.boxes.map((b) => <button key={b.id} className={`float-box ${now >= b.opensAt ? 'ready' : ''}`} onClick={() => open({ box: b.id })} aria-label={`Lucky box from ${b.from.name}`}><BoxArt open={b.got.includes(me.id)} skin={b.from.box} /><small>{b.got.includes(me.id) ? <Check size={13} /> : now < b.opensAt ? mmss(b.opensAt - now) : 'Open'}</small></button>)}
     {r.wheel && <button className="float-wheel" onClick={() => open({ wheel: true })} aria-label="Super Player"><Crown size={22} fill="currentColor" /><small>{r.wheel.stage === 'open' ? 'Join' : r.wheel.stage === 'spin' ? '…' : 'Winner'}</small></button>}
     <button className="float-rocket" onClick={() => open({ rocket: true })} aria-label="Room rocket" style={{ '--p': `${k.goal ? Math.min(100, (100 * (k.fuel - k.from)) / (k.goal - k.from)) : 100}%` }}><img src="/gifts/rocket.webp" alt="" /><i /></button>
   </div>;
@@ -69,7 +74,7 @@ function Live() {
     const label = i === 0 ? 'Host' : `Seat ${i}`;
     return <Go key={i} className={`seat ${i === 0 && first ? 'host' : ''} ${skin ? 'skinned' : ''} ${r.pk && i ? (i > half ? 'pink' : 'mint') : ''}`} style={{ '--w': `${size}px` }} aria-label={u ? `${u.name}, ${label}` : `${label}, empty`}
       onClick={async () => { if (u) setSheet({ user: u.id }); else if (i === 0 && !host) say('This seat is for the host'); else await sit(i); }}>
-      <span className="spot">{skin && <span className={`skin sk-${skin}`}><SeatArt id={skin} /></span>}{u ? <Avatar user={u} size={size} live={speaking} /> : !skin ? <span className="chair">{r.mic === 'ask' && i > 0 ? <Hand size={19} /> : <Plus size={20} />}</span> : null}
+      <span className={`spot ${u?.svip >= 2 ? `glow s${u.svip}` : ''}`}>{skin && <span className={`skin sk-${skin}`}><SeatArt id={skin} /></span>}{u ? <Avatar user={u} size={size} live={speaking} /> : !skin ? <span className="chair">{r.mic === 'ask' && i > 0 ? <Hand size={19} /> : <Plus size={20} />}</span> : null}
         {u && u.id === crown && <i className="crown-on" role="img" aria-label="Super Player">👑</i>}
         {u && <span className={`mic ${x.muted ? 'off' : ''}`}>{x.muted ? <MicOff size={12} /> : <Mic size={12} />}</span>}
         {pop && <span key={pop.key} className={`pop mv-${pop.move} ${pop.results ? 'rolls' : ''}`}><EmojiPic e={pop} result={pop.result} /></span>}</span>
@@ -78,13 +83,13 @@ function Live() {
     </Go>;
   };
   const picked = sheet?.user && byId[sheet.user], seated = new Set(r.seats.filter(Boolean).map((x) => x.userId)), total = r.pk ? r.pk.a + r.pk.b : 0;
-  const who = (m) => <button className="who" onClick={() => byId[m.user.id] && setSheet({ user: m.user.id })}><span className={nameColor(m.user)} translate="no">{m.user.name}</span>{m.user.vip > 0 && <> <VipMark level={m.user.vip} size={11} /></>}{m.user.verified && <> <Tick size={14} /></>}</button>;
+  const who = (m) => <button className="who" onClick={() => byId[m.user.id] && setSheet({ user: m.user.id })}><span className={nameColor(m.user)} translate="no">{m.user.name}</span>{m.user.svip > 0 && <> <SvipMark level={m.user.svip} size={9} /></>}{m.user.vip > 0 && <> <VipMark level={m.user.vip} size={11} /></>}{m.user.verified && <> <Tick size={14} /></>}</button>;
   return (
     <main className={`live th-${r.theme} ${wall ? 'walled' : ''} ${tall ? 'tall' : ''} ${r.video ? 'cinema' : ''}`} data-voice={audio.state}>
       {wall && <img key={wall} className="wall" src={wallUrl(wall)} alt="" />}
       <header>
         <button className="icon" onClick={() => nav('/')} aria-label="Minimise room"><ChevronDown /></button>
-        <button className="room-name" onClick={() => setSheet({ info: true })} aria-label={`About ${r.title}`}><h1 translate="no">{r.emoji} {r.title}</h1><small>#{r.code} · Lv {r.level}</small></button>
+        <button className="room-name" onClick={() => setSheet({ info: true })} aria-label={`About ${r.title}`}><h1 translate="no">{r.emoji} <span className={byId[r.hostId]?.svip >= 3 ? nameColor(byId[r.hostId]) : undefined}>{r.title}</span></h1><small>#{r.code} · Lv {r.level}</small></button>
         {!host && <Go className={`pill join ${room.member ? 'in' : ''}`} aria-pressed={room.member} onClick={async () => { say(await toggleMember() ? 'Joined. Find this room under Mine' : 'You left this room’s members'); }}>{room.member ? 'Joined' : 'Join'}</Go>}
         <button className="pill" onClick={() => setSheet({ info: 'here' })} aria-label={`${r.members.length} people here`}><Users size={16} />{r.members.length}</button>
         <button className="icon" onClick={() => setSheet({ share: true })} aria-label="Share"><Share2 size={20} /></button>
@@ -92,6 +97,7 @@ function Live() {
       </header>
       <div className="room-row2"><button className="heat-pill" onClick={() => setSheet({ info: true })} aria-label={`Heat ${r.heat}`}><Trophy size={14} fill="currentColor" />{fmt(r.heat)}</button>
         {boss && r.asks.length > 0 && <button className="pill asks" onClick={() => setSheet({ asks: true })}><Hand size={15} />{r.asks.length === 1 ? '1 person asks for a seat' : `${r.asks.length} people ask for a seat`}</button>}
+        {roomSwitch() && <Go className="pill next-room" onClick={async () => { const l = (await get('/rooms?sort=hot')).filter((x) => !x.locked && x.id !== r.id && !went.includes(x.id)), x = l[0]; if (!x) { went.length = 0; say('No other open room right now'); return; } went.push(r.id); if (went.length > 20) went.shift(); nav(`/room/${x.id}`, { replace: true }); }}><SkipForward size={14} />Next room</Go>}
         {!r.video && <NowPlaying music={r.music} may={may} onOpen={() => setSheet({ music: true })} />}
         {r.asks.includes(me.id) && <span className="pill">You asked for a seat</span>}</div>
       {!config.voice && <p className="notice">Voice isn’t connected on this server yet. Chat, gifts and games work.</p>}

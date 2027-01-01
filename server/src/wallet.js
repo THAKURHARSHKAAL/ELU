@@ -1,6 +1,12 @@
 import { one, run, tx, AppError } from './db.js';
 import { economy, today } from './config.js';
+import { svipOf } from './ranks.js';
+import { takeFromBag } from './items.js';
 
+let onSvip = () => {};
+/** Called when someone reaches a new SVIP level. */
+export const whenSvip = (fn) => { onSvip = fn; };
+const BOUGHT = ['purchase', 'seller_in', 'refund'];
 const LABEL = { diamonds: 'diamonds', beans: 'beans', coins: 'coins', stock: 'seller stock' };
 
 /** The only place balances change. Every change writes a ledger row in the same transaction. */
@@ -14,6 +20,11 @@ export function move(userId, currency, delta, kind, note = '') {
     run(`UPDATE users SET ${currency} = ? WHERE id = ?`, balance, userId);
     run('INSERT INTO ledger (user_id, currency, delta, balance, kind, note, created_at) VALUES (?,?,?,?,?,?,?)',
       userId, currency, delta, balance, kind, note, Date.now());
+    if (currency === 'diamonds' && BOUGHT.includes(kind)) {
+      const old = one('SELECT recharged AS n FROM users WHERE id = ?', userId).n, now = Math.max(0, old + delta);
+      run('UPDATE users SET recharged = ? WHERE id = ?', now, userId);
+      if (svipOf(now) > svipOf(old)) onSvip(userId, svipOf(now));
+    }
     return balance;
   });
 }
@@ -34,9 +45,19 @@ export function sendGift(fromId, toId, giftId, qty, roomId = null) {
     move(fromId, 'diamonds', -cost, 'gift_sent', note);
     move(toId, 'beans', Math.floor(cost * economy.giftShare), 'gift_received', note);
     run('INSERT INTO gifts (from_id, to_id, room_id, cost, gift, qty, created_at) VALUES (?,?,?,?,?,?,?)', fromId, toId, roomId, cost, gift.id, qty, Date.now());
-    run('UPDATE users SET gift_sent = gift_sent + ? WHERE id = ?', cost, fromId);
+    run('UPDATE users SET gift_sent = gift_sent + ? WHERE id = ?', cost, fromId); run('UPDATE users SET gift_got = gift_got + ? WHERE id = ?', cost, toId);
     payAgency(fromId, toId, Math.floor(cost * economy.giftShare));
     return { gift, qty, cost };
+  });
+}
+
+/** A free gift from the bag. Nobody paid for it, so it brings no beans, levels or ranking points. */
+export function sendFree(fromId, toIds, giftId, qty) {
+  const gift = economy.free.find((g) => g.id === giftId);
+  if (!gift) throw new AppError('Unknown gift');
+  return tx(() => {
+    if (!takeFromBag(fromId, giftId, qty * toIds.length)) throw new AppError('You don’t have that many in your bag', 402);
+    return { gift, qty, cost: 0 };
   });
 }
 

@@ -7,7 +7,7 @@ import { Avatar, Face, Go, PhotoButton, Tick, typedId } from '../ui.jsx';
 import { Dob } from '../Dob.jsx';
 import { Legal } from '../legal.jsx';
 import { PEOPLE, character } from '../characters.js';
-import { Person3D } from '../Person3D.jsx';
+import { Person } from '../Person.jsx';
 import { COUNTRIES, POPULAR, flag } from '../countries.js';
 import { Friends, Mascot3D } from '../Mascot3D.jsx';
 import { LangPick, LangPill, MusicPill } from '../Extras.jsx';
@@ -80,7 +80,7 @@ function PickFace({ value, onPick }) {
   const { me, config } = useApp(), mine = character(value);
   return (
     <fieldset className="pick"><legend>Your photo or avatar</legend>
-      <div className="pick-stage">{mine ? <Person3D avatar={value} /> : value.startsWith('p:') ? <Avatar user={{ avatar: value }} size={170} /> : <span>{value}</span>}<b>{mine ? `${mine.name}, the ${mine.what}` : value.startsWith('p:') ? 'Your photo' : 'Emoji'}</b></div>
+      <div className="pick-stage">{mine ? <Person avatar={value} /> : value.startsWith('p:') ? <Avatar user={{ avatar: value }} size={170} /> : <span>{value}</span>}<b>{mine ? `${mine.name}, the ${mine.what}` : value.startsWith('p:') ? 'Your photo' : 'Emoji'}</b></div>
       <PhotoButton onDone={(id) => onPick(`p:${id}`)}>Use my photo</PhotoButton>
       <div className="pick-grid">{PEOPLE.map((c) => {
         const id = `c:${c.id}`, locked = config.premiumAvatars.includes(id) && !me.verified && me.avatar !== id;

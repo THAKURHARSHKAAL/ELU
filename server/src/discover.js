@@ -2,6 +2,7 @@
 import { cleanId } from './ids.js';
 import { all } from './db.js';
 import { getUser, publicUser } from './auth.js';
+import { realId } from './items.js';
 
 const DAY = 864e5;
 /** Everyone this person blocked, and everyone who blocked them. */
@@ -22,7 +23,7 @@ export function world(userId, country = '') {
 
 /** People by name, username or ELU ID. Without words, the newest members. Anyone who blocked you stays out of sight. */
 export function findPeople(userId, words) {
-  const q = String(words || '').trim(), id = cleanId(q);
+  const q = String(words || '').trim(), id = realId(cleanId(q));
   const rows = q
     ? all("SELECT * FROM users WHERE deleted = 0 AND banned = 0 AND onboarded = 1 AND (hash_id = ? OR elu_id = ? OR handle = ? OR name LIKE ? ESCAPE '\\') ORDER BY hash_id = ? DESC, elu_id = ? DESC, verified_until > ? DESC LIMIT 60", id, id, q.replace(/^@/, '').toLowerCase(), `%${q.replace(/[\\%_]/g, '\\$&')}%`, id, id, Date.now())
     : all('SELECT * FROM users WHERE deleted = 0 AND banned = 0 AND onboarded = 1 AND id != ? ORDER BY id DESC LIMIT 60', userId);

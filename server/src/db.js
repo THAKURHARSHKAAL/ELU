@@ -97,6 +97,14 @@ CREATE TABLE IF NOT EXISTS event_fans (event_id INTEGER NOT NULL, user_id INTEGE
 CREATE TABLE IF NOT EXISTS agencies (id INTEGER PRIMARY KEY, name TEXT NOT NULL UNIQUE COLLATE NOCASE, owner_id INTEGER NOT NULL UNIQUE, bd_id INTEGER, status TEXT NOT NULL DEFAULT 'waiting', due INTEGER NOT NULL DEFAULT 0, bd_due INTEGER NOT NULL DEFAULT 0, created_at INTEGER NOT NULL);
 CREATE TABLE IF NOT EXISTS agency_hosts (user_id INTEGER PRIMARY KEY, agency_id INTEGER NOT NULL, status TEXT NOT NULL, joined_at INTEGER NOT NULL);
 CREATE INDEX IF NOT EXISTS agency_hosts_agency ON agency_hosts(agency_id);
+CREATE TABLE IF NOT EXISTS bag (user_id INTEGER NOT NULL, item TEXT NOT NULL, n INTEGER NOT NULL, PRIMARY KEY (user_id, item));
+CREATE TABLE IF NOT EXISTS visits (owner_id INTEGER NOT NULL, user_id INTEGER NOT NULL, n INTEGER NOT NULL DEFAULT 1, at INTEGER NOT NULL, PRIMARY KEY (owner_id, user_id));
+CREATE INDEX IF NOT EXISTS visits_user ON visits(user_id, at);
+CREATE TABLE IF NOT EXISTS task_daily (user_id INTEGER NOT NULL, day TEXT NOT NULL, task TEXT NOT NULL, n INTEGER NOT NULL, PRIMARY KEY (user_id, day, task));
+CREATE TABLE IF NOT EXISTS task_claims (user_id INTEGER NOT NULL, task TEXT NOT NULL, at INTEGER NOT NULL, PRIMARY KEY (user_id, task));
+CREATE INDEX IF NOT EXISTS task_claims_task ON task_claims(task);
+CREATE TABLE IF NOT EXISTS feedback (id INTEGER PRIMARY KEY, user_id INTEGER NOT NULL, reason TEXT NOT NULL, text TEXT NOT NULL, media TEXT NOT NULL DEFAULT '', status TEXT NOT NULL DEFAULT 'open', reply TEXT NOT NULL DEFAULT '', created_at INTEGER NOT NULL);
+CREATE TABLE IF NOT EXISTS agency_log (id INTEGER PRIMARY KEY, user_id INTEGER NOT NULL, agency_id INTEGER NOT NULL, status TEXT NOT NULL, at INTEGER NOT NULL);
 CREATE TABLE IF NOT EXISTS store_edits (item_id TEXT PRIMARY KEY, edit TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS admin_log (id INTEGER PRIMARY KEY, admin_id INTEGER NOT NULL, action TEXT NOT NULL, created_at INTEGER NOT NULL);
 `);
@@ -117,7 +125,13 @@ for (const [table, columns] of Object.entries({ rooms: ['photo', 'rules', 'count
 db.exec('CREATE INDEX IF NOT EXISTS gifts_room ON gifts(room_id, created_at)');
 for (const [name, type] of [['gender', "TEXT NOT NULL DEFAULT ''"], ['invited_by', 'INTEGER'], ['handle', 'TEXT'], ['profession', "TEXT NOT NULL DEFAULT ''"], ['link', "TEXT NOT NULL DEFAULT ''"], ['cover', "TEXT NOT NULL DEFAULT 'aqua'"],
   ['verified_until', 'INTEGER NOT NULL DEFAULT 0'], ['verify_blocked', 'INTEGER NOT NULL DEFAULT 0'],
-  ['vip2_until', 'INTEGER NOT NULL DEFAULT 0'], ['vip3_until', 'INTEGER NOT NULL DEFAULT 0'], ['entry', 'TEXT'], ['bubble', 'TEXT'], ['hash_id', 'TEXT'], ['seen_at', 'INTEGER NOT NULL DEFAULT 0']]) if (!have.has(name)) db.exec(`ALTER TABLE users ADD COLUMN ${name} ${type}`);
+  ['vip2_until', 'INTEGER NOT NULL DEFAULT 0'], ['vip3_until', 'INTEGER NOT NULL DEFAULT 0'], ['entry', 'TEXT'], ['bubble', 'TEXT'], ['hash_id', 'TEXT'], ['seen_at', 'INTEGER NOT NULL DEFAULT 0'],
+  ['vip4_until', 'INTEGER NOT NULL DEFAULT 0'], ['vip5_until', 'INTEGER NOT NULL DEFAULT 0'], ['ring', 'TEXT'], ['page', 'TEXT'], ['card', 'TEXT'], ['box', 'TEXT'], ['plate', 'TEXT'], ['nice', 'TEXT'], ['badges', "TEXT NOT NULL DEFAULT '[]'"],
+  ['recharged', 'INTEGER NOT NULL DEFAULT 0'], ['gift_got', 'INTEGER NOT NULL DEFAULT 0'], ['no_strangers', 'INTEGER NOT NULL DEFAULT 0'], ['incognito', 'INTEGER NOT NULL DEFAULT 0'], ['hide_svip', 'INTEGER NOT NULL DEFAULT 0'],
+  ['chats_from', 'INTEGER NOT NULL DEFAULT 0'], ['visits_seen', 'INTEGER NOT NULL DEFAULT 0']]) if (!have.has(name)) db.exec(`ALTER TABLE users ADD COLUMN ${name} ${type}`);
+// Counted from the history once; after that every purchase and gift adds to them.
+if (!have.has('recharged')) db.exec("UPDATE users SET recharged = MAX(0, (SELECT COALESCE(SUM(delta), 0) FROM ledger l WHERE l.user_id = users.id AND l.currency = 'diamonds' AND l.kind IN ('purchase', 'seller_in', 'refund')))");
+if (!have.has('gift_got')) db.exec('UPDATE users SET gift_got = (SELECT COALESCE(SUM(cost), 0) FROM gifts g WHERE g.to_id = users.id)');
 if (!one("SELECT 1 FROM pragma_table_info('owned_items') WHERE name = 'until'")) db.exec('ALTER TABLE owned_items ADD COLUMN until INTEGER NOT NULL DEFAULT 0'); // 0 = for good
 db.exec('CREATE UNIQUE INDEX IF NOT EXISTS users_handle ON users(handle)');
 db.exec('CREATE UNIQUE INDEX IF NOT EXISTS users_hash ON users(hash_id)');
@@ -130,7 +144,7 @@ export function numberIds() {
 }
 tx(() => {
   numberIds();
-  // The first cartoon characters became people.
+  // Characters from the first version, and who they are now.
   for (const [old, now] of Object.entries(OLD_AVATARS)) run('UPDATE users SET avatar = ? WHERE avatar = ?', `c:${now}`, `c:${old}`);
 });
 

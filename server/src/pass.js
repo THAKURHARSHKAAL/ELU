@@ -4,6 +4,7 @@ import { today } from './config.js';
 import { itemOf, PASS } from './catalog.js';
 import { give } from './items.js';
 import { move } from './wallet.js';
+import { bump } from './tasks.js';
 
 const season = () => today().slice(0, 7);
 let tell = () => {};
@@ -25,6 +26,7 @@ const announce = (userId, got) => { if (got.length) tell(userId, `ELU Pass rewar
 
 /** Called when the server sees someone do a task. Extra times on the same day don't count. */
 export function progress(userId, id) {
+  bump(userId, id);
   const t = PASS.tasks.find((x) => x.id === id), day = today(), s = season();
   announce(userId, tx(() => {
     const n = one('SELECT n FROM pass_daily WHERE user_id = ? AND day = ? AND task = ?', userId, day, id)?.n || 0;

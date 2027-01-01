@@ -3,6 +3,7 @@ import { z } from 'zod';
 import { all, one, run, tx, AppError } from './db.js';
 import { getUser, publicUser } from './auth.js';
 import { move, settleWithdrawal } from './wallet.js';
+import { VIP_END, VIP_MAX } from './items.js';
 import { removePhotos } from './photos.js';
 import { removeFamily } from './social.js';
 import { ADD_KINDS } from './added.js';
@@ -19,10 +20,10 @@ export function adminRoutes({ io, rooms, notify }) {
   r.get('/stats', (req, res) => {
     const day = Date.now() - 864e5, n = (sql, ...a) => one(sql, ...a).n || 0;
     res.json({
-      users: n('SELECT COUNT(*) AS n FROM users WHERE deleted = 0'), vip: n('SELECT COUNT(*) AS n FROM users WHERE deleted = 0 AND MAX(vip_until, vip2_until, vip3_until) > ?', Date.now()), rooms: n('SELECT COUNT(*) AS n FROM rooms WHERE closed = 0'), newUsers: n('SELECT COUNT(*) AS n FROM users WHERE created_at > ?', day),
+      users: n('SELECT COUNT(*) AS n FROM users WHERE deleted = 0'), vip: n(`SELECT COUNT(*) AS n FROM users WHERE deleted = 0 AND ${VIP_END} > ?`, Date.now()), rooms: n('SELECT COUNT(*) AS n FROM rooms WHERE closed = 0'), newUsers: n('SELECT COUNT(*) AS n FROM users WHERE created_at > ?', day),
       online: io.engine.clientsCount, revenue: n("SELECT SUM(price) AS n FROM orders WHERE status = 'paid' AND provider != 'test'"),
       revenueDay: n("SELECT SUM(price) AS n FROM orders WHERE status = 'paid' AND provider != 'test' AND created_at > ?", day),
-      reports: n("SELECT COUNT(*) AS n FROM reports WHERE status = 'open'"), withdrawals: n("SELECT COUNT(*) AS n FROM withdrawals WHERE status = 'pending'"),
+      reports: n("SELECT COUNT(*) AS n FROM reports WHERE status = 'open'"), feedback: n("SELECT COUNT(*) AS n FROM feedback WHERE status = 'open'"), withdrawals: n("SELECT COUNT(*) AS n FROM withdrawals WHERE status = 'pending'"),
       log: all('SELECT l.id, l.action, l.created_at AS at, u.name FROM admin_log l JOIN users u ON u.id = l.admin_id ORDER BY l.id DESC LIMIT 60'),
     });
   });
@@ -32,7 +33,7 @@ export function adminRoutes({ io, rooms, notify }) {
   const CHANGE = z.object({
     banned: z.boolean().optional(), verifyBlocked: z.boolean().optional(), removePhotos: z.literal(true).optional(), clearText: z.literal(true).optional(), role: z.enum(['user', 'seller']).optional(),
     adjust: z.object({ currency: z.enum(['diamonds', 'coins', 'stock']), amount: z.number().int().min(-1e8).max(1e8) }).optional(),
-    vip: z.object({ level: z.number().int().min(1).max(3), days: days.or(z.literal(0)) }).optional(), verifyDays: days.or(z.literal(0)).optional(),
+    vip: z.object({ level: z.number().int().min(1).max(VIP_MAX), days: days.or(z.literal(0)) }).optional(), verifyDays: days.or(z.literal(0)).optional(),
     give: z.object({ id: z.string().max(40), days: days.or(z.literal(0)) }).optional(), take: z.string().max(40).optional(), passPlus: z.literal(true).optional(),
     message: z.string().trim().min(1).max(300).optional(), reason: z.string().trim().max(200).default(''),
   });
@@ -114,6 +115,15 @@ export function adminRoutes({ io, rooms, notify }) {
     res.json({ sent: changes });
   });
 
+  r.get('/feedback', (req, res) => res.json(all("SELECT * FROM feedback WHERE text != '' ORDER BY status = 'open' DESC, id DESC LIMIT 100").map((x) => ({ id: x.id, reason: x.reason, text: x.text, media: x.media ? JSON.parse(x.media) : [], status: x.status, reply: x.reply, at: x.created_at, user: publicUser(getUser(x.user_id)) }))));
+  r.post('/feedback/:id', (req, res) => {
+    const x = one('SELECT * FROM feedback WHERE id = ?', Number(req.params.id)), { reply } = check(z.object({ reply: z.string().trim().max(300).default('') }), req.body);
+    if (!x) throw new AppError('Not found', 404);
+    run("UPDATE feedback SET status = 'closed', reply = ? WHERE id = ?", reply, x.id);
+    if (reply) notify(x.user_id, `ELU team: ${reply}`, '/feedback');
+    log(req, `Answered feedback #${x.id}`, x.user_id);
+    res.json({ ok: true });
+  });
   r.get('/reports', (req, res) => res.json(all("SELECT * FROM reports WHERE status = 'open' ORDER BY id LIMIT 100").map((x) => {
     const m = x.target_type === 'moment' ? one('SELECT * FROM moments WHERE id = ?', x.target_id) : null;
     const room = x.target_type === 'room' ? one('SELECT * FROM rooms WHERE id = ?', x.target_id) : null;

@@ -776,3 +776,500 @@ Kamu sudah punya agensi
 Kamu punya agensi sendiri
 Agensimu belum dibuka
 Duel PK
+
+# I
+Tombol di ruang yang membawamu ke ruang lain
+Keluarga di level ini bisa punya {0} anggota
+Bingkai bergerak dan pintu masuk kapten
+Seorang teman
+Latar profil khusus levelmu
+Plat di bawah namamu
+ID pendek pengganti ID-mu. Hanya kamu yang punya. Setelah habis, ID lamamu kembali
+Bingkai bersayap, pintu masuk singa, dan balon chat rubi
+Tentang
+Tentang ELU
+Tentang {0}
+Akun
+Keamanan akun
+Akun tetap di ponsel ini sampai kamu keluar. Jangan pakai ini di ponsel bersama.
+Tulis sedikit tentang dirimu
+Tambah gambar atau video
+Tambah akun lain
+Sudah habis
+Semua hadiah
+Selalu hadir
+Ide untuk ELU
+Sudah dijawab
+Riwayat pengajuan
+Mundur 10 detik
+Lencana
+Tas
+Balon
+Jadi tuan rumah. Semua hasilmu tetap milikmu
+Suasana seru
+Chat lebih besar
+Orang yang diblokir
+Orang yang diblokir tidak bisa mengirim pesan atau melihat momenmu.
+Tampilan kotak
+Ajak agensi ke ELU dan dapat penghasilan
+Ajak temanmu ke ELU
+Pengajak teman
+Beli paket apa pun untuk pertama kali dan dapatkan semua ini, sekali saja.
+Di samping namamu, di seluruh ELU
+Kartu CP
+Cache dihapus
+Kapten Nova dan Pangeran Rayan
+Pesona
+Level pesona
+Level pesona {0}
+Memesona
+Chat dan ruang
+Chat di ruang 3 kali
+Periksa lagi
+Periksa nama atau ID ketua.
+Memeriksa…
+Pilih paket
+Hapus semua chat pribadimu? Hanya di sisimu yang dihapus.
+Hapus cache
+Hapus riwayat chat
+Langit cerah
+Tutup aula video
+Kode disalin
+Koin berlaku untuk 50 teman pertama. Hanya untuk game dan tidak bisa dijual.
+Koin yang didapat
+Nama ruang berwarna
+Didapat di level pesona {0}. Lihat level
+Didapat di level kekayaan {0}. Lihat level
+Didapat dengan SVIP {0}. Lihat SVIP
+Set komet
+Komentar
+Komentar, {0}
+Terhubung
+Koin harian diambil
+Tugas harian
+Tugas harian mulai lagi tengah malam di India. Hadiahnya gratis dan tidak bisa dijual atau ditukar uang.
+Hari bersama CP-mu
+Hanya demo
+Rincian
+Kedatangan berlian
+Lambang berlian
+Mahkota, kedatangan, dan balon berlian
+Berlian yang dihadiahkan di ruangmu
+Diundang teman?
+ID ELU
+ELU tidak pernah melihat kata sandi Google atau Facebook-mu. Tidak ada orang ELU yang meminta kodemu. Pastikan nomor atau email untuk masuk tetap aktif.
+Tim ELU
+Ubah aturan
+Masukkan kode
+Sekarang semua orang melihat lencana ini
+Hujan hati
+Keluarga ditemukan
+Nama keluarga atau ID ketua
+Penggemar acaramu
+Temukan CP pertamamu
+Selesaikan satu game Ludo
+Selesaikan game apa pun
+Selesaikan tugas untuk dapat gratis.
+Hadiah pembelian pertama
+Maju 10 detik
+Hadiah gratis untuk temanmu
+Hadiah gratis dari tugas dan peti. Kirim di ruang: ketuk tombol hadiah, lalu Tas.
+Hadiah gratis tampil di ruang, tapi tidak memberi beans atau level.
+Ramah
+Teman yang diajak
+Teman yang kamu ajak
+Mulai SVIP {0}
+Game dimenangkan
+Dermawan
+Dapatkan peti dari tugas
+Ambil hadiahku
+Dapatkan paket ini di toko
+Kursi bercahaya
+Senja emas
+Ruang emas
+Tuan rumah yang baik
+Google, Facebook, ponsel, atau email
+Pemberi hebat
+Naik dengan setiap hadiah yang kamu terima.
+Naik dengan setiap hadiah yang kamu kirim.
+Tugas perkembangan
+Tamu di ruangmu
+Bantuan dan masukan
+Sembunyikan lencana SVIP-ku
+Tampilan kotak hokimu di ruang
+Jatuh cinta
+Di tasmu: {0}
+Penyamaran
+Internet
+Kode undangan berlaku di {0} hari pertamamu
+Ajak 5 teman ke ELU
+Ajak teman ke ELU
+Hadiah undangan
+Mengajak teman
+Ini milikmu
+Gabung agensi
+Teruskan, nanti didapat otomatis.
+Hati baik
+Level {0}
+Level {0} sampai {1}
+Kabar naik level
+Level tidak pernah turun. Hadiah untuk diri sendiri dan hadiah gratis tidak dihitung.
+Cahaya di bawah kursimu di setiap ruang
+Login
+Tampilan dan bahasa
+Detak cinta
+Set cinta
+Disayangi
+Kotak hoki dari {0}
+Semanggi hoki
+Lv {0} · Pesona {1}
+Dapatkan teman pertamamu
+Anggota sejak
+Anggota ruangmu
+Anggota {0}/{1}
+Pesan, {0} baru
+Cincin mik
+Kotak tengah malam
+Kotak mint
+Gelombang mint
+Momen diposting
+Uang
+Cahaya bulan
+Lebih banyak emoji untuk ruang
+Akunku
+Tasku
+Plat nama
+Cek jaringan
+Barang baru sering datang.
+Ruang berikutnya
+Tombol ruang berikutnya
+Tidak ada agensi dengan ID ini. Periksa nomornya.
+Tidak ada jawaban
+Belum ada pengajuan
+Keluarga tidak ditemukan
+Tidak ada hadiah di tasmu
+Tanpa pesan dari orang asing
+Tidak ada yang punya kode undangan ini. Periksa dan coba lagi
+Belum ada
+Tidak ada ruang lain yang terbuka sekarang
+Belum ada pengunjung
+Tak ada yang melihat levelmu, di ruang atau profil
+Tidak terhubung
+Belum disiapkan
+Tidak sebanyak itu
+Mati
+Hanya untuk {0} orang pertama setiap hari.
+Hanya orang yang kamu ikuti atau pernah kamu kirimi pesan yang bisa mengirim pesan
+Buka lagi
+Terbuka sekarang
+Buka satu
+Buka satu dan ajak tuan rumah
+Buka toko
+Buka profilmu sendiri
+Lainnya
+Bingkai, pintu masuk, dan nama berwarna sendiri
+Halaman profil sendiri
+Pembuat pesta
+Jeda untuk semua
+Pembayaran atau berlian
+Orang tidak tahu kamu melihat profilnya
+Orang tahu saat kamu melihat profilnya. Nyalakan Penyamaran di Pengaturan agar tersembunyi.
+Set kelopak
+Pilih suara
+Pilih jumlah dan banyaknya bagian
+Pilih emoji
+Pilih jumlah kursi
+Pilih yang mau dibagikan
+Pilih ruangmu
+Putar untuk semua
+Main, ngobrol, kumpulkan
+Poster. Ketuk untuk ganti
+Privasi
+Halaman profil
+Profil yang kamu buka muncul di sini.
+Badai ungu
+Hadiah langka
+Capai SVIP untuk pertama kali
+Capai level kekayaan atau pesona 5
+Hapus dari ponsel ini
+Lempar dadu
+Pembangun ruang
+Idola ruang
+Ruang dan suara
+Janji mawar
+Kotak kerajaan
+Kedatangan rubi
+Lambang rubi
+Sayap, kedatangan, dan balon rubi
+SVIP berasal dari semua berlian yang pernah kamu beli. Tidak ada masa habis. Hanya pengembalian dana yang menurunkannya.
+Anggota SVIP
+Cari keluarga
+Cari anggota
+Cari orang
+Lihat
+Lihat cara mendapatkannya
+Lihat tugas
+Kirim 5 hadiah di ruang
+Kirim hadiah di ruang
+Kirim foto
+Kirim gratis
+Kirim kodemu ke teman untuk mulai.
+Terkirim
+Set
+Beberapa barang serasi, lebih murah daripada satu per satu
+Bagikan, {0}
+Tampilkan
+Tampilkan
+Tampilkan lagi
+Ditampilkan
+Chat lebih kecil
+ID ini sekarang milik orang lain
+Ada yang tidak berfungsi
+ID spesial
+Malam berbintang
+Duduk di kursi selama 15 menit
+Pendongeng
+Sinar mentari
+Superstar
+Kesayangan
+Ganti
+Ganti akun
+Ketuk lencana milikmu untuk ditampilkan di sini
+Hadiah tugas
+Tugas
+Ceritakan sedikit lagi
+Ceritakan apa yang terjadi
+Terima kasih. Tim ELU akan membacanya
+Latar profilmu
+Bingkai, pintu masuk, dan balon chat paling terang di ELU
+Level tertinggi
+Cahaya di sekeliling fotomu saat kamu bicara
+Tampilan kartu pasanganmu
+Pemilik biasanya menjawab dalam 24 jam. Lihat di Riwayat pengajuan.
+Ruang tempatmu berada tahu saat kamu naik level
+Kodenya
+Mereka mengundangmu
+Mereka mengeluarkanmu
+Mereka menolak
+Barang untuk dipakai
+Emoji ini ada di paket dari toko
+Ini levelmu sekarang
+Login ini sudah terlalu lama. Tambahkan akunnya lagi
+Ponsel ini
+Tugas ini belum selesai
+Ini berlaku di 7 hari pertamamu.
+Ke level berikutnya
+Bintang hoki hari ini
+Bintang hoki hari ini sudah habis. Coba lagi besok
+Peti harta
+Peti harta
+Peti harta selalu gratis. Isinya koin, hadiah gratis, atau barang untuk dipakai 3 hari.
+Dua angsa
+Tugas tidak dikenal
+Kontrol pengguna
+Versi {0}
+Video dalam antrean: {0}
+Dilihat
+Kunjungi ruang dan sapa, nanti orang akan melihat profilmu.
+Kunjungi ruang seseorang
+Pengunjung
+Suara
+Ruang suara, game, dan teman. Untuk usia 18 ke atas.
+Rincian dompet
+Kekayaan
+Level kekayaan
+Level kekayaan {0}
+Yang masuk dan keluar muncul di sini.
+Tentang apa?
+Yang bisa kamu lakukan
+Yang kamu kirim
+Saat kamu mengajukan ke agensi, muncul di sini.
+Siapa yang kamu tanya dan jawabannya
+Kamu sudah punya hadiah ini
+Kamu sudah memakai kode undangan
+Kamu meminta bergabung
+Kamu menjadi tuan rumah
+Kalian berdua dapat {0} koin. Temanmu juga dapat VIP 1 dan bingkai selama {1} hari.
+Kamu sudah membeli {0} berlian
+Kamu diajak oleh
+Kamu bisa menampilkan hingga 3 lencana
+Tasmu tidak berisi sebanyak itu
+Kamu belum punya lencana ini
+Kamu meraihnya
+Kamu dapat {0} koin
+Kamu dapat {0} hadiah gratis
+Kamu punya 1 peti harta
+Kamu tidak punya peti harta. Selesaikan tugas untuk mendapatkannya
+Kamu punya {0} dari {1}
+Kamu punya {0} peti harta
+Kamu belum memblokir siapa pun
+Kamu belum melihat siapa pun
+Kamu sendiri yang mengundang orang ini
+Kamu keluar
+Kamu sudah melewati level ini
+Kamu mencapai SVIP {0}. Barang barumu ada di tas
+Kamu mencapai level tertinggi
+Kamu menolak
+Kamu membatalkannya
+Tasmu kosong. Selesaikan tugas di Saya untuk dapat hadiah gratis.
+Chatmu sudah dihapus
+Kodemu
+Koneksimu bagus.
+Koneksimu lambat. Suara bisa putus-putus. Coba jaringan lain.
+Hadiah pertamamu datang di level {0}.
+Hadiahmu ada di tas
+Ruangmu menonjol di daftar
+Hadiahmu sekarang
+Milikmu selama {0} hari
+Kamu tuan rumah di {0}
+Kamu menyamar: orang tidak tahu kamu melihat profilnya.
+datang dalam cahaya rubi
+datang bak bintang
+{0} datang dalam cahaya rubi
+{0} datang bak bintang
+{0} datang. Beri jalan
+{0} mengundangmu
+{0} sekarang SVIP {1}
+{0} berlian lagi ke level {1}
+{0} berlian lagi ke SVIP {1}
+{0} hanya menerima pesan dari orang yang diikutinya
+Sisa {0} bintang
+{0} barang dalam satu
+{0} kali
+{0} peti harta
+Balon kekayaan {0}
+Bingkai kekayaan {0}
+Pintu masuk kekayaan {0}
+Cincin mik kekayaan {0}
+Halaman kekayaan {0}
+Balon pesona {0}
+Bingkai pesona {0}
+Pintu masuk pesona {0}
+Cincin mik pesona {0}
+Halaman pesona {0}
+Balon SVIP {0}
+Bingkai SVIP {0}
+Pintu masuk SVIP {0}
+Cincin mik SVIP {0}
+Halaman SVIP {0}
+Bingkai
+Pintu masuk
+Balon chat
+Tema ruang
+Permen
+Posting momen
+Gabung keluarga
+Profil
+Anggota VIP
+Anggota SVIP
+Lencana SVIP
+Legenda SVIP
+Level SVIP
+Level VIP
+Terverifikasi
+Anggota terverifikasi
+Nama berwarna
+Tiap level punya warnanya sendiri
+Hal lain
+Lisensi sumber terbuka
+Selamat malam 👋
+Pintasan
+Utama
+Notifikasi baru
+berlian
+beans
+koin
+Main, ngobrol, dan kumpulkan hadiah
+Dapatkan lencana terverifikasi
+Lencana biru dan dua avatar eksklusif
+Cincin mint
+Cincin senja
+Cincin emas
+Cincin aurora
+Taman kelopak
+Ombak dalam
+Bara api
+Cahaya bintang
+Lambang perak
+Lambang kerajaan
+Lambang Nova
+Cincin musim
+Sayap malaikat
+Jejak komet
+Teman ELU
+mulai
+Mulai
+Tidak aktif
+Yang kamu dapat dari VIP {0}
+Mahkota di samping namamu
+Dengan levelmu, di ruang, chat, dan peringkat
+Lambang VIP
+Bingkai untuk fotomu. Baru di tiap level
+Pintu masuk megah
+Semua di ruang melihatmu datang
+Balon chat daun emas
+Untuk semua yang kamu tulis di ruang
+Semua tema ruang di toko
+Aurora, Galaksi, dan Bunga untuk ruangmu
+Lambang bergerak dan kedatangan kapten
+Naik level tidak mengurangi harimu: sisa waktu level lebih rendah menunggu lalu lanjut lagi. VIP tidak pernah diperpanjang otomatis.
+Hadiah
+Dapatkan VIP {0}
+Mulai VIP {0}
+Main bersama dan naik peringkat mingguan
+Buat satu
+Keluarga teratas minggu ini
+dihadiahkan minggu ini oleh {0}
+{0} anggota
+Minta bergabung
+Ketua
+Laporkan keluarga
+Buat keluarga
+postingan
+pengikut
+mengikuti
+hadiah
+Bagikan momen pertamamu
+Belum ada apa-apa.
+Belum ada apa-apa
+Yang kamu beli, raih, atau terima muncul di sini.
+Pakai
+Dipakai
+Lepas
+Milikmu
+Milikmu selamanya
+Selamanya
+Milikmu sampai {0}
+Sampai {0}
+Berapa lama
+{0} hari
+{0} berlian
+{0} koin
+Bayar {0} berlian
+{0} milikmu
+Dapatkan {0} berlian
+Berlian tidak cukup
+Dibeli
+Hadiah diterima
+Hadiah dikirim
+Hadiah harian
+Masuk game
+Menang game
+Hadiah selamat datang
+Balon di sekitar ucapanmu di ruang
+Cincin di sekeliling fotomu, di seluruh ELU
+Muncul saat kamu masuk ruang
+Latar untuk ruangmu. Pilih saat membuat ruang atau di pengaturan ruang
+datang. Beri jalan
+datang naik komet
+{0} orang di sini
+Kursi {0}, kosong
+Kecilkan ruang
+Chat ruang
+Lencanamu aktif sampai
+Panel admin
+Kelola orang, VIP, inventaris, dan ruang
+VIP {0} selama {1} hari dan lainnya, dengan paket apa pun
+Tamu VIP
+Hadiahkan
+Buka

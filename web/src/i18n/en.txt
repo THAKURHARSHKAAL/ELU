@@ -776,3 +776,500 @@ You already have an agency
 You have your own agency
 Your agency isn’t open yet
 PK battle
+
+# I
+A button in rooms that takes you to another one
+A family at this level can have {0} members
+A frame that moves and a captain’s entry
+A friend
+A page background only your level has
+A plate under your name
+A short ID in place of your own. Only you have it. When it ends, your old ID is back
+A winged frame, a lion’s entry and a ruby chat bubble
+About
+About ELU
+About {0}
+Account
+Account security
+Accounts stay on this phone until you log out. Don’t use this on a phone you share.
+Add a few words about yourself
+Add a picture or video
+Add another account
+All gone
+All rewards
+Always here
+An idea for ELU
+Answered
+Application record
+Back 10 seconds
+Badges
+Bag
+Balloon
+Become a host. You keep everything you earn
+Big moods
+Bigger chat
+Blocked people
+Blocked people can’t message you or see your moments.
+Box skins
+Bring agencies to ELU and earn
+Bring your friends to ELU
+Bringer of friends
+Buy any pack for the first time and you get all of this on top, once.
+By your name, everywhere on ELU
+CP cards
+Cache cleared
+Captain Nova and Prince Rayan
+Charm
+Charm level
+Charm level {0}
+Charming
+Chat and rooms
+Chat in a room 3 times
+Check again
+Check the name or the leader’s ID.
+Checking…
+Choose a pack
+Clear all your private chats? Only your side is cleared.
+Clear cache
+Clear chat history
+Clear sky
+Close the video hall
+Code copied
+Coins count for your first 50 friends. They are only for games and can’t be sold.
+Coins you got
+Coloured room name
+Comes at Charm level {0}. See levels
+Comes at Wealth level {0}. See levels
+Comes with SVIP {0}. See SVIP
+Comet set
+Comment
+Comments, {0}
+Connected
+Daily coins claimed
+Daily tasks
+Daily tasks start again at midnight in India. Rewards are free and can’t be sold or changed into money.
+Days with your CP
+Demo only
+Details
+Diamond arrival
+Diamond crest
+Diamond crown, arrival and bubble
+Diamonds gifted in your rooms
+Did a friend invite you?
+ELU ID
+ELU never sees your Google or Facebook password. Nobody from ELU asks for your codes. Keep the phone number or email you log in with up to date.
+ELU team
+Edit rules
+Enter a code
+Everyone sees this badge now
+Falling hearts
+Families found
+Family name or leader’s ID
+Fans of your events
+Find your first CP
+Finish a game of Ludo
+Finish any game
+Finish tasks to get free ones.
+First purchase gift
+Forward 10 seconds
+Free gifts are for your friends
+Free gifts from tasks and boxes. Send them in a room: tap the gift button, then Bag.
+Free gifts show in the room, but bring no beans or levels.
+Friendly
+Friends invited
+Friends you brought
+From SVIP {0}
+Games won
+Generous
+Get boxes from tasks
+Get my gift
+Get this pack in the store
+Glowing seat
+Golden hour
+Golden room
+Good host
+Google, Facebook, mobile or email
+Great giver
+Grows with every gift you get from others.
+Grows with every gift you send to others.
+Growth tasks
+Guests in your rooms
+Help and feedback
+Hide my SVIP badge
+How your lucky boxes look in rooms
+In love
+In your bag: {0}
+Incognito
+Internet
+Invitation codes work in your first {0} days
+Invite 5 friends to ELU
+Invite a friend to ELU
+Invite rewards
+Invited a friend
+It’s yours
+Join an agency
+Keep going, you get it by itself.
+Kind heart
+Level {0}
+Level {0} to {1}
+Level-up news
+Levels never go down. Gifts to yourself and free gifts don’t count.
+Light under your seat in every room
+Login
+Look and language
+Love beat
+Love set
+Loved
+Lucky box from {0}
+Lucky clover
+Lv {0} · Charm {1}
+Make your first friend
+Member since
+Members in your rooms
+Members {0}/{1}
+Messages, {0} new
+Mic rings
+Midnight box
+Mint box
+Mint wave
+Moments posted
+Money
+Moonlight
+More emojis for rooms
+My account
+My bag
+Name plates
+Network check
+New things come often.
+Next room
+Next room button
+No agency has this ID. Check the number.
+No answer
+No applications yet
+No family found
+No gifts in your bag
+No messages from strangers
+No one has this invitation code. Check it and try again
+No one yet
+No other open room right now
+No visitors yet
+Nobody sees your level, in rooms or on your profile
+Not connected
+Not set up
+Not that many
+Off
+Only for the first {0} people every day.
+Only people you follow, or wrote to, can message you
+Open another
+Open now
+Open one
+Open one and bring hosts
+Open the store
+Open your own profile
+Others
+Own frames, entries and a coloured name
+Own profile page
+Party maker
+Pause for everyone
+Payment or diamonds
+People don’t see that you looked at their profile
+People see when you look at their profile. Turn on Incognito in Settings to stay hidden.
+Petal set
+Pick a sound
+Pick an amount and a number of parts
+Pick an emoji
+Pick how many seats
+Pick what to share
+Pick your room
+Play for everyone
+Play, chat, collect
+Poster. Tap to change
+Privacy
+Profile pages
+Profiles you open show up here.
+Purple storm
+Rare rewards
+Reach SVIP for the first time
+Reach wealth or charm level 5
+Remove from this phone
+Roll the dice
+Room builder
+Room idol
+Rooms and sound
+Rose promise
+Royal box
+Ruby arrival
+Ruby crest
+Ruby wings, arrival and bubble
+SVIP comes from all the diamonds you ever bought. It doesn’t run out. Only a refund lowers it.
+SVIP members
+Search families
+Search members
+Search people
+See
+See how to get them
+See tasks
+Send 5 gifts in rooms
+Send a gift in a room
+Send a photo
+Send for free
+Send your code to a friend to start.
+Sent
+Sets
+Several things that go together, for less than one by one
+Share, {0}
+Show
+Show it
+Show more
+Showing
+Smaller chat
+Someone else has this ID now
+Something doesn’t work
+Special IDs
+Starry night
+Stay on a seat for 15 minutes
+Storyteller
+Sunshine
+Superstar
+Sweetheart
+Switch
+Switch account
+Tap a badge you have to show it here
+Task reward
+Tasks
+Tell us a little more
+Tell us what happened
+Thank you. The ELU team will read it
+The background of your profile
+The brightest frame, entry and chat bubble on ELU
+The highest level
+The light around your picture while you talk
+The look of your couple’s card
+The owner answers, usually within 24 hours. You can see it under Application record.
+The room you’re in hears when you reach a new level
+Their code
+They invited you
+They removed you
+They said no
+Things to wear
+This emoji comes with a pack from the store
+This is your level now
+This login is too old. Add the account again
+This phone
+This task isn’t finished yet
+This works in your first 7 days.
+To the next level
+Today’s lucky star
+Today’s lucky stars are all taken. Try again tomorrow
+Treasure box
+Treasure boxes
+Treasure boxes are always free. Inside are coins, free gifts or something to wear for 3 days.
+Two swans
+Unknown task
+User control
+Version {0}
+Videos in line: {0}
+Viewed
+Visit rooms and say hi, then people look you up.
+Visit someone’s room
+Visitors
+Voice
+Voice rooms, games and friends. For people who are 18 or older.
+Wallet details
+Wealth
+Wealth level
+Wealth level {0}
+What comes in and goes out shows up here.
+What is it about?
+What you can do
+What you sent
+When you ask an agency, it shows up here.
+Who you asked and what they said
+You already have this reward
+You already used an invitation code
+You asked to join
+You became a host
+You both get {0} coins. Your friend also gets VIP 1 and a frame for {1} days.
+You bought {0} diamonds so far
+You came with
+You can show up to 3 badges
+You don’t have that many in your bag
+You don’t have this badge yet
+You earned this
+You got {0} coins
+You got {0} free gifts
+You have 1 treasure box
+You have no treasure box. Finish tasks to get one
+You have {0} of {1}
+You have {0} treasure boxes
+You haven’t blocked anyone
+You haven’t looked at anyone yet
+You invited this person yourself
+You left
+You passed this level
+You reached SVIP {0}. Your new things are in your bag
+You reached the highest level
+You said no
+You took it back
+Your bag is empty. Finish tasks under Me to get free gifts.
+Your chats are cleared
+Your code
+Your connection is good.
+Your connection is slow. Voice may break up. Try another network.
+Your first reward comes at level {0}.
+Your gifts are in your bag
+Your own rooms stand out in the lists
+Your rewards now
+Yours for {0} days
+You’re a host of {0}
+You’re incognito: people don’t see that you looked at their profile.
+arrives in ruby light
+arrives like a star
+{0} arrives in ruby light
+{0} arrives like a star
+{0} is here. Make way
+{0} invited you
+{0} is SVIP {1} now
+{0} more diamonds to level {1}
+{0} more diamonds to reach SVIP {1}
+{0} only takes messages from people they follow
+{0} stars left
+{0} things in one
+{0} times
+{0} treasure boxes
+Wealth {0} bubble
+Wealth {0} frame
+Wealth {0} entry
+Wealth {0} mic ring
+Wealth {0} page
+Charm {0} bubble
+Charm {0} frame
+Charm {0} entry
+Charm {0} mic ring
+Charm {0} page
+SVIP {0} bubble
+SVIP {0} frame
+SVIP {0} entry
+SVIP {0} mic ring
+SVIP {0} page
+Frames
+Entries
+Chat bubbles
+Room themes
+Candy
+Post a moment
+Join a family
+Profile
+VIP member
+SVIP member
+SVIP badge
+SVIP legend
+SVIP level
+VIP level
+Verified
+Verified member
+Coloured name
+Each level has its own colour
+Something else
+Open-source licences
+Good evening 👋
+Shortcuts
+Main
+New notifications
+diamonds
+beans
+coins
+Play, chat and collect rewards
+Get the verified badge
+Blue badge and two exclusive avatars
+Mint ring
+Sunset ring
+Gold ring
+Aurora ring
+Petal garden
+Deep wave
+Ember
+Starlight
+Silver crest
+Royal crest
+Nova crest
+Season ring
+Angel wings
+Comet trail
+ELU friends
+from
+From
+Not active
+What VIP {0} gives you
+Crown by your name
+With your level on it, in rooms, chats and rankings
+VIP crest
+A frame for your picture. A new one at every level
+Grand entry
+Everyone in the room sees you arrive
+Gold leaf chat bubble
+For everything you say in rooms
+Every store room theme
+Aurora, Galaxy and Blossom for your rooms
+Moving crest and Captain’s arrival
+Moving up doesn’t cost you days: time left on a lower level waits and starts again after. VIP never renews by itself.
+Gift
+Get VIP {0}
+From VIP {0}
+Play together and climb the weekly ranking
+Start one
+This week’s top families
+gifted this week by {0}
+{0} members
+Ask to join
+Leader
+Report family
+Start a family
+posts
+followers
+following
+gifts
+Share your first moment
+Nothing here yet.
+Nothing here yet
+Things you buy, earn or get as gifts show up here.
+Wear it
+Wearing
+Take off
+Yours
+Yours for good
+For good
+Yours until {0}
+Until {0}
+How long
+{0} days
+{0} diamonds
+{0} coins
+Pay {0} diamonds
+{0} is yours
+Get {0} diamonds
+Not enough diamonds
+Bought
+Gift received
+Gift sent
+Daily reward
+Game entry
+Game won
+Welcome gift
+The bubble around what you say in rooms
+A ring around your picture, everywhere on ELU
+Plays when you walk into a room
+A background for your own rooms. Choose it when you create a room, or in Room settings
+is here. Make way
+arrives on a comet
+{0} people here
+Seat {0}, empty
+Minimise room
+Room chat
+Your badge is active until
+Admin panel
+Manage people, VIP, inventory and rooms
+VIP {0} for {1} days and more, with any pack
+VIP guest
+Gift it
+Go

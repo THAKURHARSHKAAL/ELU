@@ -3,6 +3,7 @@ import { all, one, run, tx, AppError } from '../db.js';
 import { economy } from '../config.js';
 import { move, spendInGame } from '../wallet.js';
 import { progress } from '../pass.js';
+import { bump } from '../tasks.js';
 import { getUser, publicUser } from '../auth.js';
 import * as ludo from './ludo.js';
 import * as domino from './domino.js';
@@ -116,7 +117,7 @@ export function createGames(io) {
       run("UPDATE games SET status = 'done' WHERE id = ?", t.id);
     });
     t.result = { winners, share };
-    for (const p of t.players) if (!p.bot && !p.left) progress(p.id, 'game');
+    for (const p of t.players) if (!p.bot && !p.left) { progress(p.id, 'game'); bump(p.id, t.type); }
     setTimeout(() => tables.delete(t.id), 60_000).unref();
     lobbyChanged();
   }

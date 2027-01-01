@@ -3,7 +3,7 @@
 // The ELU team's own panel, apart from the app. Its own file in the build: VITE_PANEL=0 leaves it out completely.
 import { useEffect, useState } from 'react';
 import { NavLink, Navigate, Route, Routes, useLocation, useNavigate, useParams } from 'react-router-dom';
-import { Building2, ArrowLeft, Banknote, Flag, Gauge, House, ImagePlus, LogOut, MessageSquareText, Package, Plus, Search, Users } from 'lucide-react';
+import { Building2, ArrowLeft, Banknote, Flag, Gauge, House, ImagePlus, LifeBuoy, LogOut, MessageSquareText, Package, Plus, Search, Users } from 'lucide-react';
 import { api, post } from '../api.js';
 import { useApp } from '../store.jsx';
 import { photoUrl } from '../photo.js';
@@ -13,9 +13,9 @@ import { Amount, Avatar, Empty, Go, Loaded, Name, ago, day, fmt, money, useLoad 
 import { Preview, StoreLooks } from '../looks.jsx';
 import './panel.css';
 
-const NAV = [['', 'Overview', Gauge], ['people', 'People', Users], ['inventory', 'Inventory', Package], ['rooms', 'Rooms', House], ['posts', 'Posts', MessageSquareText], ['reports', 'Reports', Flag], ['payouts', 'Payouts', Banknote], ['agencies', 'Agencies', Building2]];
+const NAV = [['', 'Overview', Gauge], ['people', 'People', Users], ['inventory', 'Inventory', Package], ['rooms', 'Rooms', House], ['posts', 'Posts', MessageSquareText], ['reports', 'Reports', Flag], ['feedback', 'Feedback', LifeBuoy], ['payouts', 'Payouts', Banknote], ['agencies', 'Agencies', Building2]];
 const lasts = (d) => (d ? `${d} days` : 'For good');
-const KINDS = { frame: 'Frames', entry: 'Entries', bubble: 'Chat bubbles', theme: 'Room themes', wall: 'Wallpapers', seat: 'Seats' };
+const KINDS = { frame: 'Frames', entry: 'Entries', bubble: 'Chat bubbles', theme: 'Room themes', wall: 'Wallpapers', seat: 'Seats', ring: 'Mic rings', page: 'Profile pages', card: 'CP cards', box: 'Box skins', emoji: 'Emojis', set: 'Sets', id: 'Special IDs', plate: 'Name plates' };
 const Pics = ({ list }) => (list?.length ? <div className="p-media">{list.map((m) => (m.kind === 'video' ? <video key={m.id} src={`${mediaUrl(m.id)}#t=0.1`} controls playsInline preload="metadata" /> : <a key={m.id} href={mediaUrl(m.id)} target="_blank" rel="noreferrer"><img src={mediaUrl(m.id)} alt="" /></a>))}</div> : null);
 
 export default function Panel() {
@@ -32,12 +32,18 @@ export default function Panel() {
       <main>
         <Routes>
           <Route index element={<Overview />} /><Route path="people" element={<People />} /><Route path="people/:id" element={<Person />} /><Route path="inventory" element={<Inventory />} />
-          <Route path="rooms" element={<Rooms />} /><Route path="posts" element={<Posts />} /><Route path="reports" element={<Reports />} /><Route path="payouts" element={<Payouts />} /><Route path="agencies" element={<Agencies />} />
+          <Route path="rooms" element={<Rooms />} /><Route path="posts" element={<Posts />} /><Route path="reports" element={<Reports />} /><Route path="payouts" element={<Payouts />} /><Route path="agencies" element={<Agencies />} /><Route path="feedback" element={<FeedbackBox />} />
           <Route path="*" element={<Navigate to="/panel" replace />} />
         </Routes>
       </main>
     </div>
   );
+}
+/** What people wrote under Help and feedback. An answer arrives in their notifications. */
+function FeedbackBox() {
+  const load = useLoad('/admin/feedback'), { say } = useApp(), [text, setText] = useState({});
+  return <><h1>Feedback</h1><Loaded load={load}>{(l) => l.length ? l.map((x) => <section className="p-card" key={x.id}><Who user={x.user} sub={`${x.reason}, ${ago(x.at)}`}><span className="p-marks"><i>{x.status === 'open' ? 'open' : 'done'}</i></span></Who><blockquote>{x.text}</blockquote><Pics list={x.media} />
+    {x.reply && <p>You answered: {x.reply}</p>}{x.status === 'open' && <><label>Answer (optional)<textarea rows="2" maxLength="300" value={text[x.id] || ''} onChange={(e) => setText({ ...text, [x.id]: e.target.value })} /></label><Go onClick={async () => { await post(`/admin/feedback/${x.id}`, { reply: text[x.id] || '' }); await load.reload(); say(text[x.id]?.trim() ? 'Answer sent' : 'Closed'); }}>{text[x.id]?.trim() ? 'Send answer' : 'Close without answer'}</Go></>}</section>) : <Empty title="No feedback yet"><p>It shows up here when people write to you.</p></Empty>}</Loaded></>;
 }
 const Who = ({ user, sub, children }) => <div className="p-row"><NavLink to={`/panel/people/${user.id}`} className="row-main"><Avatar user={user} size={42} /><span><Name user={{ ...user, family: null }} /><small>{sub ?? user.eluId}</small></span></NavLink>{children}</div>;
 const Log = ({ list }) => (list.length ? <ul className="p-log">{list.map((l) => <li key={l.id}><span>{l.action}</span><small>{l.name}, {ago(l.at)}</small></li>)}</ul> : <p className="muted">Nothing yet.</p>);
@@ -84,7 +90,7 @@ function Vip({ u, save }) {
   return <section className="p-card"><h2>VIP, badge and pass</h2>
     <div className="p-list">{u.vipUntils.map((t, i) => t > now && <div className="p-row" key={i}><span className="grow"><b>VIP {i + 1}</b><small>{u.vip > i + 1 ? 'Waits, then runs to' : 'Active until'} {day(t)}</small></span><Go className="btn small ghost" onClick={async () => { if (confirm(`Remove VIP ${i + 1} from ${u.name}?`)) await save({ vip: { level: i + 1, days: 0 } }, 'VIP removed'); }}>Remove</Go></div>)}
       {!u.vip && <p className="muted">Not a VIP member.</p>}</div>
-    <div className="p-form"><label>Level<select value={level} onChange={(e) => setLevel(Number(e.target.value))}>{[1, 2, 3].map((l) => <option key={l} value={l}>VIP {l}</option>)}</select></label><Days value={days} onChange={setDays} /><Go onClick={() => save({ vip: { level, days } }, `VIP ${level} added`)}>Give VIP</Go></div>
+    <div className="p-form"><label>Level<select value={level} onChange={(e) => setLevel(Number(e.target.value))}>{[1, 2, 3, 4, 5].map((l) => <option key={l} value={l}>VIP {l}</option>)}</select></label><Days value={days} onChange={setDays} /><Go onClick={() => save({ vip: { level, days } }, `VIP ${level} added`)}>Give VIP</Go></div>
     <div className="p-list"><div className="p-row"><span className="grow"><b>Verified badge</b><small>{u.verifyBlocked ? 'Blocked for this person' : u.verified ? `Until ${day(u.verifiedUntil)}` : 'Not active'}</small></span>{u.verified && <Go className="btn small ghost" onClick={() => save({ verifyDays: 0 }, 'Badge removed')}>Remove</Go>}<Go className="btn small ghost" onClick={() => save({ verifyBlocked: !u.verifyBlocked })}>{u.verifyBlocked ? 'Allow' : 'Block'}</Go></div></div>
     {!u.verifyBlocked && <div className="p-form"><Days label="Badge for" value={tick} onChange={setTick} /><Go className="btn ghost" onClick={() => save({ verifyDays: tick }, 'Badge added')}>Give badge</Go></div>}
     <div className="p-list"><div className="p-row"><span className="grow"><b>ELU Pass, {u.pass.season}</b><small>Level {u.pass.level} of {u.pass.levels}, {fmt(u.pass.points)} points{u.pass.hasPlus && ', has Plus'}</small></span>{!u.pass.hasPlus && <Go className="btn small ghost" onClick={() => save({ passPlus: true }, 'Pass Plus added')}>Give Plus</Go>}</div></div></section>;

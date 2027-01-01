@@ -2,6 +2,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 import { get, openSocket, session } from './api.js';
 import * as voice from './voice.js';
 import { play } from './sfx.js';
+import { keepAccount } from './accounts.js';
 import { EMOJIS } from '../../server/src/reactions.js';
 
 const QUIET = { state: 'off', speaking: new Set(), blocked: false, mic: false, deaf: false };
@@ -80,6 +81,7 @@ export function AppProvider({ children }) {
   const leaveRoom = useCallback(() => { emit('room:leave').catch(() => {}); cleared(); }, [emit, cleared]);
 
   const uid = me?.onboarded ? me.id : null;
+  useEffect(() => { keepAccount(me); }, [me?.id, me?.onboarded, me?.name, me?.avatar, me?.eluId]); // eslint-disable-line
   useEffect(() => {
     if (!uid) return;
     let s, gone = false;

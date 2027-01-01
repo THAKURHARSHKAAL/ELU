@@ -65,6 +65,7 @@ export function createFun({ io, chan, ctx, chat, system, push, getRoom, seatOf, 
       hit(`emoji:${u.id}`, 10, 10_000);
       const { id } = ctx(u.id), e = EMOJIS.find((x) => x.id === what);
       if (!e) throw new AppError('Pick an emoji');
+      if (e.pack && !owns(u, e.pack)) throw new AppError('This emoji comes with a pack from the store', 403);
       toRoom(id, 'room:emoji', { userId: u.id, name: u.name, id: e.id, result: e.results ? randomInt(e.results.length) : null, key: `${Date.now()}-${randomInt(1e6)}` });
     },
     'room:sound': (u, { id: what }) => {

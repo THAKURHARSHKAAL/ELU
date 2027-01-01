@@ -1,10 +1,10 @@
 // Agencies: open one, join one as a host, or see what you earn from agencies you brought to ELU.
 import { useState } from 'react';
-import { useSearchParams } from 'react-router-dom';
-import { Building2, Handshake, UserPlus } from 'lucide-react';
-import { post } from '../api.js';
+import { Link, useSearchParams } from 'react-router-dom';
+import { Building2, ChevronRight, ClipboardList, Handshake, Search, UserPlus } from 'lucide-react';
+import { get, post } from '../api.js';
 import { useApp } from '../store.jsx';
-import { Amount, Avatar, Empty, Go, Loaded, Name, Page, Sheet, Tabs, typedId, useLoad } from '../ui.jsx';
+import { Amount, Avatar, Empty, Go, Loaded, Name, Page, Sheet, Tabs, ago, typedId, useLoad } from '../ui.jsx';
 
 const Earned = ({ month, total }) => <dl className="facts"><div><dt>This month</dt><dd><Amount kind="beans" n={month} /></dd></div><div><dt>All time</dt><dd><Amount kind="beans" n={total} /></dd></div></dl>;
 const Ask = ({ title, text, label, button, send, onClose }) => { const [id, setId] = useState(''); return <Sheet title={title} onClose={onClose}><p>{text}</p><label>{label}<input inputMode="numeric" value={id} onChange={(e) => setId(typedId(e.target.value))} placeholder="12345678" /></label><Go disabled={id.length < 4} onClick={() => send(id)}>{button}</Go></Sheet>; };
@@ -25,8 +25,32 @@ export function Agency() {
           {d.bd.agencies.length ? <div className="list">{d.bd.agencies.map((a) => <div className="row" key={a.id}><span className="row-main"><Avatar user={a.owner} size={42} /><span><b translate="no">{a.name}</b><small>{a.status === 'waiting' ? 'Waiting for the ELU team' : a.status === 'open' ? `${a.hosts} hosts` : 'Closed'}</small></span></span><Amount kind="beans" n={a.month} /></div>)}</div> : <p className="muted center">Agencies you brought show up here.</p>}</>}</Loaded>
     {sheet === 'open' && <Open go={go} onClose={() => setSheet('')} />}
     {sheet === 'invite' && <Ask title="Invite a host" text="They get a notification and decide themselves." label="Their ELU ID" button="Send invitation" onClose={() => setSheet('')} send={(eluId) => go('invite', { eluId }, 'Invitation sent')()} />}
-    {sheet === 'ask' && <Ask title="Ask an agency" text="Ask the agency’s owner for their ELU ID." label="The owner’s ELU ID" button="Ask to join" onClose={() => setSheet('')} send={(code) => go('ask', { code }, 'Asked. They get to say yes')()} />}
+    {sheet === 'ask' && <FindAgency onClose={() => setSheet('')} send={(code) => go('ask', { code }, 'Asked. They get to say yes')()} />}
   </Page>;
+}
+/** Look an agency up by its owner's ID, see who they are, then ask. */
+function FindAgency({ onClose, send }) {
+  const [id, setId] = useState(''), [found, setFound] = useState(null), a = found?.agency;
+  return <Sheet title="Join an agency" onClose={onClose}><p>Ask the agency’s owner for their ELU ID.</p>
+    <div className="split"><input inputMode="numeric" value={id} onChange={(e) => { setId(typedId(e.target.value)); setFound(null); }} placeholder="12345678" aria-label="The owner’s ELU ID" /><Go disabled={id.length < 4} onClick={async () => setFound(await get(`/agency/find?id=${id}`))}><Search size={18} />Search</Go></div>
+    {found && (a ? <section className="agency-card"><b translate="no">{a.name}</b><span className="row-main"><Avatar user={a.owner} size={44} /><span><Name user={{ ...a.owner, family: null }} /><small>{a.hosts === 1 ? '1 host' : `${a.hosts} hosts`}</small></span></span><Go onClick={() => send(id)}>Ask to join</Go></section> : <p className="notice">No agency has this ID. Check the number.</p>)}
+    <p className="muted">The owner answers, usually within 24 hours. You can see it under Application record.</p></Sheet>;
+}
+const STATUS = { asked: 'You asked to join', invited: 'They invited you', host: 'You became a host', refused: 'They said no', declined: 'You said no', cancelled: 'You took it back', removed: 'They removed you', left: 'You left' };
+function Record({ onClose }) {
+  const load = useLoad('/agency/record');
+  return <Sheet title="Application record" onClose={onClose}><Loaded load={load}>{(l) => l.length ? <div className="list">{l.map((x) => <div className="row" key={x.id}><span className="row-main"><span><b translate="no">{x.name}</b><small>{STATUS[x.status]}</small></span></span><span className="meta">{ago(x.at)}</span></div>)}</div> : <Empty title="No applications yet"><p>When you ask an agency, it shows up here.</p></Empty>}</Loaded></Sheet>;
+}
+/** Everything about working with agencies, in one place. */
+export function Control() {
+  const load = useLoad('/agency'), { say } = useApp(), [sheet, setSheet] = useState(''), d = load.data, h = d?.host;
+  const Card = ({ icon: I, title, text, to, onClick }) => { const inner = <><i><I size={26} /></i><span><b>{title}</b><small>{text}</small></span><ChevronRight size={18} /></>; return to ? <Link className="ctl" to={to}>{inner}</Link> : <button className="ctl" onClick={onClick}>{inner}</button>; };
+  return <Page title="User control" back><div className="ctls">
+    {h ? <Card icon={UserPlus} title="Join an agency" text={h.state === 'host' ? `You’re a host of ${h.name}` : h.state === 'asked' ? 'Waiting for an answer' : `${h.name} invited you`} to="/agency?tab=host" /> : <Card icon={UserPlus} title="Join an agency" text="Become a host. You keep everything you earn" onClick={() => (d?.mine ? say('You have your own agency') : setSheet('find'))} />}
+    <Card icon={ClipboardList} title="Application record" text="Who you asked and what they said" onClick={() => setSheet('record')} />
+    <Card icon={Building2} title="My agency" text={d?.mine ? d.mine.name : 'Open one and bring hosts'} to="/agency" />
+    <Card icon={Handshake} title="BD" text="Bring agencies to ELU and earn" to="/agency?tab=bd" /></div>
+    {sheet === 'find' && <FindAgency onClose={() => setSheet('')} send={async (code) => { load.setData(await post('/agency/ask', { code })); setSheet(''); say('Asked. They get to say yes'); }} />}{sheet === 'record' && <Record onClose={() => setSheet('')} />}</Page>;
 }
 function Mine({ d, go, invite }) {
   const a = d.mine, asked = a.hosts.filter((h) => h.status === 'asked'), rest = a.hosts.filter((h) => h.status !== 'asked');

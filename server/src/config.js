@@ -73,6 +73,11 @@ export const economy = {
     { id: 'crown', name: 'Crown', icon: '👑', price: 2000 },
     { id: 'rocket', name: 'Rocket', icon: '🚀', price: 5000 },
   ],
+  // Free gifts, from tasks and boxes. They are never sold and bring no beans.
+  free: [{ id: 'candy', name: 'Candy', icon: '🍬' }, { id: 'balloon', name: 'Balloon', icon: '🎈' }, { id: 'clover', name: 'Lucky clover', icon: '🍀' }],
+  // What comes on top of someone's first purchase. Nothing here is left to chance.
+  first: { vipDays: 7, items: ['frame-star', 'entry-comet', 'ring-mint'], days: 7, gifts: { candy: 10, balloon: 5 } },
+  newcomer: { vipDays: 7, item: 'frame-petal', days: 7 }, // for using a friend's invitation code
   store: STORE,
   maxGiftQty: 999, // the most of one gift in one go
   // Diamonds in games buy more play and fun only. Diamonds are paid for, so they can never be staked or won: that would make it a money game, which Indian law bans.

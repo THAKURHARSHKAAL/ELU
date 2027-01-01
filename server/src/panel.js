@@ -3,7 +3,7 @@ import { all, one, run, tx, AppError } from './db.js';
 import { itemOf, STORE } from './catalog.js';
 import { getUser, publicUser } from './auth.js';
 import { cleanId } from './ids.js';
-import { addVip, give, ownedItems, owns, removeVip, take, vipLevel, vipUntils, worn } from './items.js';
+import { addVip, give, idOwner, ownedItems, owns, realId, removeVip, take, VIP_END, VIP_MAX, vipLevel, vipUntils, WEAR, worn } from './items.js';
 import { grantPass, passOf } from './pass.js';
 import { economy } from './config.js';
 import { addItem, removeAdded } from './added.js';
@@ -21,12 +21,12 @@ export const row = (u) => ({
 });
 
 const FILTERS = {
-  all: '1', vip: 'MAX(vip_until, vip2_until, vip3_until) > now', verified: 'verified_until > now', sellers: "role = 'seller'", banned: 'banned = 1', new: 'created_at > now - 604800000',
+  all: '1', vip: `${VIP_END} > now`, verified: 'verified_until > now', sellers: "role = 'seller'", banned: 'banned = 1', new: 'created_at > now - 604800000',
 };
 const PAGE = 30;
 export function findUsers({ q = '', filter = 'all', before = 0 }) {
   if (!FILTERS[filter]) throw new AppError('Unknown filter');
-  const words = q.trim(), id = cleanId(words);
+  const words = q.trim(), id = realId(cleanId(words));
   const list = all(`WITH p (words, eid, nick, part, before, now) AS (VALUES (?,?,?,?,?,?)) SELECT users.* FROM users, p WHERE deleted = 0 AND ${FILTERS[filter]}
     AND (words = '' OR hash_id = eid OR elu_id = eid OR handle = nick OR name LIKE part ESCAPE '\\') AND (before = 0 OR id < before) ORDER BY id DESC LIMIT ${PAGE + 1}`,
   words, id, words.replace(/^@/, '').toLowerCase(), `%${words.replace(/[\\%_]/g, '\\$&')}%`, before, Date.now());
@@ -69,6 +69,7 @@ export function grant(u, b) {
   if (b.give) {
     const item = itemOf(b.give.id);
     if (!item || ['vip', 'verified'].includes(item.kind)) throw new AppError('Unknown item');
+    if (item.kind === 'id' && idOwner(item.id) && idOwner(item.id).id !== u.id) throw new AppError('Someone else has this ID now');
     if (ownedItems(u.id).some((x) => x.id === item.id && !x.until)) throw new AppError('They already have this for good');
     give(u.id, item.id, b.give.days);
     done.push(`Gave ${item.name} (${b.give.days ? `${b.give.days} days` : 'for good'}) to`);
@@ -80,7 +81,7 @@ export function grant(u, b) {
   if (b.passPlus) { grantPass(u.id); done.push('Gave Pass Plus to'); }
   // Nobody keeps wearing something they no longer have.
   const now = getUser(u.id);
-  for (const k of ['frame', 'entry', 'bubble']) if (now[k] && !owns(now, now[k])) run(`UPDATE users SET ${k} = NULL WHERE id = ?`, u.id);
+  for (const k of Object.values(WEAR)) if (now[k] && !owns(now, now[k])) run(`UPDATE users SET ${k} = NULL WHERE id = ?`, u.id);
   return done;
 }
 
@@ -110,8 +111,8 @@ export function addToStore(userId, b) { const item = addItem(userId, b); START.s
 export function removeFromStore(id) { const item = removeAdded(id); START.delete(id); return item; }
 export function inventory() {
   const now = Date.now(), owners = Object.fromEntries(all('SELECT item_id AS id, COUNT(*) AS n FROM owned_items WHERE until = 0 OR until > ? GROUP BY item_id', now).map((x) => [x.id, x.n]));
-  const levels = [0, 0, 0, 0];
-  for (const u of all('SELECT vip_until, vip2_until, vip3_until FROM users WHERE deleted = 0 AND MAX(vip_until, vip2_until, vip3_until) > ?', now)) levels[vipLevel(u, now)]++;
+  const levels = Array(VIP_MAX + 1).fill(0);
+  for (const u of all(`SELECT * FROM users WHERE deleted = 0 AND ${VIP_END} > ?`, now)) levels[vipLevel(u, now)]++;
   const given = Object.fromEntries(all("SELECT gift AS id, SUM(qty) AS n FROM gifts WHERE gift != '' GROUP BY gift").map((x) => [x.id, x.n]));
   return [...STORE.map((x) => ({
     ...x, sold: !!START.get(x.id), start: START.get(x.id) || null,
