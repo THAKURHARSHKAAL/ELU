@@ -22,7 +22,7 @@ export function Arcade({ type }) {
   useEffect(() => { if (!playing) return; setNight(true); return () => setNight(false); }, [playing]);
   const extra = config.economy.boosts[type], boost = async (id) => { const r = await post('/arcade/boost', { id }); setMe(r.me); return r.boosts; };
   const start = async (heart) => {
-    if (heart === true && me.diamonds < extra.price) throw new Error('Not enough diamonds');
+    if (heart === true && me.coins < extra.price) throw new Error('Not enough coins');
     setEnd(null); setFailed(null);
     const r = await post('/arcade/start', { type });
     setRun({ ...r, boosts: heart === true ? await boost(r.id) : 0 });
@@ -45,11 +45,11 @@ export function Arcade({ type }) {
   );
   return (
     <Page title={g.name} back actions={<Amount kind="coins" n={me.coins} />}>
-      <section className="solo-hero juicy"><Cover id={type} /><Go className="btn play-btn" onClick={() => start()}>Play</Go>{type === 'slash' && <Go className="btn extra-btn" onClick={() => start(true)}><Heart size={18} fill="currentColor" />Play with 4 hearts <Amount kind="diamonds" n={extra.price} /></Go>}{board.data?.best > 0 && <small><Trophy size={14} /> Your best {fmt(board.data.best)}</small>}</section>
+      <section className="solo-hero juicy"><Cover id={type} /><Go className="btn play-btn" onClick={() => start()}>Play</Go>{type === 'slash' && <Go className="btn extra-btn" onClick={() => start(true)}><Heart size={18} fill="currentColor" />Play with 4 hearts <Amount kind="coins" n={extra.price} /></Go>}{board.data?.best > 0 && <small><Trophy size={14} /> Your best {fmt(board.data.best)}</small>}</section>
       <ol className="how">{g.how.map((x, i) => <li key={x}><b>{i + 1}</b>{x}</li>)}</ol>
       <h2>Best of the last 7 days</h2>
       <Loaded load={board}>{(d) => <>{d.top.length ? <ol className="ranks">{d.top.map((x, i) => <li key={x.user.id}><span className={`rank r${i + 1}`}>{i + 1}</span><button className="row row-main" onClick={() => nav(`/u/${x.user.id}`)}><Avatar user={x.user} /><span><Name user={{ ...x.user, family: null }} /></span><b className="score">{fmt(x.score)}</b></button></li>)}</ol> : <p className="muted">No scores yet. Yours could be first.</p>}
-        <p className="muted">Solo games are free and pay up to {d.daily} coins a day ({d.today} so far today).</p><p className="muted">Diamonds only buy more play. You can’t win diamonds, and extras don’t earn more coins.</p></>}</Loaded>
+        <p className="muted">Solo games are free and pay up to {d.daily} coins a day ({d.today} so far today).</p><p className="muted">Coins are free. Extra hearts and moves don’t earn more coins.</p></>}</Loaded>
     </Page>
   );
 }

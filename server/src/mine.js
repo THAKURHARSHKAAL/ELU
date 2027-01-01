@@ -6,6 +6,7 @@ import { getUser, publicUser, userByEluId } from './auth.js';
 import { addVip, bagOf, give, takenIds } from './items.js';
 import { levelAt, levelOf, SVIP, svipOf } from './ranks.js';
 import { badgesOf, wearBadges } from './badges.js';
+import { span } from './periods.js';
 import { bump, claimTask, LUCKY_FIRST, openBox, tasksOf } from './tasks.js';
 import { hiddenFrom } from './discover.js';
 import { move } from './wallet.js';
@@ -22,6 +23,7 @@ const KEEP_VISITS = 200;
 /** Someone opened a profile. */
 export function visited(ownerId, u) {
   if (ownerId === u.id) { bump(u.id, 'page'); return; }
+  bump(u.id, 'look');
   if (u.incognito || hiddenFrom(ownerId).has(u.id)) return;
   run('INSERT INTO visits (owner_id, user_id, at) VALUES (?,?,?) ON CONFLICT (owner_id, user_id) DO UPDATE SET n = n + 1, at = excluded.at', ownerId, u.id, Date.now());
 }
@@ -58,8 +60,8 @@ export function mineRoutes(r, { notify, me }) {
     top: all('SELECT * FROM users WHERE recharged >= ? AND hide_svip = 0 AND deleted = 0 AND banned = 0 ORDER BY recharged DESC LIMIT 30', SVIP[0]).map((x) => publicUser(x)) }); });
   r.get('/mine/badges', (req, res) => res.json({ list: badgesOf(now(req)), worn: JSON.parse(req.user.badges) }));
   r.post('/mine/badges', (req, res) => { wearBadges(now(req), check({ ids: z.array(z.string().max(30)).max(10) }, req.body).ids); res.json(me(req.user.id)); });
-  r.get('/mine/tasks', (req, res) => res.json({ tasks: tasksOf(now(req)), first: LUCKY_FIRST }));
-  r.post('/mine/tasks', (req, res) => { claimTask(now(req), check({ id: z.string().max(20) }, req.body).id); res.json({ tasks: tasksOf(now(req)), first: LUCKY_FIRST, me: me(req.user.id) }); });
+  r.get('/mine/tasks', (req, res) => res.json({ tasks: tasksOf(now(req)), first: LUCKY_FIRST, ends: span('day')[1] }));
+  r.post('/mine/tasks', (req, res) => { claimTask(now(req), check({ id: z.string().max(20) }, req.body).id); res.json({ tasks: tasksOf(now(req)), first: LUCKY_FIRST, ends: span('day')[1], me: me(req.user.id) }); });
   r.post('/mine/box', (req, res) => { const got = openBox(req.user.id); res.json({ got, me: me(req.user.id) }); });
   r.get('/store/ids', (req, res) => res.json(takenIds()));
   r.post('/mine/settings', (req, res) => {

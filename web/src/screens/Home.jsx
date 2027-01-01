@@ -1,11 +1,11 @@
+import { RoomIcon } from '../roomicon.jsx';
 import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
-import { Bell, DoorOpen, Flame, Lock, MessagesSquare, Play, Plus, Search, Users } from 'lucide-react';
+import { Bell, DoorOpen, Flame, Lock, MessagesSquare, Plus, Search, Users } from 'lucide-react';
 import { post } from '../api.js';
 import { useApp } from '../store.jsx';
 import { Amount, Avatar, Empty, Face, Go, Loaded, Page, Sheet, Tick, ago, nameColor, useLoad } from '../ui.jsx';
 import { photoUrl } from '../photo.js';
-import { mediaUrl } from '../media.js';
 import { GiftGrid, GiftIcon } from '../gifts.jsx';
 import { COUNTRIES, flag } from '../countries.js';
 import { CAT, CreateRoom } from './CreateRoom.jsx';
@@ -17,7 +17,7 @@ import { Framed, Night, newYear } from '../party.jsx';
 const short = (n) => new Intl.NumberFormat('en', { notation: 'compact', maximumFractionDigits: 1 }).format(n);
 const Heat = ({ n }) => <em className="hot" aria-label={`Heat ${n}`}><Flame size={14} fill="currentColor" />{short(n)}</em>;
 /** The icon shows until the photo arrives, and stays if it never does. */
-const Cover = ({ r }) => <><i>{r.emoji}</i>{r.photo && <img src={photoUrl(r.photo)} alt="" loading="lazy" onError={(e) => e.currentTarget.remove()} />}</>;
+const Cover = ({ r }) => <><i><RoomIcon e={r.emoji} /></i>{r.photo && <img src={photoUrl(r.photo)} alt="" loading="lazy" onError={(e) => e.currentTarget.remove()} />}</>;
 
 /** One room as a row, for lists and search. */
 export const RoomRow = ({ r, go }) => (
@@ -114,17 +114,18 @@ function All({ around, create, gifts }) {
   const [sort, setSort] = useState('hot'), [cat, setCat] = useState(''), [country, setCountry] = useState('');
   const load = useLoad(`/rooms?${new URLSearchParams({ sort, ...(cat && { category: cat }), ...(country && { country }) })}`);
   usePoll(load);
-  const { friends = [], countries = [], top = [], families = [], couple, moments = [] } = around.data || {}, star = top[0], ranked = !cat && !country && sort !== 'new', list = useRef(null);
+  const { friends = [], countries = [], top = [], families = [], couple } = around.data || {}, star = top[0], ranked = !cat && !country && sort !== 'new', list = useRef(null);
   useEffect(() => { if (around.data) keepStar(star?.user); }, [around.data, star]);
   return <>
     <Hello onGifts={gifts} onKaraoke={() => { setCat('karaoke'); list.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }); }} />
     <Slides>
       {year > 0 && <button key="ny" className="slide s-year" onClick={create}><span className="sparks" aria-hidden="true"><i /><i /><i /></span><span><b>Hello, {year}!</b><small>Start a New Year party room</small><span className="btn small">Open a room</span></span><i><img className="slide-man" src="/c/jay-full.webp" alt="" draggable="false" /></i></button>}
       {star && <Link key="star" className="slide s-star" to={`/u/${star.user.id}`}><span><b>Star of the week</b><small translate="no">{star.user.name}</small><span className="btn small">See profile</span></span><i><Avatar user={star.user} size={104} live /></i></Link>}
-      <div key="coins" className="slide s-coins"><span><b>{me.dailyReady ? 'Your daily coins are ready' : 'Coins claimed today'}</b><small>{me.dailyReady ? 'Free coins for games, every day' : 'Come back tomorrow for more'}</small>
-        {me.dailyReady ? <Go className="btn small" onClick={async () => { await post('/me/daily'); await refreshMe(); say('Coins added'); }}>Claim</Go> : <Link className="btn small" to="/games">Play now</Link>}</span><i>🪙</i></div>
+      <div key="coins" className="slide s-coins"><span><b>{me.dailyReady ? 'Your daily coins are ready' : 'Coins claimed today'}</b><small>{me.dailyReady ? `${me.dailyCoins} free coins for games today` : 'Come back tomorrow for more'}</small>
+        {me.dailyReady ? <Go className="btn small" onClick={async () => { await post('/me/daily'); await refreshMe(); say('Coins added'); }}>Claim</Go> : <Link className="btn small" to="/games">Play now</Link>}</span><i><img className="slide-art" src="/art/i_coins.webp" alt="" draggable="false" /></i></div>
+      <Link key="tasks" className="slide s-tasks" to="/tasks"><span><b>New tasks today</b><small>They change every day. Free coins and gifts</small><span className="btn small">See tasks</span></span><i><img className="slide-art" src="/art/i_tasks.webp" alt="" draggable="false" /></i></Link>
       <button key="gifts" className="slide s-gifts" onClick={gifts}><span><b>New 3D gifts</b><small>Roses, cars, castles and a rocket</small><span className="btn small">See gifts</span></span><i><GiftIcon gift="rocket" size={124} /></i></button>
-      <Link key="play" className="slide s-play" to="/games"><span><b>Ludo with friends</b><small>Carrom, pool and more, or practise with bots</small><span className="btn small">Open games</span></span><i>🎲</i></Link>
+      <Link key="play" className="slide s-play" to="/games"><span><b>Ludo with friends</b><small>Carrom, pool and more, or practise with bots</small><span className="btn small">Open games</span></span><i><img className="slide-art" src="/art/i_dice.webp" alt="" draggable="false" /></i></Link>
       <Link key="tick" className="slide s-tick" to="/verified"><span><b>{me.verified ? 'You’re verified' : 'Get the blue badge'}</b><small>With two exclusive avatars</small><span className="btn small">See more</span></span><i><img className="slide-man" src="/c/nova-full.webp" alt="" draggable="false" /></i></Link>
     </Slides>
     <nav className="trio" aria-label="Rankings">
@@ -134,9 +135,6 @@ function All({ around, create, gifts }) {
     </nav>
     {friends.length > 0 && <section><h2>Friends in rooms</h2><div className="friends">{friends.map((f) => (
       <button key={f.user.id} onClick={() => nav(`/room/${f.roomId}`)} aria-label={`Join ${f.user.name} in ${f.title}`}><Avatar user={f.user} size={58} live /><b translate="no">{f.user.name}</b><small translate="no">{f.title}</small></button>))}</div></section>}
-    {moments.length > 0 && <section><div className="split"><h2>Fresh moments</h2><Link className="strong" to="/moments">See all</Link></div><div className="fresh">{moments.map((m) => <Link key={m.id} to="/moments" aria-label={`${m.user.name}’s moment`}>
-      {m.media[0].kind === 'video' ? <><video src={`${mediaUrl(m.media[0].id)}#t=0.1`} muted playsInline preload="auto" /><i><Play size={20} fill="currentColor" /></i></> : <img src={mediaUrl(m.media[0].id)} alt="" loading="lazy" />}
-      <span><Avatar user={m.user} size={26} /><b translate="no">{m.user.name}</b></span></Link>)}</div></section>}
     <div className="big-tabs" ref={list}>{SORTS.map(([id, l]) => <button key={id} aria-pressed={sort === id} onClick={() => setSort(id)}>{id === 'hot' && <Flame size={20} fill="currentColor" />}{l}</button>)}</div>
     <div className="chips">
       <select className="country" value={country} onChange={(e) => setCountry(e.target.value)} aria-label="Country"><option value="">🌍 All countries</option>{[...new Set([country, ...countries])].filter(Boolean).map((c) => <option key={c} value={c}>{flag(c)} {c}</option>)}</select>

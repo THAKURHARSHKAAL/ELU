@@ -1,4 +1,5 @@
 // About the room: what it is, who belongs to it, and its events. And the card of one person.
+import { RoomIcon } from '../roomicon.jsx';
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { AtSign, Copy, Flag, Heart, Pencil, Search, Share2, ShieldCheck } from 'lucide-react';
@@ -15,7 +16,7 @@ export function InfoSheet({ r, tab: first, host, boss, onUser, onShare, onEdit, 
   const { say } = useApp(), [tab, setTab] = useState(first === true ? 'info' : first === 'admins' ? 'members' : first), owner = r.members.find((m) => m.id === r.hostId);
   return <Sheet title={r.title} onClose={onClose}>
     <div className="big-tabs">{[['info', 'Info'], ['here', 'Here now'], ['members', 'Members'], ['events', 'Events']].map(([id, l]) => <button key={id} aria-pressed={tab === id} onClick={() => setTab(id)}>{l}</button>)}</div>
-    {tab === 'info' && <><div className="about"><span className={`thumb cat-${r.category}`}><i>{r.emoji}</i>{r.photo && <img src={photoUrl(r.photo)} alt="" />}</span><span><b translate="no">{r.title}</b><small>{CAT[r.category]}{r.country && <> {flag(r.country)} <span>{r.country}</span></>}</small><button className="pill" onClick={() => navigator.clipboard.writeText(r.code).then(() => say('Room ID copied'), () => {})}>ID {r.code}<Copy size={13} /></button></span></div>
+    {tab === 'info' && <><div className="about"><span className={`thumb cat-${r.category}`}><i><RoomIcon e={r.emoji} /></i>{r.photo && <img src={photoUrl(r.photo)} alt="" />}</span><span><b translate="no">{r.title}</b><small>{CAT[r.category]}{r.country && <> {flag(r.country)} <span>{r.country}</span></>}</small><button className="pill" onClick={() => navigator.clipboard.writeText(r.code).then(() => say('Room ID copied'), () => {})}>ID {r.code}<Copy size={13} /></button></span></div>
       <dl className="facts"><div><dt>Level</dt><dd>{r.level}</dd></div><div><dt>Heat</dt><dd>{fmt(r.heat)}</dd></div><div><dt>Here now</dt><dd>{r.members.length}</dd></div></dl>
       {owner && <button className="row row-main" onClick={() => onUser(owner.id)}><Avatar user={owner} size={42} /><span><Name user={owner} /><small>Host</small></span></button>}
       <div className="rules-card"><b>Room rules</b>{host && <button className="icon" aria-label="Edit" onClick={onEdit}><Pencil size={17} /></button>}<p translate={r.rules ? 'no' : undefined} dir="auto">{r.rules || 'No rules yet.'}</p></div>

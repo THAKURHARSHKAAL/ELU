@@ -30,8 +30,13 @@ if (config.razorpay.keyId && !(config.razorpay.keySecret && config.razorpay.webh
   throw new Error('RAZORPAY_KEY_SECRET and RAZORPAY_WEBHOOK_SECRET are required when RAZORPAY_KEY_ID is set');
 }
 
+/** What the app shop and payment company ask to see on the contact page. */
+export const contact = { email: env.CONTACT_EMAIL || '', name: env.COMPANY_NAME || '', address: env.COMPANY_ADDRESS || '' };
+
 /** The calendar day in India, used for the daily reward. */
 export const today = () => new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' });
+/** Free coins for a day. They change with the day of the week. */
+export const coinsFor = (day = today()) => economy.dailyCoins[new Date(`${day}T00:00:00Z`).getUTCDay()];
 
 export const PROFESSIONS = ['Singer', 'Musician', 'Actor', 'Dancer', 'Artist', 'Photographer', 'Comedian', 'Content creator', 'Voice host', 'DJ', 'Gamer', 'Writer', 'Model', 'Teacher', 'Student',
   'Engineer', 'Doctor', 'Designer', 'Chef', 'Fitness coach', 'Athlete', 'Entrepreneur', 'Business', 'Other'];
@@ -80,15 +85,15 @@ export const economy = {
   newcomer: { vipDays: 7, item: 'frame-petal', days: 7 }, // for using a friend's invitation code
   store: STORE,
   maxGiftQty: 999, // the most of one gift in one go
-  // Diamonds in games buy more play and fun only. Diamonds are paid for, so they can never be staked or won: that would make it a money game, which Indian law bans.
-  boosts: { match: { price: 10, max: 3 }, slash: { price: 10, max: 1 } },
-  throws: [{ id: 'clap', icon: '👏', name: 'Clap', price: 0 }, { id: 'rose', icon: '🌹', name: 'Rose', price: 2 }, { id: 'tomato', icon: '🍅', name: 'Tomato', price: 2 }, { id: 'water', icon: '💦', name: 'Splash', price: 5 }, { id: 'confetti', icon: '🎉', name: 'Confetti', price: 5 }],
+  // Games run on free coins alone: entry, extras, things to throw and prizes. Diamonds are paid for, so they stay out of games: staking them would make it a money game, which Indian law bans.
+  boosts: { match: { price: 50, max: 3 }, slash: { price: 50, max: 1 } },
+  throws: [{ id: 'clap', icon: '👏', name: 'Clap', price: 0 }, { id: 'rose', icon: '🌹', name: 'Rose', price: 10 }, { id: 'tomato', icon: '🍅', name: 'Tomato', price: 10 }, { id: 'water', icon: '💦', name: 'Splash', price: 20 }, { id: 'confetti', icon: '🎉', name: 'Confetti', price: 20 }],
   giftShare: 0.5, // beans the receiver earns per diamond spent
   beansPerDiamond: 2, // exchanging beans back to diamonds
   paisePerBean: 40, // cash value on withdrawal
   minWithdrawBeans: 2000,
   welcomeCoins: 1000,
-  dailyCoins: 300,
+  dailyCoins: [600, 300, 300, 350, 350, 400, 500], // Sunday to Saturday
   inviteCoins: 200, // for the new person and for whoever invited them
   familyCoins: 500, // to start a family
   arcadeDaily: 300, // the most coins solo games pay in a day

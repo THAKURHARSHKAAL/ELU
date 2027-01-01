@@ -1381,3 +1381,34 @@ Temps forts
 Ludo entre amis
 Ouvrir les jeux
 Avec deux avatars exclusifs
+# K
+Chargement…
+Écrivez 10 fois dans des salons
+Code pour {0}
+Les pièces sont gratuites. Les cœurs et coups en plus n’en rapportent pas davantage.
+Commentez un moment
+Terminez 2 jeux en solo
+Terminez 3 parties
+Terminez une partie de {0}
+Terminez-le pour {0} pièces en plus
+Suivez une nouvelle personne
+Jeu du jour
+Aimez 3 moments
+Aimez un moment
+De nouvelles tâches arrivent chaque minuit en Inde. Les récompenses sont gratuites et ne peuvent être ni vendues ni changées en argent.
+Nouvelles tâches dans
+Nouvelles tâches du jour
+Ouvrez 3 profils
+Dites bonjour dans un salon
+Restez 30 minutes sur un siège
+Compte de test. Il reste sur ce téléphone
+Version de test : aucun SMS n’est envoyé. Tapez 6 chiffres au choix.
+Version de test : aucun serveur n’est encore connecté, les comptes restent sur ce téléphone.
+Elles changent chaque jour. Pièces et cadeaux gratuits
+Cela marchera quand ELU aura son serveur
+Visitez 3 salons
+Visitez le profil de quelqu’un
+Gagnez une partie
+{0} pièces gratuites pour jouer aujourd’hui
+Prenez un siège dans un salon
+Récupérez vos pièces du jour

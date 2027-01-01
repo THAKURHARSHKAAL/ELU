@@ -1,5 +1,5 @@
 import { one, run, tx, AppError } from './db.js';
-import { economy, today } from './config.js';
+import { economy, today, coinsFor } from './config.js';
 import { svipOf } from './ranks.js';
 import { takeFromBag } from './items.js';
 
@@ -106,8 +106,8 @@ export const claimDaily = (userId) => tx(() => {
   const day = today();
   const r = run('UPDATE users SET last_daily = ? WHERE id = ? AND last_daily IS NOT ?', day, userId, day);
   if (!r.changes) throw new AppError('Already claimed today. Come back tomorrow');
-  return move(userId, 'coins', economy.dailyCoins, 'daily', 'Daily reward');
+  return move(userId, 'coins', coinsFor(day), 'daily', 'Daily reward');
 });
 
-/** Diamonds spent on fun inside a game. They never change what anyone can win. */
-export const spendInGame = (userId, diamonds, note) => move(userId, 'diamonds', -diamonds, 'game_extra', note);
+/** Free coins spent on extras inside a game. They never change what anyone can win. */
+export const spendInGame = (userId, coins, note) => move(userId, 'coins', -coins, 'game_extra', note);

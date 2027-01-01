@@ -1,4 +1,5 @@
 // The pages behind the Me tab: level, SVIP, badges, bag, tasks and visitors.
+import { Countdown } from '../party.jsx';
 import { useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { Check, Crown, Gem, Lock, Megaphone, Package, Palette, Sparkles, Star } from 'lucide-react';
@@ -97,11 +98,11 @@ export function Tasks() {
     {t.claimed ? <span className="state on"><Check size={16} />Done</span> : t.ready ? <Go className="btn small" data-sfx="none" onClick={async () => { const r = await post('/mine/tasks', { id: t.id }); load.setData(r); setMe(r.me); play('coin'); say('It’s yours'); }}>Claim</Go> : t.left === 0 ? <span className="state">All gone</span> : <button className="btn small ghost" onClick={() => nav(t.to)}>Go</button>}</div>;
   return <Page title="Tasks" back actions={<Link to="/bag?tab=boxes" className="strong">My bag</Link>}>
     <section className="task-hero"><img src="/art/chest_open.webp" alt="" /><span><b>Play, chat, collect</b><small>You have <Amount kind="coins" n={me.coins} size={15} /></small></span></section>
-    <Loaded load={load}>{({ tasks, first }) => <>
+    <Loaded load={load}>{({ tasks, first, ends }) => <>
       <h2>Today’s lucky star</h2><p className="muted">{`Only for the first ${first} people every day.`}</p><div className="list stars">{tasks.filter((t) => t.set === 'lucky').map(Row)}</div>
-      <h2>Daily tasks</h2><div className="list">{tasks.filter((t) => t.set === 'daily').map(Row)}</div>
+      <h2>Daily tasks</h2><p className="muted task-next"><span>New tasks in</span><Countdown to={ends} onEnd={() => setTimeout(load.reload, 1500)} /></p><div className="list">{tasks.filter((t) => t.set === 'daily').map(Row)}</div>
       <h2>Growth tasks</h2><div className="list">{tasks.filter((t) => t.set === 'growth').sort((a, b) => a.claimed - b.claimed).map(Row)}</div>
-      <p className="muted">Daily tasks start again at midnight in India. Rewards are free and can’t be sold or changed into money.</p></>}</Loaded></Page>;
+      <p className="muted">New daily tasks come every midnight in India. Rewards are free and can’t be sold or changed into money.</p></>}</Loaded></Page>;
 }
 
 // ---- Visitors ----

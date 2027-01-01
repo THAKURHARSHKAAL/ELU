@@ -4,14 +4,15 @@ import { createServer } from 'node:http';
 import { existsSync } from 'node:fs';
 import { Server } from 'socket.io';
 import { config } from './config.js';
-import { AppError } from './db.js';
+import { AppError, one } from './db.js';
+import { dailyBackup } from './backup.js';
+import { missing } from './ready.js';
 import { userFromToken } from './auth.js';
 import { createRooms } from './rooms.js';
 import { createGames } from './games/index.js';
 import { createRoutes } from './routes.js';
 import { razorpayWebhook } from './payments.js';
 import { connect } from './sockets.js';
-import { voiceEnabled } from './voice.js';
 
 const app = express();
 app.disable('x-powered-by');
@@ -22,7 +23,7 @@ const io = new Server(http, { cors: { origin: origins }, maxHttpBufferSize: 2e4 
 const rooms = createRooms(io), games = createGames(io);
 
 app.use((req, res, next) => {
-  res.set({ 'X-Content-Type-Options': 'nosniff', 'X-Frame-Options': 'DENY', 'Referrer-Policy': 'strict-origin-when-cross-origin' });
+  res.set({ 'X-Content-Type-Options': 'nosniff', 'X-Frame-Options': 'DENY', 'Referrer-Policy': 'strict-origin-when-cross-origin', ...(config.production && { 'Strict-Transport-Security': 'max-age=31536000' }) });
   const o = req.headers.origin;
   if (o && origins.some((x) => (x instanceof RegExp ? x.test(o) : x === o))) {
     res.set({ 'Access-Control-Allow-Origin': o, 'Access-Control-Allow-Headers': 'Authorization, Content-Type', 'Access-Control-Allow-Methods': 'GET, POST, PUT, DELETE', Vary: 'Origin' });
@@ -31,7 +32,7 @@ app.use((req, res, next) => {
   next();
 });
 app.post('/api/pay/razorpay-webhook', express.raw({ type: '*/*' }), razorpayWebhook);
-app.get('/api/health', (req, res) => res.json({ ok: true }));
+app.get('/api/health', (req, res) => res.json({ ok: one('SELECT 1 AS n').n === 1 }));
 app.use('/api/photos', express.json({ limit: '500kb' }));
 // Videos are big, so only people who are logged in may send them.
 app.use('/api/media', async (req, res, next) => { if (req.method === 'POST') await userFromToken((req.headers.authorization || '').replace(/^Bearer /, '')); next(); }, express.json({ limit: '17mb' }));
@@ -62,6 +63,7 @@ io.on('connection', (socket) => connect(socket, { io, rooms, games }));
 http.listen(config.port, () => {
   console.log(`ELU is running at ${config.publicUrl}`);
   if (config.devMode) console.log('Test mode: test login and free test purchases are ON. Set NODE_ENV=production to switch them off.');
-  if (!voiceEnabled) console.log('Voice is off: set LIVEKIT_URL, LIVEKIT_API_KEY and LIVEKIT_API_SECRET.');
+  for (const x of missing()) console.log(`Not ready: ${x}`);
+  if (config.production) dailyBackup();
 });
 for (const sig of ['SIGTERM', 'SIGINT']) process.on(sig, () => { io.close(); http.close(() => process.exit(0)); setTimeout(() => process.exit(0), 3000).unref(); });

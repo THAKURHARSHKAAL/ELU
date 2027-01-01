@@ -1381,3 +1381,34 @@ Sorotan
 Ludo bareng teman
 Buka game
 Dengan dua avatar eksklusif
+# K
+Memuat…
+Chat di ruang 10 kali
+Kode untuk {0}
+Koin gratis. Hati dan langkah tambahan tidak memberi koin lebih.
+Komentari sebuah momen
+Selesaikan 2 game solo
+Selesaikan 3 game
+Selesaikan satu game {0}
+Selesaikan dan dapat {0} koin ekstra
+Ikuti orang baru
+Game hari ini
+Sukai 3 momen
+Sukai sebuah momen
+Tugas baru datang setiap tengah malam di India. Hadiah gratis dan tidak bisa dijual atau ditukar uang.
+Tugas baru dalam
+Tugas baru hari ini
+Buka 3 profil
+Sapa di sebuah ruang
+Duduk di kursi selama 30 menit
+Akun uji. Tersimpan di ponsel ini
+Versi uji: tidak ada SMS. Ketik 6 angka apa saja.
+Versi uji: server belum terhubung, jadi akun tersimpan di ponsel ini.
+Berubah setiap hari. Koin dan hadiah gratis
+Berfungsi setelah ELU punya server
+Kunjungi 3 ruang
+Kunjungi profil seseorang
+Menangkan satu game
+{0} koin gratis untuk game hari ini
+Duduk di kursi sebuah ruang
+Ambil koin harianmu

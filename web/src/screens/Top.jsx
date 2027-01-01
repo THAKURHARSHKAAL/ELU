@@ -1,4 +1,5 @@
 // The leaderboards: rooms, gifters, receivers, diamonds bought, lucky boxes and games.
+import { RoomIcon } from '../roomicon.jsx';
 import { useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { ArrowLeft, CircleHelp } from 'lucide-react';
@@ -16,7 +17,7 @@ const BOARDS = [
 const PERIODS = [['day', 'Daily'], ['week', 'Weekly'], ['month', 'Monthly']];
 const at = (place) => <b className={`rank r${place}`}>{place}</b>;
 const Hidden = () => <span className="stars-out" aria-label="Hidden">*****</span>;
-const Cover = ({ room, size, place }) => <span className={`room-pic ${place ? `framed-card p${place}` : ''}`} style={{ '--s': `${size}px` }}><span className={`thumb cat-${room.category}`}><i>{room.emoji}</i>{room.photo && <img src={photoUrl(room.photo)} alt="" onError={(e) => e.currentTarget.remove()} />}</span>{place && <img className="edge" src={`/art/card${place}.webp`} alt="" draggable="false" />}</span>;
+const Cover = ({ room, size, place }) => <span className={`room-pic ${place ? `framed-card p${place}` : ''}`} style={{ '--s': `${size}px` }}><span className={`thumb cat-${room.category}`}><i><RoomIcon e={room.emoji} /></i>{room.photo && <img src={photoUrl(room.photo)} alt="" onError={(e) => e.currentTarget.remove()} />}</span>{place && <img className="edge" src={`/art/card${place}.webp`} alt="" draggable="false" />}</span>;
 const Flag = ({ c }) => (c ? <i className="flag" translate="no">{flag(c)}</i> : null);
 
 /** Gold in the middle, silver left and bronze right. */

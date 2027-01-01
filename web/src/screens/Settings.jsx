@@ -2,7 +2,7 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Crown, Brush, ChevronRight, Clock, Copy, Database, Eye, FileText, Info, ImagePlus, LifeBuoy, LogOut, Moon, Repeat2, Scale, Share2, ShieldCheck, ShieldX, Smartphone, Sun, Trash2, Wifi, X } from 'lucide-react';
-import { TEST_BUILD, api, choose, get, post, session } from '../api.js';
+import { api, get, post, session } from '../api.js';
 import { accounts, dropAccount } from '../accounts.js';
 import { signOut } from '../login.js';
 import { useApp } from '../store.jsx';
@@ -16,7 +16,7 @@ import { mediaUrl, uploadMedia } from '../media.js';
 import { KIND } from './Wallet.jsx';
 import { Toggle } from './Mine.jsx';
 
-export const VERSION = '1.6';
+export const VERSION = '1.7';
 const SWITCH = 'elu-room-switch';
 export const roomSwitch = () => localStorage.getItem(SWITCH) === '1';
 function Licences({ onClose }) {
@@ -79,7 +79,7 @@ export function Settings() {
         <Row icon={Database} label="Clear cache" extra={cache !== null && <small>{size(cache)}</small>} onClick={async () => { forget(me.id); keepStar(null); if (window.caches) for (const k of await caches.keys()) await caches.delete(k); setCache(await cacheSize()); say('Cache cleared'); }} />
         <Row icon={Wifi} label="Network check" onClick={() => setSheet('net')} /></div>
       <h2>About ELU</h2><div className="card-list"><Row icon={Info} label="About" extra={<small>{`Version ${VERSION}`}</small>} onClick={() => setSheet('about')} /><Row icon={LifeBuoy} label="Help and feedback" to="/feedback" /><Row icon={Eye} label="Privacy Policy" onClick={() => setSheet('privacy')} /><Row icon={Scale} label="Terms of Service" onClick={() => setSheet('terms')} /><Row icon={FileText} label="Open-source licences" onClick={() => setSheet('notes')} /></div>
-      <div className="stack"><Go className="btn ghost" onClick={out}><LogOut size={18} />Log out</Go>{TEST_BUILD && <button className="btn ghost" onClick={() => choose(null)}>Change demo or server</button>}
+      <div className="stack"><Go className="btn ghost" onClick={out}><LogOut size={18} />Log out</Go>
         <Go className="btn danger" onClick={async () => { if (confirm('Delete your account for good? Your profile, chats, moments, diamonds and beans will be lost.')) { await api('DELETE', '/me'); await out(); } }}><Trash2 size={18} />Delete account</Go></div>
       {sheet === 'blocked' && <Blocked onClose={close} />}{sheet === 'account' && <Account onClose={close} />}{sheet === 'net' && <Network onClose={close} />}{sheet === 'notes' && <Licences onClose={close} />}
       {sheet === 'switch' && <Switch onClose={close} add={() => { leave(); session.set(null); setMe(null); }} />}{['privacy', 'terms'].includes(sheet) && <Legal page={sheet} onClose={close} />}

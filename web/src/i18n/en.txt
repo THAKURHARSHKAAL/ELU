@@ -1381,3 +1381,34 @@ Highlights
 Ludo with friends
 Open games
 With two exclusive avatars
+# K
+Loading…
+Chat in rooms 10 times
+Code for {0}
+Coins are free. Extra hearts and moves don’t earn more coins.
+Comment on a moment
+Finish 2 solo games
+Finish 3 games
+Finish a game of {0}
+Finish it for {0} extra coins
+Follow someone new
+Game of the day
+Like 3 moments
+Like a moment
+New daily tasks come every midnight in India. Rewards are free and can’t be sold or changed into money.
+New tasks in
+New tasks today
+Open 3 profiles
+Say hi in a room
+Stay on a seat for 30 minutes
+Test account. It stays on this phone
+Test version: no SMS is sent. Type any 6 numbers.
+Test version: no server is connected yet, so accounts stay on this phone.
+They change every day. Free coins and gifts
+This works once ELU has its server
+Visit 3 rooms
+Visit someone’s profile
+Win a game
+{0} free coins for games today
+Take a seat in a room
+Claim your daily coins

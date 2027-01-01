@@ -1,3 +1,4 @@
+import { RoomIcon } from '../roomicon.jsx';
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { DoorOpen, Flag, Heart, ImagePlus, MessageCircle, Send, Share2, Lock, Play, Trash2, Users, Video, X } from 'lucide-react';
@@ -22,7 +23,7 @@ export function Media({ list }) {
     : <button key={m.id} onClick={() => setBig(m)} aria-label="Open photo"><img src={mediaUrl(m.id)} alt="" loading="lazy" /></button>))}</div>
     {big && <Big m={big} onClose={() => setBig(null)} />}</>;
 }
-export const RoomCard = ({ r }) => <span className="share-room"><span className={`thumb cat-${r.category}`}><i>{r.emoji}</i>{r.photo && <img src={photoUrl(r.photo)} alt="" />}</span><span><b>{r.locked && <Lock size={14} aria-label="Locked" />}<bdi>{r.title}</bdi></b><small><Users size={13} /> {r.count} here now</small></span></span>;
+export const RoomCard = ({ r }) => <span className="share-room"><span className={`thumb cat-${r.category}`}><i><RoomIcon e={r.emoji} /></i>{r.photo && <img src={photoUrl(r.photo)} alt="" />}</span><span><b>{r.locked && <Lock size={14} aria-label="Locked" />}<bdi>{r.title}</bdi></b><small><Users size={13} /> {r.count} here now</small></span></span>;
 
 export function Moment({ m, reload }) {
   const { me } = useApp(), [report, setReport] = useState(false), [talk, setTalk] = useState(false), [share, setShare] = useState(false);

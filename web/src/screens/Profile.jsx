@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
-import { Backpack, BadgeCheck, Bell, Briefcase, ChartNoAxesColumnIncreasing, ChevronRight, Copy, Crown, Ellipsis, Footprints, Gem, Heart, LifeBuoy, Link as LinkIcon, ListChecks, Medal, Search, Settings as Cog, Share2, Shield, ShoppingBag, Ticket, Trophy, UserCog, Users, Wallet as WalletIcon } from 'lucide-react';
+import { Backpack, BadgeCheck, Bell, Briefcase, ChartNoAxesColumnIncreasing, ChevronRight, Copy, Ellipsis, Footprints, Gem, Heart, LifeBuoy, Link as LinkIcon, ListChecks, Search, Settings as Cog, Share2, Shield, Ticket, Trophy, UserCog, Users } from 'lucide-react';
 import { PANEL, post } from '../api.js';
 import { useApp } from '../store.jsx';
 import { Amount, Avatar, Face, Go, Loaded, Medals, Name, Page, Plate, ReportSheet, Sheet, SvipMark, Tick, UserRow, VipMark, fmt, nameColor, useLoad } from '../ui.jsx';
@@ -48,7 +48,7 @@ function Insights() {
   const load = useLoad('/me/insights');
   return load.data && <section className="insights"><h2>Your last 7 days</h2><dl>{[['Gifts', load.data.gifts], ['Beans earned', load.data.beans], ['Posts', load.data.posts], ['Likes, all time', load.data.likes]].map(([k, v]) => <div key={k}><dd>{fmt(v)}</dd><dt>{k}</dt></div>)}</dl></section>;
 }
-const SHORTCUTS = [['/wallet', 'Wallet', WalletIcon], ['/badges', 'Badges', Medal], ['/store', 'Store', ShoppingBag], ['/vip', 'VIP', Crown]];
+const SHORTCUTS = [['/wallet', 'Wallet', '/art/i_wallet'], ['/badges', 'Badges', '/art/i_medal'], ['/store', 'Store', '/art/i_bag'], ['/vip', 'VIP', '/gifts/crown']];
 /** The Me tab. */
 export function Me() {
   const { me, say } = useApp(), load = useLoad(`/users/${me.id}`), [list, setList] = useState(''), c = load.data;
@@ -67,7 +67,7 @@ export function Me() {
       {PANEL && me.role === 'admin' && <Link className="p-door" to="/panel"><Shield size={24} /><span><b>Admin panel</b><small>Manage people, VIP, inventory and rooms</small></span><ChevronRight size={18} /></Link>}
       <div className="counts three">{[['friends', 'Friends'], ['following', 'Following'], ['followers', 'Followers']].map(([id, l]) => <button key={id} disabled={!c} onClick={() => setList(id)}><b>{c ? fmt(c[id]) : '–'}</b>{l}</button>)}</div>
       <Link className="member svip-door" to="/svip"><img src={`/art/svip${Math.max(1, me.mySvip)}.webp`} alt="" /><span><b>{me.mySvip ? `You’re SVIP ${me.mySvip}` : 'SVIP'}</b><small>Own frames, entries and a coloured name</small></span><span className="btn small">Enter</span></Link>
-      <nav className="shortcuts" aria-label="Shortcuts">{SHORTCUTS.map(([to, l, Icon]) => <Link key={to} to={to}><i><Icon size={24} /></i>{l}</Link>)}</nav>
+      <nav className="shortcuts" aria-label="Shortcuts">{SHORTCUTS.map(([to, l, pic]) => <Link key={to} to={to}><i className="art"><img src={`${pic}.webp`} alt="" draggable="false" /></i>{l}</Link>)}</nav>
       <div className="list menu me-menu">{first.map(Row)}</div><div className="list menu me-menu">{more.map(Row)}</div>
       {list && <Sheet title={{ friends: 'Friends', following: 'Following', followers: 'Followers' }[list]} onClose={() => setList('')}>{list === 'friends' && <p className="muted">Friends are people who follow each other.</p>}<People1 path={`/users/${me.id}/${list}`} /></Sheet>}
     </Page>

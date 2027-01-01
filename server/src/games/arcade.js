@@ -6,6 +6,7 @@ import { getUser, publicUser } from '../auth.js';
 import { hiddenFrom } from '../discover.js';
 import { move, spendInGame } from '../wallet.js';
 import { progress } from '../pass.js';
+import { bump } from '../tasks.js';
 import * as slash from './slash.js';
 import * as match from './match.js';
 
@@ -24,7 +25,7 @@ export function startArcade(userId, type) {
   run('INSERT INTO arcade (id, user_id, type, seed, created_at) VALUES (?,?,?,?,?)', id, userId, type, seed, Date.now());
   return { id, seed };
 }
-/** One more heart or five more moves, for this run only. Coins are still paid for the free part alone, so diamonds can't earn anything. */
+/** One more heart or five more moves, for this run only. Coins are still paid for the part played without extras. */
 export const boostArcade = (userId, id) => tx(() => {
   const g = one('SELECT * FROM arcade WHERE id = ? AND user_id = ? AND score IS NULL', id, userId), b = g && economy.boosts[g.type];
   if (!g) throw new AppError('This game is over', 404);
@@ -48,7 +49,7 @@ export function finishArcade(userId, id, moves) {
     if (n) move(userId, 'coins', n, 'arcade', { slash: 'Fruit Slash', match: 'Fruit Match' }[g.type]);
     return n;
   });
-  if (r.score >= 100) progress(userId, 'game');
+  if (r.score >= 100) { progress(userId, 'game'); bump(userId, g.type); bump(userId, 'solo'); }
   return { ...r, coins, record: r.score > before, best: Math.max(before, r.score), full: paidToday(userId) >= economy.arcadeDaily };
 }
 /** Everyone's best run in the last 7 days. */

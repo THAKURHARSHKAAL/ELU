@@ -1,7 +1,7 @@
-// The real ELU server code, running inside the phone with an in-memory database.
+// The real ELU server code, running inside the phone. The database is saved on the phone too.
 // One person only: no other phones, no voice sent anywhere, no real login or payments.
 import './shims.js';
-import { run as sql, one, all } from '../../../server/src/db.js';
+import { run as sql, one, all, db } from '../../../server/src/db.js';
 import { getUser, loginDev, userFromToken } from '../../../server/src/auth.js';
 import { move } from '../../../server/src/wallet.js';
 import { createRooms } from '../../../server/src/rooms.js';
@@ -9,15 +9,16 @@ import { createGames } from '../../../server/src/games/index.js';
 import { createRoutes } from '../../../server/src/routes.js';
 import { addMedia, useMedia } from '../../../server/src/media.js';
 import { keepLocal } from '../media.js';
+import { keepPhoto } from '../photo.js';
 import { connect } from '../../../server/src/sockets.js';
-import { bump } from '../../../server/src/tasks.js';
+import { bump, tasksFor } from '../../../server/src/tasks.js';
 import { putInBag } from '../../../server/src/items.js';
 import { closeWeeks } from '../../../server/src/social.js';
-import { WEEK, weekStart } from '../../../server/src/periods.js';
+import { WEEK, dayStart, weekStart } from '../../../server/src/periods.js';
 
 /** So you don't wait 15 minutes or 30 people in the demo. */
 function headStart(u) {
-  bump(u.id, 'mic', 14); bump(u.id, 'gift', 4); bump(u.id, 'talk', 3);
+  for (const t of tasksFor()) if (t.on && t.n > 1) bump(u.id, t.on, t.n - 1);
   putInBag(u.id, 'box', 2); putInBag(u.id, 'candy', 8); putInBag(u.id, 'clover', 3);
   for (const [i, f] of [friends[0], friends[3], friends[5], friends[1]].entries()) sql('INSERT OR REPLACE INTO visits (owner_id, user_id, n, at) VALUES (?,?,?,?)', u.id, f.id, 4 - i, Date.now() - (i * 50 + 3) * 6e4);
 }
@@ -61,6 +62,7 @@ export async function request(method, path, body, token) {
   // You also start with play diamonds, to try gifts and games.
   if (url.pathname === '/auth/dev') {
     const u = await userFromToken(out.token); sql("UPDATE users SET role = 'admin' WHERE id = ?", u.id);
+    if (!u.onboarded) sql("UPDATE users SET name = '' WHERE id = ?", u.id); // 'google' or a phone number isn't a name
     if (!one("SELECT 1 AS x FROM ledger WHERE user_id = ? AND note = 'Demo'", u.id)) { move(u.id, 'diamonds', 50000, 'admin', 'Demo'); headStart(u); if (out.user) out.user.diamonds = 50000; if (out.me) out.me.diamonds = 50000; }
   }
   const dm = method === 'POST' && /^\/chats\/(\d+)$/.exec(url.pathname);
@@ -88,18 +90,20 @@ export async function openSocket(token) {
 }
 
 // ---- Demo friends, so the app isn't empty ----
-const friends = [];
+const friends = [], again = !!one("SELECT 1 AS x FROM users WHERE auth_uid = 'dev:riya (demo)'"); // again: the phone kept everything from last time
 for (const [name, avatar, text, country] of [['Riya', 'c:ella', 'Chai and music tonight?', 'India'], ['Kabir', 'c:kabir', 'Who wants a Ludo match?', 'India'], ['Meera', 'c:meera', 'First day on ELU!', 'India'],
   ['Dewi', 'c:sana', 'Karaoke later?', 'Indonesia'], ['Omar', 'c:rayan', 'Good evening all', 'Egypt'], ['Lina', 'c:zoya', 'New here, say hi', 'Egypt'], ['Joao', 'c:malik', 'Dominoes, anyone?', 'Brazil'], ['Aarav', 'c:arjun', 'New voice room soon', 'India'], ['Sofia', 'c:claire', 'Hola from Madrid', 'Spain']]) {
   const { token } = await loginDev(`${name} (demo)`), { id } = await userFromToken(token);
+  friends.push({ id, socket: serverSocket(id, () => {}) });
+  if (again) continue;
   sql("UPDATE users SET onboarded = 1, avatar = ?, bio = 'Demo friend, not a real person', country = ? WHERE id = ?", avatar, country, id);
   sql('INSERT INTO moments (user_id, text, created_at) VALUES (?,?,?)', id, text, Date.now() - 36e5);
   move(id, 'diamonds', 1000, 'admin', 'Demo');
-  friends.push({ id, socket: serverSocket(id, () => {}) });
 }
+const MONTH = Date.now() + 30 * 864e5;
+if (!again) {
 sql("UPDATE users SET verified_until = ?, profession = 'Voice host', handle = 'omar.demo', cover = 'violet' WHERE id = ?", Date.now() + 30 * 864e5, friends[4].id);
 sql("UPDATE users SET profession = 'Dancer', handle = 'riya.demo', cover = 'sunset' WHERE id = ?", friends[0].id);
-const MONTH = Date.now() + 30 * 864e5;
 sql("UPDATE users SET vip2_until = ?, frame = 'frame-vip2', bubble = 'bubble-gold' WHERE id = ?", MONTH, friends[0].id);
 sql("UPDATE users SET vip3_until = ?, frame = 'frame-vip3', entry = 'entry-nova', bubble = 'bubble-gold' WHERE id = ?", MONTH, friends[5].id);
 for (const [i, item] of [[1, 'frame-ember'], [2, 'frame-petal'], [3, 'frame-wave'], [4, 'frame-star']]) { sql('INSERT INTO owned_items (user_id, item_id, until) VALUES (?,?,?)', friends[i].id, item, MONTH); sql('UPDATE users SET frame = ? WHERE id = ?', item, friends[i].id); }
@@ -108,22 +112,24 @@ for (const [i, a, b] of [[0, 420, 1310], [1, 780, 960], [2, 350, 1740], [3, 610,
 for (const [i, bought, sent, got, more] of [[0, 20000, 48000, 160000, "badges = '[\"charm2\",\"wealth1\"]', plate = 'plate-star', ring = 'ring-love', page = 'page-love'"], [5, 300000, 420000, 90000, "frame = 'frame-svip6', entry = 'entry-svip6', bubble = 'bubble-svip6', ring = 'ring-svip6', page = 'page-svip6', plate = 'plate-svip'"], [4, 6000, 16000, 62000, "frame = 'frame-svip2', ring = 'ring-svip2', plate = 'plate-idol'"], [1, 0, 41000, 3000, "ring = 'ring-sun', card = 'card-moon', box = 'box-royal'"], [7, 1500, 2500, 900, "frame = 'frame-svip1'"]])
   sql(`UPDATE users SET recharged = ?, gift_sent = ?, gift_got = ?, ${more} WHERE id = ?`, bought, sent, got, friends[i].id);
 for (const [i, item] of [[0, 'ring-love'], [0, 'page-love'], [1, 'ring-sun'], [1, 'card-moon'], [1, 'box-royal']]) sql('INSERT INTO owned_items (user_id, item_id, until) VALUES (?,?,?)', friends[i].id, item, MONTH);
+}
 const act = (f, event, data = {}) => new Promise((ok) => f.socket.handlers[event](data, ok));
 const [riya, kabir, meera, dewi, omar, lina, joao, aarav, sofia] = friends;
-const roomId = rooms.create(getUser(riya.id), { title: 'Demo room', category: 'music', emoji: '🎵', theme: 'berry', rules: 'A demo room. Say hi and send a gift.' });
+const roomFor = (f, x) => one('SELECT id FROM rooms WHERE host_id = ? AND closed = 0 ORDER BY id', f.id)?.id || rooms.create(getUser(f.id), x);
+const roomId = roomFor(riya, { title: 'Demo room', category: 'music', emoji: '🎵', theme: 'berry', rules: 'A demo room. Say hi and send a gift.' });
 for (const f of [riya, kabir, meera]) await act(f, 'room:join', { roomId });
 for (const [host, title, category, emoji, guests, theme, rules] of [[dewi, 'Demo karaoke', 'karaoke', '🎤', [], 'dusk', 'One song each, then pass the mic.'], [omar, 'Demo late night chat', 'chat', '🌙', [lina], 'night', 'Quiet talks only.'], [joao, 'Demo game table', 'games', '🎮', [], 'forest', 'Ludo and dominoes all day.']]) {
-  const id = rooms.create(getUser(host.id), { title, category, emoji, theme, rules });
+  const id = roomFor(host, { title, category, emoji, theme, rules });
   for (const f of [host, ...guests]) await act(f, 'room:join', { roomId: id });
 }
 await act(kabir, 'room:sit', { seat: 1 });
 await act(meera, 'room:sit', { seat: 3 });
 
-await act(riya, 'room:gift', { toId: meera.id, giftId: 'heart', qty: 5 });
 await act(riya, 'room:music', { track: 'lofi' });
-await act(omar, 'room:gift', { toId: lina.id, giftId: 'ring', qty: 1 });
+if (!again) { await act(riya, 'room:gift', { toId: meera.id, giftId: 'heart', qty: 5 }); await act(omar, 'room:gift', { toId: lina.id, giftId: 'ring', qty: 1 }); }
 // Demo friends use the same requests as real people.
 const as = async (f, method, path, body) => { const { token } = await loginDev(`${getUser(f.id).name}`); return request(method, path, body, token); };
+if (!again) {
 for (const f of friends) move(f.id, 'coins', 1000, 'admin', 'Demo');
 const { id: stars } = await as(omar, 'POST', '/family/create', { name: 'Demo Stars', emoji: '⭐', notice: 'A demo family. Ask to join and the leader says yes.' });
 await as(lina, 'POST', `/family/${stars}/join`); await as(omar, 'POST', `/family/${stars}/member`, { userId: lina.id, accept: true });
@@ -134,15 +140,19 @@ await act(kabir, 'room:gift', { toId: meera.id, giftId: 'ring', qty: 1 });
 // Three couples, older gifts, purchases, boxes and wins, so every leaderboard has someone on it.
 for (const [a, b] of [[omar, lina], [dewi, aarav]]) { await as(a, 'POST', '/cp/ask', { userId: b.id }); await as(b, 'POST', '/cp/ask', { userId: a.id }); }
 for (const [f, weeks] of [[kabir, 7], [omar, 4], [dewi, 2]]) sql("UPDATE couples SET created_at = ? WHERE status = 'active' AND (a = ? OR b = ?)", weekStart() - weeks * WEEK + 5e6, f.id, f.id);
+}
 const demoGift = (from, to, gift, cost, qty, at, host) => sql('INSERT INTO gifts (from_id, to_id, room_id, cost, gift, qty, created_at) VALUES (?,?,?,?,?,?,?)', from.id, to.id, host ? one('SELECT id FROM rooms WHERE host_id = ?', host.id).id : null, cost * qty, gift, qty, at);
 const NOW = Date.now(), LASTS = [[kabir, meera], [kabir, meera], [omar, lina], [kabir, meera], [omar, lina], [dewi, aarav]];
-LASTS.forEach(([a, b], i) => demoGift(a, b, 'castle', 1000, 2, weekStart() - (6 - i) * WEEK + 3 * 864e5));
-for (const [a, b, gift, cost, qty, host] of [[lina, omar, 'rocket', 5000, 2, omar], [omar, lina, 'crown', 2000, 1, omar], [kabir, meera, 'car', 500, 3, riya], [aarav, dewi, 'cake', 200, 4, dewi], [riya, joao, 'car', 500, 2, joao], [sofia, riya, 'cake', 200, 2, riya], [joao, sofia, 'heart', 50, 4, joao]]) demoGift(a, b, gift, cost, qty, NOW - 6e4, host);
+if (!again) LASTS.forEach(([a, b], i) => demoGift(a, b, 'castle', 1000, 2, weekStart() - (6 - i) * WEEK + 3 * 864e5));
 const demoLedger = (f, currency, delta, kind) => sql("INSERT INTO ledger (user_id, currency, delta, balance, kind, note, created_at) VALUES (?,?,?,0,?,'Demo',?)", f.id, currency, delta, kind, NOW - 6e4);
+// Every day has its own gifts and wins, so the daily boards are never empty.
+if (!one('SELECT 1 AS x FROM gifts WHERE created_at >= ? AND from_id = ?', dayStart() - 6e4, sofia.id)) {
+for (const [a, b, gift, cost, qty, host] of [[lina, omar, 'rocket', 5000, 2, omar], [omar, lina, 'crown', 2000, 1, omar], [kabir, meera, 'car', 500, 3, riya], [aarav, dewi, 'cake', 200, 4, dewi], [riya, joao, 'car', 500, 2, joao], [sofia, riya, 'cake', 200, 2, riya], [joao, sofia, 'heart', 50, 4, joao]]) demoGift(a, b, gift, cost, qty, NOW - 6e4, host);
 [lina, riya, omar, kabir, sofia].forEach((f, i) => demoLedger(f, 'diamonds', [12500, 5800, 2800, 1080, 520][i], 'purchase'));
 [omar, lina, dewi, riya].forEach((f, i) => demoLedger(f, 'diamonds', -[5000, 2000, 1000, 500][i], 'box_out'));
 [joao, kabir, meera, dewi, sofia, aarav].forEach((f, i) => demoLedger(f, 'coins', [2400, 1800, 900, 600, 400, 200][i], 'game_win'));
-sql('DELETE FROM cp_weeks'); closeWeeks();
+}
+if (!again) { sql('DELETE FROM cp_weeks'); closeWeeks(); }
 
 // Two moments with pictures, and one that shares a room.
 const PICS = import.meta.glob('./*.jpg', { eager: true, query: '?url', import: 'default' });
@@ -151,18 +161,24 @@ async function postPic(f, file, text) {
   const m = addMedia(f.id, data); keepLocal(m.id, PICS[`./${file}.jpg`]);
   sql('INSERT INTO moments (user_id, text, media, created_at) VALUES (?,?,?,?)', f.id, text, JSON.stringify(useMedia(f.id, [m.id])), Date.now() - 6e5);
 }
-await postPic(meera, 'cake', 'Birthday cake is ready 🎂'); await postPic(riya, 'chai', 'Chai break. Who’s in?');
-sql('INSERT INTO moments (user_id, text, room_id, created_at) VALUES (?,?,?,?)', kabir.id, 'We’re live, come and sing', roomId, Date.now() - 3e5);
+if (!again) { await postPic(meera, 'cake', 'Birthday cake is ready 🎂'); await postPic(riya, 'chai', 'Chai break. Who’s in?');
+sql('INSERT INTO moments (user_id, text, room_id, created_at) VALUES (?,?,?,?)', kabir.id, 'We’re live, come and sing', roomId, Date.now() - 3e5); }
 
 // Parties in the demo rooms, a few comments, and an agency to join.
 const roomOf = (f) => one('SELECT id FROM rooms WHERE host_id = ? AND closed = 0', f.id).id;
 async function party(f, hours, title, about) { await as(f, 'POST', '/events', { title, about, at: Date.now() + hours * 36e5, roomId: roomOf(f) }); }
-await party(dewi, 3, 'Karaoke night', 'Bring your best song. Winner picks the next one.'); await party(riya, 26, 'Riya’s birthday party', 'Cake, music and lucky boxes.');
-for (const [i, f] of [kabir, omar, lina].entries()) { const [e] = all('SELECT id FROM events ORDER BY starts_at'); if (i < 2) await as(f, 'POST', `/events/${e.id}/remind`); }
+if (!one('SELECT 1 AS x FROM events WHERE starts_at > ?', NOW)) { await party(dewi, 3, 'Karaoke night', 'Bring your best song. Winner picks the next one.'); await party(riya, 26, 'Riya’s birthday party', 'Cake, music and lucky boxes.');
+for (const [i, f] of [kabir, omar, lina].entries()) { const [e] = all('SELECT id FROM events ORDER BY starts_at'); if (i < 2) await as(f, 'POST', `/events/${e.id}/remind`); } }
+if (!again) {
 const cake = one("SELECT id FROM moments WHERE text LIKE 'Birthday cake%'").id;
 await as(kabir, 'POST', `/moments/${cake}/comments`, { text: 'Save me a slice!' }); await as(sofia, 'POST', `/moments/${cake}/comments`, { text: 'So pretty 😍' });
 await as(omar, 'POST', '/agency/open', { name: 'Demo Star Agency' }); sql("UPDATE agencies SET status = 'open'");
 await as(omar, 'POST', '/agency/invite', { eluId: getUser(lina.id).hash_id }); await as(lina, 'POST', '/agency/answer', { yes: true });
+}
+// Pictures from last time.
+for (const p of all('SELECT id, data FROM photos')) keepPhoto(p.id, `data:image/jpeg;base64,${p.data}`);
+if (again) for (const m of all('SELECT id, mime, data FROM media')) keepLocal(m.id, `data:${m.mime};base64,${m.data}`);
+db.ready = true; db.dirty = true;
 
 /** Demo friends take part in what you start. */
 let boxed = false;

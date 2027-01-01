@@ -1381,3 +1381,34 @@ Destaques
 Ludo com amigos
 Abrir jogos
 Com dois avatares exclusivos
+# K
+Carregando…
+Converse em salas 10 vezes
+Código para {0}
+Moedas são grátis. Corações e jogadas extras não rendem mais moedas.
+Comente um momento
+Termine 2 jogos solo
+Termine 3 jogos
+Termine uma partida de {0}
+Termine e ganhe {0} moedas extras
+Siga alguém novo
+Jogo do dia
+Curta 3 momentos
+Curta um momento
+Novas tarefas chegam à meia-noite na Índia. Os prêmios são grátis e não podem ser vendidos nem trocados por dinheiro.
+Novas tarefas em
+Novas tarefas hoje
+Abra 3 perfis
+Diga oi numa sala
+Fique num assento por 30 minutos
+Conta de teste. Ela fica neste celular
+Versão de teste: nenhum SMS é enviado. Digite 6 números quaisquer.
+Versão de teste: ainda sem servidor, então as contas ficam neste celular.
+Mudam todo dia. Moedas e presentes grátis
+Funciona quando o ELU tiver seu servidor
+Visite 3 salas
+Visite o perfil de alguém
+Ganhe um jogo
+{0} moedas grátis para jogos hoje
+Sente-se numa sala
+Pegue suas moedas do dia

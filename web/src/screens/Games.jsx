@@ -36,7 +36,8 @@ export function Games() {
   const [pick, setPick] = useState(null), tables = useLoad('/games', [gamesTick]), [only, setOnly] = useState('');
   return (
     <Page title="Games" actions={<Link className="coin-pill" to="/tasks" aria-label="Get more free coins"><Avatar user={me} size={30} /><Amount kind="coins" n={me.coins} /><i><Plus size={15} strokeWidth={3} /></i></Link>}>
-      {me.dailyReady && <div className="banner"><span><b>Your daily coins are ready</b><small>Coins are free and only for games</small></span><Go onClick={async () => { await post('/me/daily'); await refreshMe(); play('coin'); say('Coins added'); }}>Claim</Go></div>}
+      {me.dailyReady && <div className="banner"><img src="/art/i_coins.webp" alt="" /><span><b>Your daily coins are ready</b><small>{`${me.dailyCoins} free coins for games today`}</small></span><Go onClick={async () => { await post('/me/daily'); await refreshMe(); play('coin'); say('Coins added'); }}>Claim</Go></div>}
+      {me.gameOfDay && <div className="today-game"><img src="/art/i_dice.webp" alt="" /><span><small>Game of the day</small><b>{me.gameOfDay.name}</b><small>{`Finish it for ${me.gameOfDay.coins} extra coins`}</small></span><Go className="btn small" onClick={() => (GAMES[me.gameOfDay.id] ? setPick(me.gameOfDay.id) : nav(me.gameOfDay.to))}>Play</Go></div>}
       <header className="series"><div><h2>Fruit Party</h2><p>One series, nine games</p></div><Drift /></header>
       <div className="game-grid two">{['ludo', 'carrom'].map((id) => <button key={id} className="game-card juicy" onClick={() => setPick(id)}><Cover id={id} /><b>{GAMES[id].name}</b><small>{GAMES[id].text}</small></button>)}</div>
       <div className="game-grid three">{Object.entries(GAMES).filter(([id]) => id !== 'ludo' && id !== 'carrom').map(([id, x]) => <button key={id} className="game-card juicy" onClick={() => setPick(id)}><Cover id={id} /><b>{x.name}</b></button>)}

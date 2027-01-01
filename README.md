@@ -27,18 +27,18 @@ For voice, download the LiveKit server for your computer from https://github.com
 npm run live
 ```
 
-It starts the voice server and ELU together and prints the address to type into ELU Test on phones on the same Wi-Fi. If Windows asks, allow both programs on private networks. A browser only allows the microphone on `localhost` or `https`, so on phones use the app.
+It starts the voice server and ELU together and prints the address to build ELU Test with (`VITE_SERVER_URL`), for phones on the same Wi-Fi. If Windows asks, allow both programs on private networks. A browser only allows the microphone on `localhost` or `https`, so on phones use the app.
 
 `npm test` checks the money, room, store, pass and game rules.
 
 ## Go live
 
-You need a server (2 GB is enough to start) and a domain. Point `example.com` and `voice.example.com` at the server, copy `.env.example` to `.env`, fill it in, then `docker compose up -d --build`.
+You need a server (2 GB is enough to start) and a domain. Point `example.com` and `voice.example.com` at the server, copy `.env.example` to `.env`, fill it in, check it with `npm run ready`, then `docker compose up -d --build`.
 
 1. **Login.** In the Firebase console open Authentication and turn on Google, Facebook, Phone, Email/Password and Twitter (X). Add your domain to Authorized domains. Facebook needs an app from developers.facebook.com, X needs one from developer.x.com. SMS needs the paid Blaze plan; restrict SMS to the countries you serve, or strangers can run up your bill.
-2. **Payments.** Create a Razorpay account and finish KYC. Start with the test keys. Add a webhook to `https://example.com/api/pay/razorpay-webhook` for `payment.captured`, `refund.processed` and `payment.dispute.created`, with the same secret as `RAZORPAY_WEBHOOK_SECRET`. Razorpay reviews your website before going live and expects terms, privacy, refund and contact pages, which you still need to add.
+2. **Payments.** Create a Razorpay account and finish KYC. Start with the test keys. Add a webhook to `https://example.com/api/pay/razorpay-webhook` for `payment.captured`, `refund.processed` and `payment.dispute.created`, with the same secret as `RAZORPAY_WEBHOOK_SECRET`. Razorpay reviews your website before going live. Give it `/terms`, `/privacy`, `/refunds` and `/contact`; they are first drafts in `web/src/legal.jsx`, so have a lawyer read them. The contact page shows `CONTACT_EMAIL`, `COMPANY_NAME` and `COMPANY_ADDRESS`. Google Play also asks for `/delete-account`.
 3. **Admin.** Put your Google email in `ADMIN_EMAILS` and log in.
-4. **Backups.** Copy the `elu-data` volume every day. It holds everyone's balance.
+4. **Backups.** The server makes a copy every day in `/data/backups` and keeps the last 7. Copy that folder to another place too: it holds everyone's balance.
 
 Gifts, packs and cash-out rates are in `server/src/config.js`. Store items, VIP levels and the ELU Pass are in `server/src/catalog.js`. Money is in paise: `8900` is ₹89.
 
@@ -49,7 +49,7 @@ Gifts, packs and cash-out rates are in `server/src/config.js`. Store items, VIP 
 | Diamonds | Bought by card or from a seller | Gifts, VIP, store items, Pass Plus | Beans for the person you gift |
 | Free gifts | Tasks, treasure boxes, first purchase | Sent in rooms from the bag | Nothing: no beans, no levels |
 | Beans | Received gifts (half the diamond price) | Cash out or swap to diamonds | Money, after an admin pays it |
-| Coins | Free: daily, solo games, the ELU Pass | Game entry, Lucky Spin | Nothing, ever |
+| Coins | Free: daily, tasks, solo games, the ELU Pass | Everything in games: entry, extras, things to throw, Fruit Spin | Nothing, ever |
 
 Coins stay separate on purpose. If bought tokens could be staked in games and winnings cashed out, that is gambling and is illegal or licensed in many countries. Don't connect them without a lawyer.
 
@@ -72,7 +72,7 @@ For Google Play add `VITE_PLAY_BUILD=1` to the build line. It hides card payment
 
 ### Test APK
 
-Needs no Firebase file. It installs next to the real app as "ELU Test" and can run a demo on the phone alone, or connect to a server you type in, such as `192.168.1.5:3000` on the same Wi-Fi.
+Needs no Firebase file. It installs next to the real app as "ELU Test", opens on the login page, and runs everything on the phone alone: any login makes a test account that stays on that phone. To test with a real server, add `VITE_SERVER_URL=http://192.168.1.5:3000` to the first line.
 
 ```
 cd web
@@ -125,7 +125,9 @@ People ask to open an agency under Me, and an admin approves it in the panel (Ag
 
 ## Diamonds in games
 
-Diamonds buy an extra heart, five more moves, or something to throw at a player. They can never be won, and coins are only paid for the part of a run played without extras. Keep it that way: India bans online money games, so nothing people pay for may be staked or won.
+Games run on free coins alone, extras included, and coins are only paid for the part of a run played without extras. Diamonds stay out of games. Keep it that way: India bans online money games, so nothing people pay for may be staked or won.
+
+Daily tasks, the lucky stars, the game of the day and the daily coins change by themselves at midnight in India. The lists are in `server/src/tasks.js`, and the daily coins in `server/src/config.js`.
 
 ## Photos and videos in Moments
 

@@ -1,3 +1,4 @@
+import { RoomIcon } from '../roomicon.jsx';
 import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { Brush, Check, ChevronDown, Crown, Expand, Gamepad2, Gift, Hand, Heart, ImagePlus, LayoutGrid, MessageCircle, Mic, MicOff, Pencil, PhoneOff, Plus, Send, Share2, ShieldCheck, Shrink, SkipForward, Smile, Trophy, Users, Volume2, X } from 'lucide-react';
@@ -89,7 +90,7 @@ function Live() {
       {wall && <img key={wall} className="wall" src={wallUrl(wall)} alt="" />}
       <header>
         <button className="icon" onClick={() => nav('/')} aria-label="Minimise room"><ChevronDown /></button>
-        <button className="room-name" onClick={() => setSheet({ info: true })} aria-label={`About ${r.title}`}><h1 translate="no">{r.emoji} <span className={byId[r.hostId]?.svip >= 3 ? nameColor(byId[r.hostId]) : undefined}>{r.title}</span></h1><small>#{r.code} · Lv {r.level}</small></button>
+        <button className="room-name" onClick={() => setSheet({ info: true })} aria-label={`About ${r.title}`}><h1 translate="no"><RoomIcon e={r.emoji} /> <span className={byId[r.hostId]?.svip >= 3 ? nameColor(byId[r.hostId]) : undefined}>{r.title}</span></h1><small>#{r.code} · Lv {r.level}</small></button>
         {!host && <Go className={`pill join ${room.member ? 'in' : ''}`} aria-pressed={room.member} onClick={async () => { say(await toggleMember() ? 'Joined. Find this room under Mine' : 'You left this room’s members'); }}>{room.member ? 'Joined' : 'Join'}</Go>}
         <button className="pill" onClick={() => setSheet({ info: 'here' })} aria-label={`${r.members.length} people here`}><Users size={16} />{r.members.length}</button>
         <button className="icon" onClick={() => setSheet({ share: true })} aria-label="Share"><Share2 size={20} /></button>

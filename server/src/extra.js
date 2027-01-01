@@ -2,6 +2,7 @@
 import { z } from 'zod';
 import { all, one, run, tx, AppError } from './db.js';
 import { economy } from './config.js';
+import { bump } from './tasks.js';
 import { getUser, publicUser, userByEluId } from './auth.js';
 import { hiddenFrom } from './discover.js';
 import { momentMedia, useMedia, dropMedia } from './media.js';
@@ -28,6 +29,7 @@ export function extraRoutes(r, { rooms, notify, target, sendMessage, notStranger
   r.post('/moments/:id/comments', rateLimit(15, 60_000, (req) => `comment:${req.user.id}`), (req, res) => {
     const m = momentOf(req.params.id, req.user.id), b = check({ text: words(300, 'Comment') }, req.body);
     run('INSERT INTO moment_comments (moment_id, user_id, text, created_at) VALUES (?,?,?,?)', m.id, req.user.id, b.text, Date.now());
+    bump(req.user.id, 'comment');
     if (m.user_id !== req.user.id) notify(m.user_id, `${req.user.name} commented on your moment`, '/me/profile');
     res.json(comments(m, req.user.id));
   });

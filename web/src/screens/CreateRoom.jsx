@@ -1,3 +1,4 @@
+import { RoomIcon } from '../roomicon.jsx';
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ImagePlus, Lock } from 'lucide-react';
@@ -27,12 +28,12 @@ export function CreateRoom({ onClose }) {
   return (
     <Sheet title="Create my room" onClose={onClose}>
       <div className="new-room">
-        <PhotoButton className={`cover-slot cat-${f.category}`} bare onDone={put('photo')}>{f.photo ? <img src={photoUrl(f.photo)} alt="Room cover. Tap to change" /> : <><i>{f.emoji}</i><small><ImagePlus size={15} />Add cover</small></>}</PhotoButton>
+        <PhotoButton className={`cover-slot cat-${f.category}`} bare onDone={put('photo')}>{f.photo ? <img src={photoUrl(f.photo)} alt="Room cover. Tap to change" /> : <><i><RoomIcon e={f.emoji} /></i><small><ImagePlus size={15} />Add cover</small></>}</PhotoButton>
         <label>Name<input value={f.title} maxLength="24" onChange={type('title')} /><small className="count">{f.title.length}/24</small></label>
       </div>
       <label>Rules (optional)<textarea rows="2" maxLength="100" value={f.rules} onChange={type('rules')} placeholder="Be kind. Ask before you take a seat." /><small className="count">{f.rules.length}/100</small></label>
       <details className="more"><summary>More options</summary><div className="stack">
-        <fieldset className="faces"><legend>Icon</legend>{ICONS.map((x) => <button type="button" key={x} aria-pressed={x === f.emoji} aria-label={`Icon ${x}`} onClick={() => put('emoji')(x)}>{x}</button>)}</fieldset>
+        <fieldset className="faces"><legend>Icon</legend>{ICONS.map((x) => <button type="button" key={x} aria-pressed={x === f.emoji} aria-label={`Icon ${x}`} onClick={() => put('emoji')(x)}><RoomIcon e={x} /></button>)}</fieldset>
         <ThemePick value={f.theme} onChange={put('theme')} />
         <div className="grid2"><label>Type<select value={f.category} onChange={type('category')}>{Object.entries(CAT).map(([id, l]) => <option key={id} value={id}>{l}</option>)}</select></label><RoomCountry value={f.country} onChange={put('country')} /></div>
         <label>Password (optional)<input value={f.password} maxLength="32" onChange={type('password')} placeholder="Leave empty for an open room" autoComplete="off" /></label>

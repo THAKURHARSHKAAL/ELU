@@ -6,7 +6,7 @@ const config = {
   appName: 'ELU',
   webDir: test ? 'dist-test' : 'dist',
   android: { backgroundColor: '#F3FAF9' },
-  plugins: { FirebaseAuthentication: { providers: ['google.com', 'facebook.com', 'twitter.com', 'phone'] } },
+  plugins: { SystemBars: { hidden: true }, FirebaseAuthentication: { providers: ['google.com', 'facebook.com', 'twitter.com', 'phone'] } },
   ...(test && { includePlugins: ['@capacitor/app'], server: { androidScheme: 'http', cleartext: true } }),
 };
 

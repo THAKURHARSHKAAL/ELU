@@ -3,10 +3,14 @@ import { BrowserRouter, Link, Navigate, NavLink, Route, Routes, useLocation, use
 import { Fragment, Suspense, lazy, useEffect, useState } from 'react';
 import { Gamepad2, Mic, MicOff, PhoneOff } from 'lucide-react';
 import { winter } from './party.jsx';
+import { PageLoader } from './PageLoader.jsx';
+import { RoomIcon } from './roomicon.jsx';
+import { PAPERS, Paper } from './legal.jsx';
 import '@fontsource-variable/inter';
 import './style.css';
 import './extras.css';
 import './royal.css';
+import './launch.css';
 import { AppProvider, useApp } from './store.jsx';
 import { Empty, Go, Sheet, Skeleton } from './ui.jsx';
 import { Login, Setup } from './screens/Login.jsx';
@@ -26,10 +30,8 @@ import { Families, Family } from './screens/Social.jsx';
 import { Leaderboard } from './screens/Top.jsx';
 import { Couples } from './screens/Couple.jsx';
 import { Opening } from './screens/Opening.jsx';
-import { TestStart } from './screens/TestStart.jsx';
 import { Search } from './screens/Search.jsx';
 import { Agency, Control } from './screens/Agency.jsx';
-import { TEST_BUILD, choose, chosen } from './api.js';
 import { setNight } from './theme.js';
 import { Soundtrack, useLang } from './Extras.jsx';
 import { BoxArt, StoreLooks } from './looks.jsx';
@@ -47,7 +49,7 @@ function Dock() {
     <div className="dock">
       {game && game.status !== 'done' && <Link to="/play" className="mini"><Gamepad2 size={20} /><b>{game.status === 'waiting' ? 'Waiting for players' : myTurn ? 'Your turn' : 'Game in progress'}</b><span>Open</span></Link>}
       {room && <div className="mini">
-        <Link to={`/room/${room.state.id}`}><i>{room.state.emoji}</i><b translate="no">{room.state.title}</b></Link>
+        <Link to={`/room/${room.state.id}`}><i><RoomIcon e={room.state.emoji} /></i><b translate="no">{room.state.title}</b></Link>
         {seat && <Go className="icon" disabled={audio.state !== 'on' && !audio.mic} onClick={() => setMic(!audio.mic)} aria-label={audio.mic ? 'Mute' : 'Unmute'}>{audio.mic ? <Mic /> : <MicOff />}</Go>}
         <button className="icon" onClick={leaveRoom} aria-label="Leave room"><PhoneOff /></button>
       </div>}
@@ -90,14 +92,21 @@ function BackButton() {
   return null;
 }
 function Shell() {
-  const { config, me, fatal, boot, toast, online } = useApp(), { pathname } = useLocation(), lang = useLang();
+  const { config, me, fatal, boot, toast, online, refreshMe } = useApp(), { pathname } = useLocation(), lang = useLang();
   useEffect(() => { window.scrollTo(0, 0); }, [pathname, me?.onboarded]);
   // The 3D opening plays after login and when the app starts on the home page.
   const [opened, setOpened] = useState(pathname !== '/');
   useEffect(() => { if (me === null) setOpened(false); }, [me]);
   useEffect(() => { setNight(!me?.onboarded || !opened || pathname.startsWith('/room/')); }, [me?.onboarded, opened, pathname]);
+  // A new day in India: new tasks and daily coins, without closing the app.
+  useEffect(() => {
+    if (!me?.today) return;
+    const t = setInterval(() => { if (!document.hidden && new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' }) !== me.today) refreshMe().catch(() => {}); }, 20_000);
+    return () => clearInterval(t);
+  }, [me?.today, refreshMe]);
   let body;
-  if (fatal) body = <main className="page"><Empty title="Can’t reach ELU"><p>{fatal}</p><button className="btn" onClick={boot}>Try again</button>{TEST_BUILD && <button className="btn ghost" onClick={() => choose(null)}>Change demo or server</button>}</Empty></main>;
+  if (PAPERS[pathname]) return <Fragment key={lang}><Paper page={PAPERS[pathname]} contact={config?.contact} /></Fragment>;
+  if (fatal) body = <main className="page"><Empty title="Can’t reach ELU"><p>{fatal}</p><button className="btn" onClick={boot}>Try again</button></Empty></main>;
   else if (!config || me === undefined) body = <div className="splash"><img className="crew" src="/crew/crew.webp" alt="ELU" width="260" /></div>;
   else if (!me) body = <Login />;
   else if (!me.onboarded) body = <Setup />;
@@ -118,7 +127,7 @@ function Shell() {
       {!online && <div className="offline" role="status">Reconnecting…</div>}
     </div>
   );
-  return <Fragment key={lang}>{config && <StoreLooks items={config.economy.store} />}<BackButton /><Soundtrack path={pathname} />{body}{me?.onboarded && !fatal && !opened && <Opening name={me.name} onDone={() => setOpened(true)} />}<div aria-live="polite">{toast && <div key={toast.id} popover="manual" ref={showOnTop} className={`toast ${toast.tone}`}>{toast.text}</div>}</div></Fragment>;
+  return <Fragment key={lang}>{config && <StoreLooks items={config.economy.store} />}<BackButton /><Soundtrack path={pathname} />{body}{me?.onboarded && !fatal && !opened && <Opening name={me.name} onDone={() => setOpened(true)} />}<PageLoader path={pathname} off={!me?.onboarded || !!fatal || !opened} /><div aria-live="polite">{toast && <div key={toast.id} popover="manual" ref={showOnTop} className={`toast ${toast.tone}`}>{toast.text}</div>}</div></Fragment>;
 }
 await startLang();
-createRoot(document.getElementById('root')).render(TEST_BUILD && !chosen ? <TestStart /> : <BrowserRouter><AppProvider><Shell /></AppProvider></BrowserRouter>);
+createRoot(document.getElementById('root')).render(<BrowserRouter><AppProvider><Shell /></AppProvider></BrowserRouter>);

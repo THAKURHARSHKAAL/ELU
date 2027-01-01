@@ -3,10 +3,13 @@ import test, { after } from 'node:test';
 import assert from 'node:assert/strict';
 import { io } from 'socket.io-client';
 import { setTimeout as sleep } from 'node:timers/promises';
+import { mkdtempSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 
 process.env.DB_PATH = ':memory:'; process.env.PORT = '3192'; process.env.NODE_ENV = 'test';
 await import('../src/index.js');
-const { all, one, run } = await import('../src/db.js'), { move } = await import('../src/wallet.js'), { putInBag } = await import('../src/items.js'), { bump } = await import('../src/tasks.js'), { today, economy } = await import('../src/config.js');
+const { all, one, run } = await import('../src/db.js'), { move } = await import('../src/wallet.js'), { putInBag } = await import('../src/items.js'), { bump, tasksFor } = await import('../src/tasks.js'), { today, economy, coinsFor } = await import('../src/config.js');
 await sleep(200);
 const base = 'http://localhost:3192/api';
 after(() => setTimeout(() => process.exit(), 50));
@@ -58,15 +61,35 @@ test('the bag: free gifts reach people without beans, boxes are free and open on
   no(await cy.post('/mine/box'), /no treasure box/); assert.equal((await cy.now()).diamonds, diamonds, 'never diamonds');
 });
 
-test('tasks: seen by the server, paid once, and the lucky star for the first 30', async () => {
-  const find = (b, id) => b.tasks.find((t) => t.id === id);
-  no(await cy.post('/mine/tasks', { id: 'talk' }), /isn’t finished/); for (let i = 0; i < 3; i++) bump(cy.id, 'talk'); bump(cy.id, 'mic', 9); bump(cy.id, 'mic', 9);
-  let t = (await cy.get('/mine/tasks')).body; assert.equal(find(t, 'talk').ready, true); assert.equal(find(t, 'mic').done, 15); assert.equal(find(t, 'gift5').done, 0);
-  const coins = (await cy.now()).coins; const r = await cy.post('/mine/tasks', { id: 'talk' }); assert.equal(r.body.me.coins, coins + 20); no(await cy.post('/mine/tasks', { id: 'talk' }), /already/);
-  assert.equal(find((await ben.get('/mine/tasks')).body, 'gift5').done, 2, 'two gifts to someone else; the one to yourself does not count');
-  await cy.get(`/users/${cy.id}`); for (let i = 0; i < 30; i++) run('INSERT INTO task_claims VALUES (?,?,?)', 9000 + i, `${today()}:star-page`, 1);
-  no(await cy.post('/mine/tasks', { id: 'star-page' }), /lucky stars/); run('DELETE FROM task_claims WHERE user_id = 9000'); assert.equal((await cy.post('/mine/tasks', { id: 'star-page' })).status, 200);
-  no(await cy.post('/mine/tasks', { id: 'family' }), /isn’t finished/); assert.equal((await cy.now()).ready, (await cy.get('/mine/tasks')).body.tasks.filter((t) => t.ready).length);
+test('tasks: new every day, seen by the server, paid once, and the lucky star for the first 30', async () => {
+  const find = (b, id) => b.tasks.find((t) => t.id === id), ids = (day, set) => tasksFor(day).filter((t) => t.set === set).map((t) => t.id);
+  const days = Array.from({ length: 16 }, (_, i) => new Date(Date.UTC(2027, 0, 1 + i)).toISOString().slice(0, 10)), seen = new Set();
+  for (const [i, d] of days.entries()) {
+    const list = ids(d, 'daily'); assert.equal(new Set(list).size, 6); assert.equal(ids(d, 'lucky').length, 3); seen.add(list.join());
+    if (i) { const before = ids(days[i - 1], 'daily'); assert.ok(!list.some((x) => before.includes(x)), `${d} has nothing from the day before`); }
+  }
+  assert.equal(seen.size, 16); assert.deepEqual([coinsFor('2027-01-03'), coinsFor('2027-01-04')], [600, 300]);
+  let t = (await cy.get('/mine/tasks')).body; assert.ok(t.ends > Date.now() && t.ends <= Date.now() + 864e5);
+  const mine = tasksFor().find((x) => x.set === 'daily' && x.coins), star = tasksFor().find((x) => x.set === 'lucky');
+  run('DELETE FROM task_daily WHERE user_id = ?', cy.id);
+  no(await cy.post('/mine/tasks', { id: mine.id }), /isn’t finished/); for (let i = 0; i < mine.n + 2; i++) bump(cy.id, mine.on);
+  t = (await cy.get('/mine/tasks')).body; assert.deepEqual([find(t, mine.id).ready, find(t, mine.id).done], [true, mine.n]);
+  const coins = (await cy.now()).coins; const r = await cy.post('/mine/tasks', { id: mine.id }); assert.equal(r.body.me.coins, coins + mine.coins); no(await cy.post('/mine/tasks', { id: mine.id }), /already/);
+  const off = ['mic', 'mic30', 'talk', 'rooms'].find((id) => !find(t, id)); no(await cy.post('/mine/tasks', { id: off }), /Unknown task/);
+  // What the app reports, by doing it.
+  const did = (u, on) => one('SELECT n FROM task_daily WHERE user_id = ? AND day = ? AND task = ?', u.id, today(), on)?.n || 0;
+  assert.equal(did(ben, 'gift'), 2, 'two gifts to someone else; the one to yourself does not count');
+  await cy.get(`/users/${cy.id}`); await cy.get(`/users/${ben.id}`); await cy.post(`/users/${ben.id}/follow`); assert.ok(did(cy, 'page') && did(cy, 'look') && did(cy, 'follow'));
+  bump(cy.id, star.on); for (let i = 0; i < 30; i++) run('INSERT INTO task_claims VALUES (?,?,?)', 9000 + i, `${today()}:${star.id}`, 1);
+  no(await cy.post('/mine/tasks', { id: star.id }), /lucky stars/); run('DELETE FROM task_claims WHERE user_id = 9000'); assert.equal((await cy.post('/mine/tasks', { id: star.id })).status, 200);
+  no(await cy.post('/mine/tasks', { id: 'family' }), /isn’t finished/); assert.equal((await cy.now()).ready, (await cy.get('/mine/tasks')).body.tasks.filter((x) => x.ready).length);
+});
+test('a copy of the database every day, and only the last 7', async () => {
+  const dir = mkdtempSync(join(tmpdir(), 'elu-')), { backup } = await import('../src/backup.js'), Database = (await import('better-sqlite3')).default;
+  for (let i = 1; i <= 9; i++) writeFileSync(join(dir, `elu-2020-01-0${i}.db`), ''); writeFileSync(join(dir, 'notes.txt'), 'mine');
+  const file = await backup(dir); assert.equal(await backup(dir), null);
+  const copy = new Database(file, { readonly: true }); assert.equal(copy.prepare('SELECT COUNT(*) AS n FROM users').get().n, one('SELECT COUNT(*) AS n FROM users').n); copy.close();
+  assert.equal(readdirSync(dir).filter((f) => f.endsWith('.db')).length, 7); assert.ok(readdirSync(dir).includes('notes.txt')); rmSync(dir, { recursive: true });
 });
 
 test('badges are counted again every time, and only three can be shown', async () => {

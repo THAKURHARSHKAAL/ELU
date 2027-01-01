@@ -7,6 +7,7 @@ import { setTimeout as sleep } from 'node:timers/promises';
 process.env.DB_PATH = ':memory:'; process.env.PORT = '3198'; process.env.NODE_ENV = 'test';
 await import('../src/index.js');
 const { db, one, run } = await import('../src/db.js');
+const { coinsFor } = await import('../src/config.js');
 const { move } = await import('../src/wallet.js');
 await sleep(200);
 const base = 'http://localhost:3198/api';
@@ -84,12 +85,12 @@ test('ELU Pass: daily limits, rewards once, and Plus pays out what was already r
   assert.equal((await jo.get('/pass')).body.points, 30);
   progress(jo.id, 'game'); progress(jo.id, 'game'); progress(jo.id, 'game');
   const p = (await jo.get('/pass')).body;
-  assert.deepEqual([p.points, p.level, p.hasPlus, jo.bal().coins], [60, 1, false, 1350]);
+  assert.deepEqual([p.points, p.level, p.hasPlus, jo.bal().coins], [60, 1, false, 1050 + coinsFor()]);
   assert.equal((await jo.post('/pass/buy')).status, 402);
   move(jo.id, 'diamonds', 1000, 'admin');
   assert.equal((await jo.post('/pass/buy', { price: 1 })).status, 409);
   assert.equal((await jo.post('/pass/buy', { price: 500 })).body.hasPlus, true);
-  assert.deepEqual([(await jo.get('/me')).body.items.map((x) => x.id), jo.bal().diamonds, jo.bal().coins], [['bubble-star'], 500, 1350]);
+  assert.deepEqual([(await jo.get('/me')).body.items.map((x) => x.id), jo.bal().diamonds, jo.bal().coins], [['bubble-star'], 500, 1050 + coinsFor()]);
   assert.equal((await jo.post('/pass/buy')).status, 400);
   // The paid side never holds coins, so diamonds can't turn into them.
   assert.ok(Object.values(p.plus).every((r) => r.item && !r.coins));

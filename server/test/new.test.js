@@ -76,7 +76,7 @@ test('moments: photos, one video, a room, and only your own files', async () => 
   assert.ok((await ana.post('/moments', { media: [p.id] })).body.ok); assert.ok((await ana.post('/moments', { text: 'clip', media: [v.id], roomId })).body.ok);
   const [clip, pic] = (await ben.get('/moments')).body;
   assert.deepEqual([clip.media, clip.room.title, pic.media, pic.room], [[v], 'Team', [p], null]);
-  assert.equal((await ben.get('/home')).body.moments.length, 2);
+  assert.equal((await ben.get('/moments')).body.filter((m) => m.media.length).length, 2);
   const get = (range) => fetch(`${base}/media/${v.id}`, { headers: range ? { Range: range } : {} });
   const whole = await get(), part = await get('bytes=10-19'), tail = await get('bytes=-5');
   assert.deepEqual([whole.status, whole.headers.get('content-type'), Buffer.from(await whole.arrayBuffer()).equals(mp4)], [200, 'video/mp4', true]);
@@ -115,12 +115,12 @@ test('admin adds gifts and store items; people can buy, wear and send them', asy
   const oops = (await admin.get('/admin/inventory')).body.find((x) => x.name === 'Oops'); assert.ok(!(await admin.del(`/admin/inventory/${oops.id}`)).body.some((x) => x.name === 'Oops'));
 });
 
-test('diamonds in games buy more play, never more coins', async () => {
+test('games run on coins alone, and extras never pay more coins', async () => {
   const { MOVES, MORE, newBoard, swap, hint } = match;
   const start = async (type) => (await ana.post('/arcade/start', { type })).body, boost = (id) => ana.post('/arcade/boost', { id });
-  const g = await start('match'), d = ana.bal().diamonds;
+  const g = await start('match'), d = ana.bal();
   for (let i = 0; i < 3; i++) assert.equal((await boost(g.id)).body.boosts, i + 1);
-  assert.match((await boost(g.id)).body.error, /all the extras/); assert.equal(ana.bal().diamonds, d - 30);
+  assert.match((await boost(g.id)).body.error, /all the extras/); assert.deepEqual([ana.bal().diamonds, ana.bal().coins], [d.diamonds, d.coins - 150]);
   assert.match((await ben.post('/arcade/boost', { id: g.id })).body.error, /over/);
   const b = newBoard(g.seed), moves = []; b.left += 3 * MORE; let free = 0;
   while (b.left) { if (moves.length === MOVES) free = b.score; const m = hint(b.cells); swap(b, ...m); moves.push(m); }
@@ -135,7 +135,7 @@ test('diamonds in games buy more play, never more coins', async () => {
   // Things thrown for fun in a table game.
   const id = (await ana.emit('game:create', { type: 'ludo', stake: 0, size: 2, practice: true })).data, had = ana.bal();
   assert.ok((await ana.emit('game:toss', { id, to: -1, what: 'tomato' })).ok); await sleep(30);
-  assert.equal(ana.seen['game:toss'].icon, '🍅'); assert.deepEqual([ana.bal().diamonds, ana.bal().coins], [had.diamonds - 2, had.coins]);
+  assert.equal(ana.seen['game:toss'].icon, '🍅'); assert.deepEqual([ana.bal().diamonds, ana.bal().coins], [had.diamonds, had.coins - 10]);
   assert.match((await ana.emit('game:toss', { id, to: ana.id, what: 'rose' })).error, /Pick a player/); assert.match((await ben.emit('game:toss', { id, to: -1, what: 'rose' })).error, /over/);
   await ana.emit('game:leave', { id });
 });

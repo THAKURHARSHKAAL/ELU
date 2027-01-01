@@ -1,12 +1,13 @@
 import { Router } from 'express';
 import { z } from 'zod';
 import { all, one, run, tx, AppError } from './db.js';
-import { config, COVERS, economy, handleProblem, PREMIUM_AVATARS, PROFESSIONS, ROOM_NAME, ROOM_RULES, ROOM_THEMES, today } from './config.js';
+import { config, contact, coinsFor, COVERS, economy, handleProblem, PREMIUM_AVATARS, PROFESSIONS, ROOM_NAME, ROOM_RULES, ROOM_THEMES, today } from './config.js';
 import { getUser, loginDev, loginWithFirebase, publicUser, userByEluId, userFromToken } from './auth.js';
 import * as wallet from './wallet.js';
 import { buyItem, wear } from './store.js';
 import { itemOf, PREMIUM_THEMES } from './catalog.js';
 import { ownedItems, vipUntils } from './items.js';
+import { bump, gameOfDay } from './tasks.js';
 import { buyPass, onReward, passOf, progress } from './pass.js';
 import { addMedia, dropMoment, dropMomentsOf, LIMITS, mediaInfo, mediaPart, momentMedia, useMedia } from './media.js';
 import { arcadeBoard, boostArcade, finishArcade, startArcade } from './games/arcade.js';
@@ -48,7 +49,7 @@ export function createRoutes({ io, rooms, games }) {
 
   r.get('/config', (req, res) => res.json({
     firebase: config.firebase.projectId && config.firebase.apiKey ? config.firebase : null,
-    devMode: config.devMode, payments: payProvider, voice: voiceEnabled, economy, categories: CATEGORIES, professions: PROFESSIONS, covers: COVERS, premiumAvatars: PREMIUM_AVATARS,
+    contact, devMode: config.devMode, payments: payProvider, voice: voiceEnabled, economy, categories: CATEGORIES, professions: PROFESSIONS, covers: COVERS, premiumAvatars: PREMIUM_AVATARS,
     spin: { symbols: SYMBOLS, triple: TRIPLE, pair: PAIR, bets: BETS },
   }));
   r.get('/img/:id', (req, res) => { res.set({ 'Content-Type': 'image/jpeg', 'Cache-Control': 'public, max-age=604800', 'Content-Security-Policy': "default-src 'none'", 'Cross-Origin-Resource-Policy': 'cross-origin' }); res.send(readPhoto(req.params.id)); });
@@ -76,7 +77,7 @@ export function createRoutes({ io, rooms, games }) {
     const u = getUser(id);
     return {
       ...publicUser(u), name: u.name, onboarded: !!u.onboarded, diamonds: u.diamonds, beans: u.beans, coins: u.coins, stock: u.stock, vipUntil: Math.max(...vipUntils(u)), vipUntils: vipUntils(u), verifiedUntil: u.verified_until, link: u.link, cover: u.cover,
-      dailyReady: u.last_daily !== today(), ...privately(u),
+      dailyReady: u.last_daily !== today(), dailyCoins: coinsFor(), today: today(), gameOfDay: gameOfDay(), ...privately(u),
       items: ownedItems(id),
       blocked: all('SELECT target_id FROM blocks WHERE user_id = ?', id).map((x) => x.target_id),
       unread: one('SELECT COUNT(*) AS n FROM messages WHERE to_id = ? AND read = 0', id).n,
@@ -184,6 +185,7 @@ export function createRoutes({ io, rooms, games }) {
     if (run('DELETE FROM follows WHERE user_id = ? AND target_id = ?', req.user.id, u.id).changes) return res.json({ following: false });
     if (blocked(req.user.id, u.id)) throw new AppError('You can’t follow this person', 403);
     run('INSERT INTO follows VALUES (?,?)', req.user.id, u.id);
+    bump(req.user.id, 'follow');
     notify(u.id, `${req.user.name} started following you`, `/u/${req.user.id}`);
     res.json({ following: true });
   });
@@ -209,7 +211,7 @@ export function createRoutes({ io, rooms, games }) {
   r.get('/rooms/suggested', (req, res) => res.json(rooms.suggested(req.user.id)));
   r.get('/home', (req, res) => {
     const top = all("SELECT user_id, SUM(ABS(delta)) AS score FROM ledger WHERE kind = 'gift_sent' AND created_at > ? GROUP BY user_id ORDER BY score DESC LIMIT 3", Date.now() - 7 * 864e5);
-    res.json({ ...rooms.home(req.user.id), top: top.map((x) => ({ user: publicUser(getUser(x.user_id)), score: x.score })), moments: moments("m.media != ''", req.user.id).slice(0, 10), couple: topCouples(1)[0] || null, families: topFamilies(3) });
+    res.json({ ...rooms.home(req.user.id), top: top.map((x) => ({ user: publicUser(getUser(x.user_id)), score: x.score })), couple: topCouples(1)[0] || null, families: topFamilies(3) });
   });
   r.post('/rooms', (req, res) => {
     const b = parse({ title: text(ROOM_NAME, 'Room name'), category: z.enum(CATEGORIES).default('chat'), emoji: text(16, 'Icon').default('💬'),
@@ -283,7 +285,7 @@ export function createRoutes({ io, rooms, games }) {
   r.post('/moments/:id/like', (req, res) => {
     const m = one('SELECT * FROM moments WHERE id = ?', Number(req.params.id));
     if (!m) throw new AppError('This moment was deleted', 404);
-    if (!run('DELETE FROM moment_likes WHERE moment_id = ? AND user_id = ?', m.id, req.user.id).changes) run('INSERT INTO moment_likes VALUES (?,?)', m.id, req.user.id);
+    if (!run('DELETE FROM moment_likes WHERE moment_id = ? AND user_id = ?', m.id, req.user.id).changes) { run('INSERT INTO moment_likes VALUES (?,?)', m.id, req.user.id); bump(req.user.id, 'like'); }
     res.json({ ok: true });
   });
   r.delete('/moments/:id', (req, res) => {

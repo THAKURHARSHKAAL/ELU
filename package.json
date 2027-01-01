@@ -6,6 +6,7 @@
     "dev": "npm run build -w web && npm start -w server",
     "build": "npm run build -w web",
     "start": "npm start -w server",
+    "ready": "npm run ready -w server",
     "live": "npm run build -w web && node scripts/live.mjs",
     "test": "npm test -w server"
   }

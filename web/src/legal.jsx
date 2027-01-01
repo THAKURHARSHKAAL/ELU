@@ -1,6 +1,7 @@
 import { Sheet } from './ui.jsx';
+import { DEMO } from './api.js';
 
-// First drafts. A lawyer should check them, and the contact details must be filled in, before ELU is published.
+// First drafts. A lawyer should check them before ELU is published. The contact details come from .env.
 const TEXT = {
   terms: ['Terms of Service', [
     ['Who can use ELU', 'You must be 18 or older. One person, one account. Don’t pretend to be someone else.'],
@@ -24,6 +25,20 @@ const TEXT = {
     ['Who helps us run ELU', 'Google Firebase for login, LiveKit for voice and Razorpay for payments. When a room watches a video, your phone loads it from YouTube, and Google can see that.'],
     ['Deleting your account', 'Settings, then Delete account, removes your profile, photos, posts and chats. We keep money records because accounting rules ask for them.'],
   ]],
+  refunds: ['Refunds and cancellation', [
+    ['What you buy', 'Diamonds, VIP and the verified badge are digital. They reach your account within a few minutes of the payment, and nothing is shipped.'],
+    ['Paid but got nothing', 'If the money left your account and the diamonds didn’t come within 24 hours, write to us with the payment ID. We add them or return the money.'],
+    ['Paid twice or by mistake', 'Write to us within 7 days. If the diamonds weren’t used, we return the money.'],
+    ['What can’t be returned', 'Diamonds that were already spent, gifts that were sent, and days of VIP that were used.'],
+    ['How long it takes', 'After we agree, the money goes back the way you paid, usually in 5 to 7 working days.'],
+  ]],
+  deletion: ['Delete your ELU account', [
+    ['In the app', 'Open Me, then Settings, then Delete account. It happens right away.'],
+    ['Without the app', 'Write to us from the email or phone number you log in with, and give your ELU ID. We delete the account within 30 days.'],
+    ['What goes', 'Your profile, photos, posts, chats, diamonds, beans and coins.'],
+    ['What stays', 'Payment records, for as long as accounting rules ask for them.'],
+  ]],
+  contact: ['Contact us', []],
   help: ['Having problems?', [
     ['Google, Facebook or X closes without logging in', 'Check your internet, then try again. In a browser, allow pop-ups for ELU.'],
     ['The SMS code doesn’t arrive', 'Check the country code and number, and wait a minute before asking again. Too many tries can block SMS for a few hours.'],
@@ -34,4 +49,14 @@ const TEXT = {
 export function Legal({ page, onClose }) {
   const [title, parts] = TEXT[page];
   return <Sheet title={title} onClose={onClose}>{parts.map(([h, t]) => <div key={h}><b>{h}</b><p>{t}</p></div>)}</Sheet>;
+}
+
+/** The same texts as pages with their own address. Razorpay and Google Play ask for these links, and they open without logging in. */
+export const PAPERS = { '/terms': 'terms', '/privacy': 'privacy', '/refunds': 'refunds', '/delete-account': 'deletion', '/contact': 'contact' };
+export function Paper({ page, contact }) {
+  const [title, parts] = TEXT[page], write = ['contact', 'refunds', 'deletion', 'privacy'].includes(page);
+  return <main className="papers"><header><img src="/icon-192.png" alt="" /><h1>{title}</h1></header>
+    {parts.map(([h, t]) => <section key={h}><b>{h}</b><p>{t}</p></section>)}
+    {write && <section><b>Write to us</b>{contact?.email ? <p><bdi>{contact.name}</bdi><br /><a href={`mailto:${contact.email}`}>{contact.email}</a><br /><bdi>{contact.address}</bdi></p> : <p>{DEMO ? 'The address shows here once ELU has its server.' : 'The contact address is being added.'}</p>}</section>}
+    <nav>{Object.entries(PAPERS).filter(([, p]) => p !== page).map(([to, p]) => <a key={to} href={to}>{TEXT[p][0]}</a>)}<a href="/">Open ELU</a></nav></main>;
 }

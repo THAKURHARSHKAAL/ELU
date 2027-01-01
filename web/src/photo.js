@@ -1,6 +1,7 @@
 import { DEMO, SERVER, post } from './api.js';
 
-const local = new Map(); // the demo has no web server, so its photos stay in memory
+const local = new Map(); // the demo has no web server, so its photos come from here
+export const keepPhoto = (id, url) => local.set(id, url);
 export const photoUrl = (id) => (DEMO ? local.get(id) : `${SERVER}/api/img/${id}`);
 
 /** Lets someone pick a picture, crops it square, shrinks it and uploads it. Re-drawing it also drops the location data phones add. */

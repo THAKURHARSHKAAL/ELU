@@ -16,7 +16,7 @@ export const langsOf = (country) => [...Object.keys(PLACES).filter((l) => PLACES
 const KEY = 'elu-lang', lines = (t) => t.split('\n').filter((l) => l && !l.startsWith('# '));
 let lang = 'en', words = null, shapes = [], cache = new Map();
 // The blanks that hold ELU's own words. The rest are names and numbers, and stay as they are.
-const OURS = { '{0} is playing {1}': [1], 'Not enough {0}': [0], 'Next, {0}': [0], '{0}, {1} of {2} players': [0],
+const OURS = { 'Finish a game of {0}': [0], '{0} is playing {1}': [1], 'Not enough {0}': [0], 'Next, {0}': [0], '{0}, {1} of {2} players': [0],
   'Gifts in this room fill the rocket. When it flies, everyone here gets {0} for a day.': [0], 'The rocket took off! Everyone here got {0} for a day': [0], '{0} for everyone!': [0], 'seen {0}': [0], '{0} is yours': [0], 'gifted this week by {0}': [0] };
 const heard = new Set();
 export const onLang = (fn) => { heard.add(fn); return () => heard.delete(fn); };

@@ -63,7 +63,7 @@ export function Match({ seed, best, more, onDone, onQuit }) {
         })}
       </div>
       {ended && <div className="result"><div><h2>Out of moves</h2><b className="final">{fmt(score)}</b>
-        <Go disabled={saving} onClick={async () => { await more.buy(); g.left += MORE; setLeft(g.left); setEnded(false); }}>{MORE} more moves <Amount kind="diamonds" n={more.price} /></Go>
+        <Go disabled={saving} onClick={async () => { await more.buy(); g.left += MORE; setLeft(g.left); setEnded(false); }}>{MORE} more moves <Amount kind="coins" n={more.price} /></Go>
         <button className="btn ghost" disabled={saving} onClick={() => { setSaving(true); setEnded(false); done.current(moves.current); }}>See my score</button>
         <small>Extra moves are for fun and your best score. They don’t earn more coins.</small></div></div>}
       <p className="cheer" role="status">{cheer && <b key={cheer.id}>{cheer.text}</b>}</p>
