@@ -1498,3 +1498,18 @@ Abra a primeira ou escolha outro país.
 Tente outro tipo.
 Nenhum país encontrado
 Entrando…
+Mudam todo dia. 5 moedas por cada uma
+Até 4 fotos, ou um vídeo de no máximo 60 segundos.
+Os vídeos podem ter até 60 segundos. Este tem {0}. Corte na galeria primeiro
+Os vídeos podem ter até 60 segundos
+Tocar uma música do meu celular
+Tocar outra música do meu celular
+Enviando sua música…
+MP3 ou M4A, até 12 MB
+Tocada por {0}
+Toque só músicas que você pode compartilhar. A música repete até você trocar e não fica guardada.
+Esta música é grande demais. Escolha uma com menos de 12 MB
+Este celular não toca esse arquivo. Escolha MP3 ou M4A
+O ELU não toca esse arquivo. Escolha MP3 ou M4A
+Presentes grátis. Envie numa sala: toque no botão de presente e depois em Bolsa.
+Os presentes grátis que você ganhar aparecem aqui.

@@ -1498,3 +1498,18 @@ Start the first one, or choose another country.
 Try another type.
 No country found
 Joining…
+They change every day. 5 coins for each one
+Up to 4 photos, or one video of 60 seconds at most.
+Videos can be up to 60 seconds. This one is {0}. Cut it in your gallery first
+Videos can be up to 60 seconds
+Play a song from my phone
+Play another song from my phone
+Sending your song…
+MP3 or M4A, up to 12 MB
+Played by {0}
+Only play songs you’re allowed to share. The song repeats until you change it, and isn’t kept after.
+This song is too big. Pick one under 12 MB
+This phone can’t play that file. Pick an MP3 or M4A
+This file isn’t a song ELU can play. Pick an MP3 or M4A
+Free gifts. Send them in a room: tap the gift button, then Bag.
+Free gifts you get show up here.

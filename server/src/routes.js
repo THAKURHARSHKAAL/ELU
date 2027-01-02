@@ -85,7 +85,7 @@ export function createRoutes({ io, rooms, games }) {
     };
   };
   r.post('/photos', rateLimit(15, 600_000, (req) => `photo:${req.user.id}`), (req, res) => res.json({ id: addPhoto(req.user.id, req.body?.data) }));
-  r.post('/media', rateLimit(20, 600_000, (req) => `media:${req.user.id}`), (req, res) => { if (!req.user.onboarded && req.user.role !== 'admin') throw new AppError('Finish your profile first', 403); res.json(addMedia(req.user.id, req.body?.data)); });
+  r.post('/media', rateLimit(20, 600_000, (req) => `media:${req.user.id}`), (req, res) => { if (!req.user.onboarded && req.user.role !== 'admin') throw new AppError('Finish your profile first', 403); res.json(addMedia(req.user.id, req.body?.data, req.body?.song === true)); });
   r.get('/me', (req, res) => res.json(me(req.user.id)));
   r.put('/me', (req, res) => {
     const b = parse({ name: text(24, 'Name'), avatar: text(40, 'Avatar'), bio: z.string().trim().max(160).default(''), country: z.string().trim().max(40).default(''), birthdate: z.iso.date('Enter your date of birth').optional(),

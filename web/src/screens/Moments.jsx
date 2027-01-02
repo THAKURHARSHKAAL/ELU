@@ -76,6 +76,7 @@ function Composer({ onPosted }) {
     {media.length > 0 && <div className="picked">{media.map((m) => <span key={m.id}>{m.kind === 'video' ? <><video src={`${mediaUrl(m.id)}#t=0.1`} muted playsInline preload="auto" /><i><Play size={18} fill="currentColor" /></i></> : <img src={mediaUrl(m.id)} alt="" />}<button className="icon" aria-label="Remove" onClick={() => setMedia(media.filter((x) => x !== m))}><X size={16} /></button></span>)}</div>}
     {share && <div className="room-link"><RoomCard r={share} /><button className="icon" aria-label="Remove" onClick={() => setShare(null)}><X size={18} /></button></div>}
     {busy !== null && <div className="making" role="status"><span>{busy > 0 ? 'Making your video smaller…' : 'Uploading…'}</span><progress value={busy || undefined} max="1" /></div>}
+    <small>Up to 4 photos, or one video of 60 seconds at most.</small>
     <div className="add-row">
       <label className="pill a-photo" aria-disabled={full || busy !== null}><ImagePlus size={18} />Photo<input type="file" accept="image/*" multiple disabled={full || busy !== null} onChange={add} /></label>
       <label className="pill a-video" aria-disabled={media.length > 0 || busy !== null}><Video size={18} />Video<input type="file" accept="video/*" disabled={media.length > 0 || busy !== null} onChange={add} /></label>

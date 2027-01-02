@@ -32,6 +32,15 @@ export function cleanVideo(bytes) {
   })(0, bytes.length);
   return bytes;
 }
+/** Recordings made in a browser don't say how long they are until you look at the end. */
+async function findEnd(el) {
+  if (Number.isFinite(el.duration)) return el.duration;
+  el.currentTime = 1e7;
+  await Promise.race([new Promise((ok) => el.addEventListener('durationchange', () => Number.isFinite(el.duration) && ok())), new Promise((ok) => setTimeout(ok, 3000))]);
+  const d = el.duration; el.currentTime = 0;
+  return Number.isFinite(d) ? d : 0;
+}
+const clock = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
 const once = (el, ok) => new Promise((yes, no) => { el.addEventListener(ok, yes, { once: true }); el.addEventListener('error', () => no(new Error('This phone can’t open that video')), { once: true }); });
 /** Plays the video once and records it smaller. It takes as long as the video does. */
 async function shrinkVideo(el, seconds, onProgress) {
@@ -71,7 +80,8 @@ async function prepareVideo(file, onProgress) {
   try {
     await once(el, 'loadeddata');
     if (!el.videoWidth) throw new Error('This phone can’t open that video');
-    const long = Number.isFinite(el.duration) ? el.duration : SECONDS;
+    const long = await findEnd(el) || SECONDS;
+    if (long > SECONDS + 1) throw new Error(`Videos can be up to 60 seconds. This one is ${clock(long)}. Cut it in your gallery first`);
     const head = new Uint8Array(await file.slice(0, 12).arrayBuffer()), mp4 = String.fromCharCode(...head.subarray(4, 8)) === 'ftyp', webm = head[0] === 0x1a && head[1] === 0x45;
     if (file.size <= VIDEO_MAX && long <= SECONDS + 1 && (mp4 || webm)) return mp4 ? new Blob([cleanVideo(new Uint8Array(await file.arrayBuffer()))], { type: 'video/mp4' }) : file;
     const small = await shrinkVideo(el, Math.min(long, SECONDS), onProgress);
@@ -85,4 +95,18 @@ export async function uploadMedia(file, onProgress) {
   const m = await post('/media', { data: await toBase64(blob) });
   if (DEMO) keepLocal(m.id, URL.createObjectURL(blob));
   return m;
+}
+
+const SONG = 12 * MB;
+/** Sends a song from the phone to the room, and gives back { id, name }. */
+export async function uploadSong(file) {
+  if (file.size > SONG) throw new Error('This song is too big. Pick one under 12 MB');
+  const url = URL.createObjectURL(file), el = new Audio();
+  try { el.preload = 'metadata'; el.src = url; await new Promise((ok, no) => { el.onloadedmetadata = ok; el.onerror = no; setTimeout(no, 8000); }); }
+  catch { URL.revokeObjectURL(url); throw new Error('This phone can’t play that file. Pick an MP3 or M4A'); }
+  finally { el.onerror = null; el.removeAttribute('src'); el.load(); }
+  // In the test app the song never leaves the phone, so its own server only needs to see the start of it.
+  const m = await post('/media', { data: await toBase64(DEMO ? file.slice(0, 3000) : file), song: true });
+  if (DEMO) keepLocal(m.id, url); else URL.revokeObjectURL(url);
+  return { id: m.id, name: file.name.replace(/\.[a-z0-9]{2,5}$/i, '').replace(/[_]+/g, ' ').trim().slice(0, 40) };
 }

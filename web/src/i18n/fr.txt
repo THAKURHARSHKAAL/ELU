@@ -1498,3 +1498,18 @@ Ouvrez le premier ou choisissez un autre pays.
 Essayez un autre type.
 Aucun pays trouvé
 Connexion au salon…
+Elles changent chaque jour. 5 pièces pour chacune
+Jusqu’à 4 photos, ou une vidéo de 60 secondes maximum.
+Les vidéos peuvent durer 60 secondes. Celle-ci dure {0}. Coupez-la d’abord dans votre galerie
+Les vidéos peuvent durer 60 secondes
+Jouer une chanson de mon téléphone
+Jouer une autre chanson de mon téléphone
+Envoi de votre chanson…
+MP3 ou M4A, jusqu’à 12 Mo
+Jouée par {0}
+Ne jouez que des chansons que vous pouvez partager. La chanson se répète jusqu’au changement et n’est pas conservée.
+Cette chanson est trop lourde. Choisissez-en une de moins de 12 Mo
+Ce téléphone ne peut pas lire ce fichier. Choisissez un MP3 ou M4A
+ELU ne peut pas lire ce fichier. Choisissez un MP3 ou M4A
+Cadeaux gratuits. Envoyez-les dans un salon : touchez le bouton cadeau, puis Sac.
+Les cadeaux gratuits que vous recevez s’affichent ici.

@@ -13,7 +13,7 @@ import { CAT, CreateRoom } from './CreateRoom.jsx';
 import { Events } from '../room/Events.jsx';
 import { Crest } from './Social.jsx';
 import { keepStar } from '../recent.js';
-import { Framed, Night, newYear } from '../party.jsx';
+import { Framed, newYear } from '../party.jsx';
 
 const short = (n) => new Intl.NumberFormat('en', { notation: 'compact', maximumFractionDigits: 1 }).format(n);
 const Heat = ({ n }) => <em className="hot" aria-label={`Heat ${n}`}><Flame size={14} fill="currentColor" />{short(n)}</em>;
@@ -48,20 +48,6 @@ function Slides({ children }) {
     <div className="dots" aria-hidden="true">{list.map((_, i) => <i key={i} className={i === at ? 'on' : ''} />)}</div></>;
 }
 
-const hello = () => { const h = new Date().getHours(); return h < 5 ? 'Good night' : h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening'; };
-/** The logo with its friends, a hello, and the quickest ways in. */
-function Hello({ onGifts, onKaraoke }) {
-  const { me } = useApp(), year = newYear();
-  return <section className="hello-card"><Night />
-    <div className="hello-top"><span><small>{year ? `Happy New Year ${year}` : hello()}</small><b translate="no">{me.name}</b></span><img src={year ? '/art/duo.webp' : '/crew/crew.webp'} alt="ELU" /></div>
-    <nav className="quick" aria-label="Shortcuts">
-      <Link to="/games" className="q-games"><img src="/crew/zed.webp" alt="" /><b>Games</b></Link>
-      <Link to="/moments" className="q-moments"><img src="/crew/mimi.webp" alt="" /><b>Moments</b></Link>
-      <button className="q-karaoke" onClick={onKaraoke}><img src="/crew/sunny.webp" alt="" /><b>Karaoke</b></button>
-      <button className="q-gifts" onClick={onGifts}><img src="/gifts/rose.webp" alt="" /><b>Gifts</b></button>
-      <Link to="/vip" className="q-vip"><img src="/gifts/crown.webp" alt="" /><b>VIP</b></Link>
-    </nav></section>;
-}
 const TABS = [['mine', 'Mine'], ['', 'All'], ['world', 'World']];
 export function Home() {
   const { me } = useApp(), nav = useNavigate(), [params, setParams] = useSearchParams(), tab = params.get('tab') || '';
@@ -115,16 +101,15 @@ function All({ around, create, gifts }) {
   const [sort, setSort] = useState('hot'), [cat, setCat] = useState(''), [land, setLand] = useState(() => startCountry(me.country)), [drop, setDrop] = useState(false), here = sort === 'land', country = here ? land : '', shut = useCallback(() => setDrop(false), []);
   const load = useLoad(`/rooms?${new URLSearchParams({ sort: here ? 'hot' : sort, ...(cat && { category: cat }), ...(country && { country }) })}`);
   usePoll(load);
-  const { friends = [], countries = [], top = [], families = [], couple } = around.data || {}, star = top[0], ranked = !cat && !country && sort !== 'new', list = useRef(null);
+  const { friends = [], countries = [], top = [], families = [], couple } = around.data || {}, star = top[0], ranked = !cat && !country && sort !== 'new';
   useEffect(() => { if (around.data) keepStar(star?.user); }, [around.data, star]);
   return <>
-    <Hello onGifts={gifts} onKaraoke={() => { setCat('karaoke'); list.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }); }} />
     <Slides>
       {year > 0 && <button key="ny" className="slide s-year" onClick={() => create()}><span className="sparks" aria-hidden="true"><i /><i /><i /></span><span><b>Hello, {year}!</b><small>Start a New Year party room</small><span className="btn small">Open a room</span></span><i><img className="slide-man" src="/c/jay-full.webp" alt="" draggable="false" /></i></button>}
       {star && <Link key="star" className="slide s-star" to={`/u/${star.user.id}`}><span><b>Star of the week</b><small translate="no">{star.user.name}</small><span className="btn small">See profile</span></span><i><Avatar user={star.user} size={104} live /></i></Link>}
       <div key="coins" className="slide s-coins"><span><b>{me.dailyReady ? 'Your daily coins are ready' : 'Coins claimed today'}</b><small>{me.dailyReady ? `${me.dailyCoins} free coins today` : 'Come back tomorrow for more'}</small>
         {me.dailyReady ? <Go className="btn small" onClick={async () => { await post('/me/daily'); await refreshMe(); say('Coins added'); }}>Claim</Go> : <Link className="btn small" to="/games">Play now</Link>}</span><i><img className="slide-art" src="/art/i_coins.webp" alt="" draggable="false" /></i></div>
-      <Link key="tasks" className="slide s-tasks" to="/tasks"><span><b>New tasks today</b><small>They change every day. Free coins and gifts</small><span className="btn small">See tasks</span></span><i><img className="slide-art" src="/art/i_tasks.webp" alt="" draggable="false" /></i></Link>
+      <Link key="tasks" className="slide s-tasks" to="/tasks"><span><b>New tasks today</b><small>They change every day. 5 coins for each one</small><span className="btn small">See tasks</span></span><i><img className="slide-art" src="/art/i_tasks.webp" alt="" draggable="false" /></i></Link>
       <button key="gifts" className="slide s-gifts" onClick={gifts}><span><b>New 3D gifts</b><small>Roses, cars, castles and a rocket</small><span className="btn small">See gifts</span></span><i><GiftIcon gift="rocket" size={124} /></i></button>
       <Link key="play" className="slide s-play" to="/games"><span><b>Ludo with friends</b><small>Carrom, pool and more, or practise with bots</small><span className="btn small">Open games</span></span><i><img className="slide-art" src="/art/i_dice.webp" alt="" draggable="false" /></i></Link>
       <Link key="tick" className="slide s-tick" to="/verified"><span><b>{me.verified ? 'You’re verified' : 'Get the blue badge'}</b><small>With two exclusive avatars</small><span className="btn small">See more</span></span><i><img className="slide-man" src="/c/nova-full.webp" alt="" draggable="false" /></i></Link>
@@ -136,7 +121,7 @@ function All({ around, create, gifts }) {
     </nav>
     {friends.length > 0 && <section><h2>Friends in rooms</h2><div className="friends">{friends.map((f) => (
       <button key={f.user.id} onClick={() => nav(`/room/${f.roomId}`)} aria-label={`Join ${f.user.name} in ${f.title}`}><Avatar user={f.user} size={58} live /><b translate="no">{f.user.name}</b><small translate="no">{f.title}</small></button>))}</div></section>}
-    <div className="land-bar"><div className="big-tabs" ref={list}>{SORTS.map(([id, l]) => <button key={id} aria-pressed={sort === id} onClick={() => { setSort(id); shut(); }}>{id === 'hot' && <Flame size={20} fill="currentColor" />}{l}</button>)}
+    <div className="land-bar"><div className="big-tabs">{SORTS.map(([id, l]) => <button key={id} aria-pressed={sort === id} onClick={() => { setSort(id); shut(); }}>{id === 'hot' && <Flame size={20} fill="currentColor" />}{l}</button>)}
       <button className="land-tab" aria-pressed={here} aria-expanded={drop} aria-label={`Rooms in ${land}. Choose a country`} onClick={() => { setSort('land'); setDrop(!drop); }}><i aria-hidden="true">{flag(land)}</i><span translate="no">{codeOf(land)}</span><ChevronDown size={18} /></button></div>
       {drop && <CountryPick value={here ? land : ''} mine={me.country} live={countries} onPick={(c) => { setLand(c); setSort('land'); shut(); }} onClose={shut} />}</div>
     <div className="chips">

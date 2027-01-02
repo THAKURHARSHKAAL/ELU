@@ -1,5 +1,5 @@
 // Tasks: every day's, the one-time ones, and the lucky star for the first people each day.
-// They pay free coins, free gifts and treasure boxes, never anything worth money.
+// Every task pays the same few free coins, never anything worth money.
 import { randomInt } from 'node:crypto';
 import { all, one, run, tx, AppError } from './db.js';
 import { economy, today } from './config.js';
@@ -8,58 +8,60 @@ import { give, putInBag, takeFromBag } from './items.js';
 import { move } from './wallet.js';
 
 export const LUCKY_FIRST = 30;
+/** What every task pays. */
+export const TASK_COINS = 5;
 // on: what the server sees someone do. to: where the app sends you to do it.
 // A new handful of these comes out every day, in turn, so no day looks like the one before.
 const DAILY = [
-  { id: 'mic', on: 'mic', n: 15, name: 'Stay on a seat for 15 minutes', coins: 6, to: '/' },
-  { id: 'gift1', on: 'gift', n: 1, name: 'Send a gift in a room', coins: 2, to: '/' },
-  { id: 'like', on: 'like', n: 3, name: 'Like 3 moments', coins: 2, to: '/moments' },
-  { id: 'game3', on: 'game', n: 3, name: 'Finish 3 games', coins: 12, to: '/games' },
-  { id: 'post', on: 'moment', n: 1, name: 'Post a moment', gift: ['candy', 3], to: '/moments' },
-  { id: 'talk', on: 'talk', n: 3, name: 'Chat in a room 3 times', coins: 2, to: '/' },
-  { id: 'gift5', on: 'gift', n: 5, name: 'Send 5 gifts in rooms', box: 1, to: '/' },
-  { id: 'rooms', on: 'room', n: 3, name: 'Visit 3 rooms', coins: 4, to: '/' },
-  { id: 'win', on: 'win', n: 1, name: 'Win a game', coins: 10, to: '/games' },
-  { id: 'comment', on: 'comment', n: 1, name: 'Comment on a moment', coins: 3, to: '/moments' },
-  { id: 'mic30', on: 'mic', n: 30, name: 'Stay on a seat for 30 minutes', box: 1, to: '/' },
-  { id: 'follow', on: 'follow', n: 1, name: 'Follow someone new', coins: 3, to: '/search' },
-  { id: 'solo', on: 'solo', n: 2, name: 'Finish 2 solo games', coins: 6, to: '/games' },
-  { id: 'talk10', on: 'talk', n: 10, name: 'Chat in rooms 10 times', gift: ['balloon', 2], to: '/' },
-  { id: 'look', on: 'look', n: 3, name: 'Open 3 profiles', coins: 3, to: '/search' },
-  { id: 'seat', on: 'seat', n: 1, name: 'Take a seat in a room', coins: 3, to: '/' },
+  { id: 'mic', on: 'mic', n: 15, name: 'Stay on a seat for 15 minutes', to: '/' },
+  { id: 'gift1', on: 'gift', n: 1, name: 'Send a gift in a room', to: '/' },
+  { id: 'like', on: 'like', n: 3, name: 'Like 3 moments', to: '/moments' },
+  { id: 'game3', on: 'game', n: 3, name: 'Finish 3 games', to: '/games' },
+  { id: 'post', on: 'moment', n: 1, name: 'Post a moment', to: '/moments' },
+  { id: 'talk', on: 'talk', n: 3, name: 'Chat in a room 3 times', to: '/' },
+  { id: 'gift5', on: 'gift', n: 5, name: 'Send 5 gifts in rooms', to: '/' },
+  { id: 'rooms', on: 'room', n: 3, name: 'Visit 3 rooms', to: '/' },
+  { id: 'win', on: 'win', n: 1, name: 'Win a game', to: '/games' },
+  { id: 'comment', on: 'comment', n: 1, name: 'Comment on a moment', to: '/moments' },
+  { id: 'mic30', on: 'mic', n: 30, name: 'Stay on a seat for 30 minutes', to: '/' },
+  { id: 'follow', on: 'follow', n: 1, name: 'Follow someone new', to: '/search' },
+  { id: 'solo', on: 'solo', n: 2, name: 'Finish 2 solo games', to: '/games' },
+  { id: 'talk10', on: 'talk', n: 10, name: 'Chat in rooms 10 times', to: '/' },
+  { id: 'look', on: 'look', n: 3, name: 'Open 3 profiles', to: '/search' },
+  { id: 'seat', on: 'seat', n: 1, name: 'Take a seat in a room', to: '/' },
 ];
 const STARS = [
-  { id: 'star-room', on: 'room', n: 1, name: 'Visit someone’s room', coins: 20, to: '/' },
-  { id: 'star-page', on: 'page', n: 1, name: 'Open your own profile', coins: 20, to: '/me/profile' },
-  { id: 'star-game', on: 'game', n: 1, name: 'Finish any game', coins: 20, to: '/games' },
-  { id: 'star-like', on: 'like', n: 1, name: 'Like a moment', coins: 20, to: '/moments' },
-  { id: 'star-talk', on: 'talk', n: 1, name: 'Say hi in a room', coins: 20, to: '/' },
-  { id: 'star-daily', on: 'daily', n: 1, name: 'Claim your daily coins', coins: 20, to: '/games' },
-  { id: 'star-look', on: 'look', n: 1, name: 'Visit someone’s profile', coins: 20, to: '/search' },
+  { id: 'star-room', on: 'room', n: 1, name: 'Visit someone’s room', to: '/' },
+  { id: 'star-page', on: 'page', n: 1, name: 'Open your own profile', to: '/me/profile' },
+  { id: 'star-game', on: 'game', n: 1, name: 'Finish any game', to: '/games' },
+  { id: 'star-like', on: 'like', n: 1, name: 'Like a moment', to: '/moments' },
+  { id: 'star-talk', on: 'talk', n: 1, name: 'Say hi in a room', to: '/' },
+  { id: 'star-daily', on: 'daily', n: 1, name: 'Claim your daily coins', to: '/games' },
+  { id: 'star-look', on: 'look', n: 1, name: 'Visit someone’s profile', to: '/search' },
 ];
-/** The game of the day: finishing it is always one of the daily tasks, and pays the most. */
+/** The game of the day: finishing it is always one of the daily tasks, and changes every day. */
 const GAME_DAYS = [['ludo', 'Fruit Ludo'], ['match', 'Fruit Match'], ['carrom', 'Fruit Carrom'], ['domino', 'Fruit Dominoes'], ['slash', 'Fruit Slash'], ['cards', 'Fruit Clash'], ['pool', 'Fruit Pool'], ['climb', 'Fruit Climb']];
 const SOLO = new Set(['match', 'slash']), PER_DAY = 5, STARS_A_DAY = 3;
 const GROWTH = [
-  { id: 'profile', name: 'Add a few words about yourself', coins: 10, to: '/me/edit', is: (u) => !!u.bio },
-  { id: 'friend', name: 'Make your first friend', coins: 10, to: '/search', is: (u) => !!one('SELECT 1 FROM follows f JOIN follows g ON g.user_id = f.target_id AND g.target_id = f.user_id WHERE f.user_id = ?', u.id) },
-  { id: 'family', name: 'Join a family', coins: 30, to: '/families', is: (u) => !!one("SELECT 1 FROM family_members WHERE user_id = ? AND status = 'member'", u.id) },
-  { id: 'cp', name: 'Find your first CP', coins: 50, to: '/cp', is: (u) => !!one("SELECT 1 FROM couples WHERE status = 'active' AND (a = ? OR b = ?)", u.id, u.id) },
-  { id: 'invite1', name: 'Invite a friend to ELU', box: 1, to: '/invite', is: (u) => invited(u) >= 1 },
-  { id: 'invite5', name: 'Invite 5 friends to ELU', box: 5, to: '/invite', is: (u) => invited(u) >= 5 },
-  { id: 'level5', name: 'Reach wealth or charm level 5', gift: ['balloon', 5], to: '/level', is: (u) => Math.max(u.gift_sent, u.gift_got) >= 1600 },
-  { id: 'svip', name: 'Reach SVIP for the first time', item: ['page-night', 7], to: '/svip', is: (u) => u.recharged >= 1000 },
+  { id: 'profile', name: 'Add a few words about yourself', to: '/me/edit', is: (u) => !!u.bio },
+  { id: 'friend', name: 'Make your first friend', to: '/search', is: (u) => !!one('SELECT 1 FROM follows f JOIN follows g ON g.user_id = f.target_id AND g.target_id = f.user_id WHERE f.user_id = ?', u.id) },
+  { id: 'family', name: 'Join a family', to: '/families', is: (u) => !!one("SELECT 1 FROM family_members WHERE user_id = ? AND status = 'member'", u.id) },
+  { id: 'cp', name: 'Find your first CP', to: '/cp', is: (u) => !!one("SELECT 1 FROM couples WHERE status = 'active' AND (a = ? OR b = ?)", u.id, u.id) },
+  { id: 'invite1', name: 'Invite a friend to ELU', to: '/invite', is: (u) => invited(u) >= 1 },
+  { id: 'invite5', name: 'Invite 5 friends to ELU', to: '/invite', is: (u) => invited(u) >= 5 },
+  { id: 'level5', name: 'Reach wealth or charm level 5', to: '/level', is: (u) => Math.max(u.gift_sent, u.gift_got) >= 1600 },
+  { id: 'svip', name: 'Reach SVIP for the first time', to: '/svip', is: (u) => u.recharged >= 1000 },
 ];
 const dayNo = (day) => Math.round(Date.parse(`${day}T00:00:00Z`) / 864e5);
 const turn = (list, n, day) => Array.from({ length: n }, (_, i) => list[(dayNo(day) * n + i) % list.length]);
-export const gameOfDay = (day = today()) => { const [id, name] = GAME_DAYS[dayNo(day) % GAME_DAYS.length]; return { id, name, coins: 15, to: SOLO.has(id) ? `/games/${id}` : '/games' }; };
+export const gameOfDay = (day = today()) => { const [id, name] = GAME_DAYS[dayNo(day) % GAME_DAYS.length]; return { id, name, coins: TASK_COINS, to: SOLO.has(id) ? `/games/${id}` : '/games' }; };
 /** Everything someone can do on a day. */
 export function tasksFor(day = today()) {
   const g = gameOfDay(day);
   return [
-    { id: `day-${g.id}`, set: 'daily', on: g.id, n: 1, name: `Finish a game of ${g.name}`, coins: g.coins, to: g.to },
+    { id: `day-${g.id}`, set: 'daily', on: g.id, n: 1, name: `Finish a game of ${g.name}`, to: g.to },
     ...turn(DAILY, PER_DAY, day).map((t) => ({ ...t, set: 'daily' })), ...GROWTH.map((t) => ({ ...t, set: 'growth' })), ...turn(STARS, STARS_A_DAY, day).map((t) => ({ ...t, set: 'lucky' })),
-  ];
+  ].map((t) => ({ ...t, coins: TASK_COINS }));
 }
 const invited = (u) => one('SELECT COUNT(*) AS n FROM users WHERE invited_by = ? AND onboarded = 1', u.id).n;
 const EVENTS = {};
@@ -91,15 +93,12 @@ export const claimTask = (u, id) => tx(() => {
   if (t.left === 0) throw new AppError('Today’s lucky stars are all taken. Try again tomorrow');
   if (!t.ready) throw new AppError('This task isn’t finished yet');
   run('INSERT INTO task_claims VALUES (?,?,?)', u.id, keyOf(t, today()), Date.now());
-  if (t.coins) move(u.id, 'coins', t.coins, 'task', t.name);
-  if (t.box) putInBag(u.id, 'box', t.box);
-  if (t.gift) putInBag(u.id, ...t.gift);
-  if (t.item) give(u.id, ...t.item);
+  move(u.id, 'coins', t.coins, 'task', t.name);
 });
 
-/** A treasure box from a task. It is always free, and holds only free things. */
+/** A treasure box someone still has; tasks gave them before 1.10. It is always free, and holds only free things. */
 export const openBox = (userId) => tx(() => {
-  if (!takeFromBag(userId, 'box', 1)) throw new AppError('You have no treasure box. Finish tasks to get one');
+  if (!takeFromBag(userId, 'box', 1)) throw new AppError('You have no treasure box');
   const luck = randomInt(100);
   if (luck < 50) { const n = 5 + randomInt(16); move(userId, 'coins', n, 'task', 'Treasure box'); return { coins: n }; }
   if (luck < 85) { const g = economy.free[randomInt(economy.free.length)], n = 2 + randomInt(4); putInBag(userId, g.id, n); return { gift: g.id, n }; }

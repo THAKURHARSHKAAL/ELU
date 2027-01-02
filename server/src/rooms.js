@@ -75,6 +75,7 @@ export function createRooms(io) {
     io.to(chan(id)).emit('room:message', m);
   }
   /** Pictures from the chat go when their messages go. */
+  const dropSong = (s) => { if (s.music?.song) dropMedia([s.music.song.id]); };
   const forget = (list) => dropMedia(list.flatMap((m) => (m.photo ? [m.photo] : [])));
   const roomOf = (userId) => { for (const [id, s] of live) if (s.members.has(userId)) return id; return null; };
   const adminsOf = (id) => all('SELECT user_id AS id FROM room_admins WHERE room_id = ? ORDER BY rowid', id).map((x) => x.id);
@@ -186,7 +187,7 @@ export function createRooms(io) {
     for (const sid of m.sockets) io.sockets.sockets.get(sid)?.leave(chan(id));
     dropFromVoice(id, userId);
     if (kicked) io.to(`user:${userId}`).emit('room:kicked', { text: kicked });
-    if (!s.members.size) { clearTimeout(s.pk?.timer); fun.ended(id, s); forget(s.chat); live.delete(id); return; }
+    if (!s.members.size) { clearTimeout(s.pk?.timer); fun.ended(id, s); forget(s.chat); dropSong(s); live.delete(id); return; }
     system(id, `${m.user.name} left`);
     push(id);
   }
@@ -309,13 +310,20 @@ export function createRooms(io) {
       system(id, 'PK battle started. Gifts to your side score points'); push(id);
     },
     /** Music for everyone in the room. `at` lets every phone play the same bar, also for people who come in later. */
-    'room:music': (u, { track }) => {
+    'room:music': (u, { track, song, name }) => {
       const { id, r, s } = ctx(u.id);
       if (r.host_id !== u.id && seatOf(s, u.id) < 0 && !adminsOf(id).includes(u.id)) throw new AppError('Take a seat to change the music');
-      if (!track) { if (s.music) { s.music = null; system(id, `${u.name} stopped the music`); push(id); } return; }
+      if (!track) { if (s.music) { dropSong(s); s.music = null; system(id, `${u.name} stopped the music`); push(id); } return; }
+      if (track === 'phone') { // a song from someone's phone. It goes when the music changes or the room empties
+        useMedia(u.id, [String(song)], ['song']); inChat(song); dropSong(s);
+        const title = String(name || '').replace(/[\p{C}]/gu, '').trim().slice(0, 40) || 'Song';
+        s.music = { track, song: { id: song, name: title }, at: Date.now(), by: u.name };
+        system(id, `${u.name} is playing ${title}`); push(id); return;
+      }
       const m = ROOM_MUSIC.find((x) => x.id === track);
       if (!m) throw new AppError('Pick a kind of music');
       if (s.music?.track === m.id) return;
+      dropSong(s);
       s.music = { track: m.id, at: Date.now(), by: u.name };
       system(id, `${u.name} is playing ${m.name}`); push(id);
     },

@@ -1,7 +1,7 @@
 // Settings and the pages they open: blocked people, account, network check, about, feedback, invitations and wallet history.
 import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { Crown, Brush, ChevronRight, Clock, Copy, Database, Eye, FileText, Info, ImagePlus, LifeBuoy, LogOut, Moon, Repeat2, Scale, Share2, ShieldCheck, ShieldX, Smartphone, Sun, Trash2, Wifi, X } from 'lucide-react';
+import { Crown, Brush, ChevronRight, Clock, Copy, Database, Eye, FileText, Info, ImagePlus, Languages, LifeBuoy, LogOut, Moon, Repeat2, Scale, Share2, ShieldCheck, ShieldX, Smartphone, Sun, Trash2, Wifi, X } from 'lucide-react';
 import { api, get, post, session } from '../api.js';
 import { accounts, dropAccount } from '../accounts.js';
 import { signOut } from '../login.js';
@@ -11,12 +11,13 @@ import { Legal } from '../legal.jsx';
 import { forget, keepStar } from '../recent.js';
 import { getHours, getTheme, setHours, setTheme } from '../theme.js';
 import { play, setSound, soundOn } from '../sfx.js';
-import { LangPick, musicOn, setMusicOn } from '../Extras.jsx';
+import { getLang } from '../i18n/index.js';
+import { LangSheet, langName, musicOn, setMusicOn } from '../Extras.jsx';
 import { mediaUrl, uploadMedia } from '../media.js';
 import { KIND } from './Wallet.jsx';
 import { Toggle } from './Mine.jsx';
 
-export const VERSION = '1.9';
+export const VERSION = '1.10';
 const SWITCH = 'elu-room-switch';
 export const roomSwitch = () => localStorage.getItem(SWITCH) === '1';
 function Licences({ onClose }) {
@@ -73,7 +74,8 @@ export function Settings() {
         <Toggle label="Next room button" hint="A button in rooms that takes you to another one" on={next} onChange={(v) => { localStorage.setItem(SWITCH, v ? '1' : '0'); setNext(v); }} />
         <Toggle label="Music in the app" on={music} onChange={(v) => { setMusicOn(v); setM(v); }} /><Toggle label="Sounds and vibration" on={sound} onChange={(v) => { setSound(v); setS(v); play('pop', 3); }} /></div>
       <h2>Look and language</h2><div className="stack"><fieldset><legend>Appearance</legend><div className="looks">{[['royal', 'Royal', Crown], ['time', 'By time of day', Clock], ['light', 'Light', Sun], ['dark', 'Dark', Moon], ['auto', 'Same as phone', Smartphone]].map(([id, l, Icon]) => <button key={id} aria-pressed={look === id} onClick={() => { setTheme(id); setLook(id); }}><Icon size={22} />{l}</button>)}</div>
-        {look === 'time' && <><div className="grid2 hours">{['Day starts', 'Night starts'].map((l, i) => <label key={l}>{l}<input type="time" value={hours[i]} onChange={(e) => { if (!e.target.value) return; const h = hours.with(i, e.target.value); setH(h); setHours(h); }} /></label>)}</div><small>Light by day, dark by night. ELU changes by itself.</small></>}</fieldset><LangPick /></div>
+        {look === 'time' && <><div className="grid2 hours">{['Day starts', 'Night starts'].map((l, i) => <label key={l}>{l}<input type="time" value={hours[i]} onChange={(e) => { if (!e.target.value) return; const h = hours.with(i, e.target.value); setH(h); setHours(h); }} /></label>)}</div><small>Light by day, dark by night. ELU changes by itself.</small></>}</fieldset></div>
+      <div className="card-list lang-row"><Row icon={Languages} label="Language" extra={<small translate="no">{langName(getLang())}</small>} onClick={() => setSheet('lang')} /></div>
       <h2>This phone</h2><div className="card-list">
         <Row icon={Brush} label="Clear chat history" onClick={async () => { if (confirm('Clear all your private chats? Only your side is cleared.')) { setMe(await post('/mine/clear-chats')); say('Your chats are cleared'); } }} />
         <Row icon={Database} label="Clear cache" extra={cache !== null && <small>{size(cache)}</small>} onClick={async () => { forget(me.id); keepStar(null); if (window.caches) for (const k of await caches.keys()) await caches.delete(k); setCache(await cacheSize()); say('Cache cleared'); }} />
@@ -81,7 +83,7 @@ export function Settings() {
       <h2>About ELU</h2><div className="card-list"><Row icon={Info} label="About" extra={<small>{`Version ${VERSION}`}</small>} onClick={() => setSheet('about')} /><Row icon={LifeBuoy} label="Help and feedback" to="/feedback" /><Row icon={Eye} label="Privacy Policy" onClick={() => setSheet('privacy')} /><Row icon={Scale} label="Terms of Service" onClick={() => setSheet('terms')} /><Row icon={FileText} label="Open-source licences" onClick={() => setSheet('notes')} /></div>
       <div className="stack"><Go className="btn ghost" onClick={out}><LogOut size={18} />Log out</Go>
         <Go className="btn danger" onClick={async () => { if (confirm('Delete your account for good? Your profile, chats, moments and coins will be lost.')) { await api('DELETE', '/me'); await out(); } }}><Trash2 size={18} />Delete account</Go></div>
-      {sheet === 'blocked' && <Blocked onClose={close} />}{sheet === 'account' && <Account onClose={close} />}{sheet === 'net' && <Network onClose={close} />}{sheet === 'notes' && <Licences onClose={close} />}
+      {sheet === 'lang' && <LangSheet onClose={close} />}{sheet === 'blocked' && <Blocked onClose={close} />}{sheet === 'account' && <Account onClose={close} />}{sheet === 'net' && <Network onClose={close} />}{sheet === 'notes' && <Licences onClose={close} />}
       {sheet === 'switch' && <Switch onClose={close} add={() => { leave(); session.set(null); setMe(null); }} />}{['privacy', 'terms'].includes(sheet) && <Legal page={sheet} onClose={close} />}
       {sheet === 'about' && <Sheet title="About ELU" onClose={close}><div className="about-elu"><img src="/icon-192.png" alt="" width="84" /><b>ELU</b><small>{`Version ${VERSION}`}</small></div><p>Voice rooms, games and friends. For people who are 18 or older.</p><p>Be kind, keep it legal, and don’t share personal details in rooms. Report anyone who breaks this.</p></Sheet>}
     </div></Page>

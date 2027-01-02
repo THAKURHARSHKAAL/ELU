@@ -71,6 +71,7 @@ test('tasks: new every day, seen by the server, paid once, and the lucky star fo
   }
   assert.equal(seen.size, 16); assert.deepEqual([coinsFor('2027-01-03'), coinsFor('2027-01-04')], [60, 30]);
   let t = (await cy.get('/mine/tasks')).body; assert.ok(t.ends > Date.now() && t.ends <= Date.now() + 864e5);
+  assert.ok(t.tasks.every((x) => x.coins === 5 && !x.box && !x.gift && !x.item), 'every task pays 5 coins');
   const mine = tasksFor().find((x) => x.set === 'daily' && x.coins), star = tasksFor().find((x) => x.set === 'lucky');
   run('DELETE FROM task_daily WHERE user_id = ?', cy.id);
   no(await cy.post('/mine/tasks', { id: mine.id }), /isn’t finished/); for (let i = 0; i < mine.n + 2; i++) bump(cy.id, mine.on);

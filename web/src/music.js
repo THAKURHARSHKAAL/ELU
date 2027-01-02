@@ -1,4 +1,4 @@
-// ELU's music, played by the phone itself: no song files, nothing to license. Every phone in a room works out
+// ELU's own music, played by the phone itself: no song files, nothing to license. Every phone in a room works out
 // the same notes from the same start time, so the room hears the same bar.
 import { audio, onAudio } from './audio.js';
 
@@ -97,9 +97,19 @@ export function song(x, id, dest) {
 
 // ---- What's playing now. One song at a time. ----
 let want = null, live = null, volume = 1;
+/** A song file someone sent to the room. It loops, and every phone is at the same place in it. */
+function startFile() {
+  const el = new Audio(want.url), { at, offset = 0 } = want, me = { key: want.key, el };
+  const place = () => (at ? Math.max(0, (Date.now() + offset - at) / 1000) % (el.duration || 1e9) : 0);
+  el.loop = true; el.volume = 0; live = me;
+  el.onloadedmetadata = () => { el.currentTime = place(); el.play().catch(() => {}); };
+  el.onplaying = () => { el.onplaying = null; if (at && Math.abs(el.currentTime - place()) > 1) el.currentTime = place(); };
+  me.timer = setInterval(() => { const d = volume - el.volume; el.volume = Math.min(1, Math.max(0, Math.abs(d) < 0.03 ? volume : el.volume + d * 0.3)); }, 60);
+}
 function start() {
   const x = audio();
   if (!want || !x || x.state !== 'running' || live) return;
+  if (want.url) { startFile(); return; }
   const out = x.createGain(), s = song(x, want.id, out), past = want.at === undefined ? 0 : Math.max(0, (Date.now() + (want.offset || 0) - want.at) / 1000);
   out.gain.setValueAtTime(0.0001, x.currentTime); out.gain.linearRampToValueAtTime(volume, x.currentTime + 0.8); out.connect(x.destination);
   let n = Math.ceil(past / s.stepLen);
@@ -109,6 +119,7 @@ function start() {
 }
 function stop() {
   if (!live) return;
+  if (live.el) { const { el, timer } = live; live = null; clearInterval(timer); el.onloadedmetadata = null; el.pause(); el.removeAttribute('src'); el.load(); return; }
   const { out, s, timer } = live, x = audio(); live = null; clearInterval(timer);
   out.gain.cancelScheduledValues(x.currentTime); out.gain.setTargetAtTime(0, x.currentTime, 0.12);
   setTimeout(() => { s.stop(); out.disconnect(); }, 700);
@@ -116,11 +127,11 @@ function stop() {
 /** Play this, or nothing. `at` is when it began by the server's clock. Asking again for the same thing changes nothing. */
 export function playMusic(next) {
   const key = next && `${next.id}:${next.at || ''}`;
-  if (next && !SONGS[next.id]) next = null;
+  if (next && !next.url && !SONGS[next.id]) next = null;
   if ((want?.key || null) === (next ? key : null)) return;
   want = next && { ...next, key }; stop(); start();
 }
-export function setVolume(v) { volume = v; if (live) live.out.gain.setTargetAtTime(Math.max(0.0001, v), audio().currentTime, 0.18); }
+export function setVolume(v) { volume = v; if (live?.out) live.out.gain.setTargetAtTime(Math.max(0.0001, v), audio().currentTime, 0.18); }
 export const playing = () => live?.key || null;
 // The phone lets sound start after the first touch, and stops it when the app is in the background.
 onAudio((on) => { if (on) start(); else stop(); });

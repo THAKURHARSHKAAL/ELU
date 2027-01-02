@@ -2,7 +2,7 @@
 import { Countdown } from '../party.jsx';
 import { useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
-import { Check, Crown, Gem, Lock, Megaphone, Package, Palette, Sparkles, Star } from 'lucide-react';
+import { Check, Crown, Gem, Lock, Megaphone, Palette, Sparkles, Star } from 'lucide-react';
 import { post } from '../api.js';
 import { useApp } from '../store.jsx';
 import { Amount, Avatar, Empty, Go, Loaded, Medals, Name, Page, Plate, Sheet, Tabs, UserRow, ago, day, fmt, useLoad } from '../ui.jsx';
@@ -80,10 +80,10 @@ export function Bag() {
   const { me, setMe, config } = useApp(), [q, setQ] = useSearchParams(), tab = q.get('tab') || 'gifts', [pick, setPick] = useState(null), [got, setGot] = useState(null), { free, store } = config.economy;
   const gifts = free.filter((g) => me.bag[g.id]), items = store.filter((x) => x.kind === tab && mine(me, x)), n = me.bag.box || 0;
   return <Page title="Bag" back actions={<Link className="strong" to="/store">Store</Link>}>
-    <div className="tab-scroll"><Tabs value={tab} onChange={(t) => setQ({ tab: t }, { replace: true })} items={BAG} /></div>
-    {tab === 'gifts' ? (gifts.length ? <><p className="muted">Free gifts from tasks and boxes. Send them in a room: tap the gift button, then Bag.</p><div className="gifts">{gifts.map((g) => <div key={g.id} className="bag-gift"><GiftIcon gift={g.id} size={70} /><b>{g.name}</b><small>×{fmt(me.bag[g.id])}</small></div>)}</div></> : <Empty title="No gifts in your bag"><p>Finish tasks to get free ones.</p><Link className="btn" to="/tasks">See tasks</Link></Empty>)
+    <div className="tab-scroll"><Tabs value={tab} onChange={(t) => setQ({ tab: t }, { replace: true })} items={BAG.filter(([id]) => id !== 'boxes' || n > 0 || tab === 'boxes')} /></div>
+    {tab === 'gifts' ? (gifts.length ? <><p className="muted">Free gifts. Send them in a room: tap the gift button, then Bag.</p><div className="gifts">{gifts.map((g) => <div key={g.id} className="bag-gift"><GiftIcon gift={g.id} size={70} /><b>{g.name}</b><small>×{fmt(me.bag[g.id])}</small></div>)}</div></> : <Empty title="No gifts in your bag"><p>Free gifts you get show up here.</p></Empty>)
       : tab === 'boxes' ? <section className="chest"><img src={got ? '/art/chest_open.webp' : '/art/chest.webp'} className={got ? 'burst' : ''} alt="" />{got ? <><b>{got.coins ? `You got ${fmt(got.coins)} coins` : got.gift ? <>{`You got ${got.n} free gifts`} <GiftIcon gift={got.gift} size={38} /></> : <>{got.name}</>}</b>{got.item && <small>{`Yours for ${got.days} days`}</small>}</> : <b>{n === 1 ? 'You have 1 treasure box' : `You have ${n} treasure boxes`}</b>}
-        {n > 0 ? <Go data-sfx="none" onClick={async () => { const r = await post('/mine/box'); setGot(r.got); setMe(r.me); play('win'); }}>{got ? 'Open another' : 'Open one'}</Go> : <Link className="btn" to="/tasks">Get boxes from tasks</Link>}
+        {n > 0 ? <Go data-sfx="none" onClick={async () => { const r = await post('/mine/box'); setGot(r.got); setMe(r.me); play('win'); }}>{got ? 'Open another' : 'Open one'}</Go> : null}
         <small>Treasure boxes are always free. Inside are coins, free gifts or something to wear for 3 days.</small></section>
         : items.length ? <div className={`goods k-${tab}`}>{items.map((x) => { const have = mine(me, x), on = tab === 'id' ? me.nice === x.id : me[x.kind] === x.id; return <button key={x.id} className={`good k-${x.kind}`} onClick={() => setPick(x)}><Preview item={x} me={me} Avatar={Avatar} />{!['plate', 'id'].includes(x.kind) && <b>{x.name}</b>}{on ? <span className="state on"><Check size={14} />Wearing</span> : <span className="state">{have.until ? `Until ${day(have.until)}` : 'Yours'}</span>}</button>; })}</div>
           : <Empty title="Nothing here yet"><p>Things you buy, earn or get as gifts show up here.</p><Link className="btn" to={store.some((x) => x.kind === tab && x.plans) ? `/store?tab=${tab}` : '/level'}>{store.some((x) => x.kind === tab && x.plans) ? 'Open the store' : 'See how to get them'}</Link></Empty>}
@@ -91,7 +91,7 @@ export function Bag() {
 }
 
 // ---- Tasks ----
-const Prize = ({ t }) => { const { config } = useApp(), item = t.item && config.economy.store.find((x) => x.id === t.item[0]); return <span className="prize">{t.coins ? <Amount kind="coins" n={`+${fmt(t.coins)}`} size={15} /> : t.box ? <><img src="/art/chest.webp" alt="" />{t.box === 1 ? 'Treasure box' : `${t.box} treasure boxes`}</> : t.gift ? <><GiftIcon gift={t.gift[0]} size={24} />×{t.gift[1]}</> : <><Package size={15} />{item?.name}</>}</span>; };
+const Prize = ({ t }) => <span className="prize"><Amount kind="coins" n={`+${fmt(t.coins)}`} size={15} /></span>;
 export function Tasks() {
   const { me, setMe, say } = useApp(), load = useLoad('/mine/tasks'), nav = useNavigate();
   const Row = (t) => <div className="row" key={t.id}><span className="row-main"><span><b>{t.name}</b><small className="t-line"><Prize t={t} />{t.n > 1 && <>{` ${t.done}/${t.n}`}</>}{t.left !== undefined && !t.claimed && <> · {t.left === 1 ? '1 star left' : `${t.left} stars left`}</>}</small></span></span>

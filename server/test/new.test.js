@@ -144,3 +144,28 @@ test('games run on coins alone, and extras never pay more coins', async () => {
 test('every balance equals the sum of its ledger', () => {
   for (const c of ['coins']) for (const u of all(`SELECT id, ${c} AS bal FROM users`)) assert.equal(one('SELECT COALESCE(SUM(delta), 0) AS n FROM ledger WHERE user_id = ? AND currency = ?', u.id, c).n, u.bal);
 });
+
+test('videos stop at 60 seconds, and a song from a phone plays for the room and is gone after', async () => {
+  const ana = await person('Songana'), ben = await person('Songben');
+  const box = (type, body) => { const b = Buffer.alloc(8 + body.length); b.writeUInt32BE(b.length, 0); b.write(type, 4, 'latin1'); body.copy(b, 8); return b; };
+  const clip = (seconds) => { const h = Buffer.alloc(100); h.writeUInt32BE(1000, 12); h.writeUInt32BE(seconds * 1000, 16); return Buffer.concat([box('ftyp', Buffer.from('isom\0\0\0\0isom')), box('mdat', Buffer.alloc(40)), box('moov', box('mvhd', h))]).toString('base64'); };
+  assert.equal((await ana.post('/media', { data: clip(60) })).status, 200);
+  assert.match((await ana.post('/media', { data: clip(75) })).body.error, /60 seconds/);
+
+  const mp3 = Buffer.concat([Buffer.from('ID3'), Buffer.alloc(300, 7)]).toString('base64');
+  assert.match((await ana.post('/media', { data: mp3 })).body.error, /photo or a video/, 'a song is not a moment');
+  assert.match((await ana.post('/media', { data: Buffer.from('<html>'.repeat(20)).toString('base64'), song: true })).body.error, /isn’t a song/);
+  const up = async (p) => (await p.post('/media', { data: mp3, song: true })).body, s1 = await up(ana), s2 = await up(ana), bens = await up(ben);
+  assert.equal(s1.kind, 'song'); assert.match((await ana.post('/moments', { text: 'x', media: [s1.id] })).body.error, /again/);
+  const room = (await ana.post('/rooms', { title: 'Songs', emoji: '🎵' })).body.id;
+  await ana.emit('room:join', { roomId: room }); await ben.emit('room:join', { roomId: room });
+  const there = (id) => fetch(`${base}/media/${id}`).then((r) => r.status);
+  assert.equal((await ben.emit('room:music', { track: 'phone', song: bens.id, name: 'No' })).ok, false, 'only from a seat');
+  assert.equal((await ana.emit('room:music', { track: 'phone', song: bens.id, name: 'Not mine' })).ok, false);
+  assert.equal((await ana.emit('room:music', { track: 'phone', song: s1.id, name: ' My song ' })).ok, true);
+  const now = async () => (await ben.emit('room:join', { roomId: room })).data.state.music;
+  assert.deepEqual((await now()).song, { id: s1.id, name: 'My song' });
+  const r = await fetch(`${base}/media/${s1.id}`); assert.equal(r.headers.get('content-type'), 'audio/mpeg');
+  await ana.emit('room:music', { track: 'phone', song: s2.id, name: 'Two' }); assert.deepEqual([await there(s1.id), await there(s2.id)], [404, 200]);
+  await ana.emit('room:music', { track: 'lofi' }); assert.equal(await there(s2.id), 404); assert.equal((await now()).song, undefined);
+});

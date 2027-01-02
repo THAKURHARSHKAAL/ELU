@@ -7,8 +7,8 @@ android {
         applicationId "com.elu.app"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 10
-        versionName "1.9"
+        versionCode 11
+        versionName "1.10"
         resValue "string", "facebook_app_id", project.findProperty('FACEBOOK_APP_ID') ?: "0"
         resValue "string", "facebook_client_token", project.findProperty('FACEBOOK_CLIENT_TOKEN') ?: "0"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"

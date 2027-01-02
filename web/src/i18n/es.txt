@@ -1498,3 +1498,18 @@ Abre la primera o elige otro país.
 Prueba otro tipo.
 No se encontró ningún país
 Entrando…
+Cambian cada día. 5 monedas por cada una
+Hasta 4 fotos, o un vídeo de 60 segundos como máximo.
+Los vídeos pueden durar hasta 60 segundos. Este dura {0}. Recórtalo antes en tu galería
+Los vídeos pueden durar hasta 60 segundos
+Poner una canción de mi teléfono
+Poner otra canción de mi teléfono
+Enviando tu canción…
+MP3 o M4A, hasta 12 MB
+Puesta por {0}
+Pon solo canciones que puedas compartir. La canción se repite hasta que la cambies y no se guarda.
+Esta canción es demasiado grande. Elige una de menos de 12 MB
+Este teléfono no puede abrir ese archivo. Elige MP3 o M4A
+ELU no puede poner este archivo. Elige MP3 o M4A
+Regalos gratis. Envíalos en una sala: toca el botón de regalo y luego Bolsa.
+Los regalos gratis que consigas aparecen aquí.

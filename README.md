@@ -59,7 +59,7 @@ Every night the database copy goes to the bucket too, and stays 30 days. Deletin
 | | How you get it | What it does | Turns into |
 | --- | --- | --- | --- |
 | Coins | Bought, or free: daily, tasks, games, invitations. Half of a gift's price goes to the person who gets it | Gifts, VIP, store items, Pass Plus, lucky boxes, extras in games | Nothing outside ELU |
-| Free gifts | Tasks, treasure boxes, first purchase | Sent in rooms from the bag | Nothing: no coins, no levels |
+| Free gifts | Treasure boxes, first purchase | Sent in rooms from the bag | Nothing: no coins, no levels |
 
 Coins are the only currency, and they never turn back into money. So games must never take coins as an entry or a bet, and nothing with a random prize may be sold: people pay for coins, and India bans online money games. Entry is free, ELU pays small fixed prizes with a limit per day (`win`, `spin` and `arcadeDaily` in `server/src/config.js`), and extras never change a prize.
 
@@ -137,10 +137,10 @@ The room menu has the rest: lucky boxes, PK, the video hall, the Super Player wh
 - **SVIP 1 to 6**: from all coins someone ever bought, so it doesn't run out; a refund lowers it. People can hide it.
 - **VIP 1 to 5**: bought for a number of days.
 - **Special IDs**: short numbers in the store. They replace the 8-digit ID while they last.
-- **Badges** (`medals.js`, `badges.js`) come by themselves. **Tasks** (`tasks.js`) pay coins, free gifts and treasure boxes; the lucky star is for the first 30 people a day.
+- **Badges** (`medals.js`, `badges.js`) come by themselves. **Tasks** (`tasks.js`) pay 5 coins each (`TASK_COINS`); the lucky star is for the first 30 people a day.
 - **First purchase gift** and the gift for invited people are in `server/src/config.js`.
 
-Treasure boxes come only from free tasks. Don't sell them: a paid box with a random prize is a chance game.
+Tasks no longer give treasure boxes; people can still open the ones they have. Don't sell them: a paid box with a random prize is a chance game.
 
 ## Agencies
 
@@ -154,7 +154,7 @@ Daily tasks, the lucky stars, the game of the day and the daily coins change by 
 
 ## Photos and videos in Moments
 
-Up to four photos or one video of a minute (12 MB) a post, 300 MB a person. The app shrinks them first and removes the place they were taken. They are kept in the database (`media` table), so it grows with use; back it up with that in mind. Reported posts show their pictures in the admin panel.
+Up to four photos or one video of at most 60 seconds (12 MB) a post; longer videos are refused, in the app and on the server, 300 MB a person. The app shrinks them first and removes the place they were taken. They are kept in the database (`media` table), so it grows with use; back it up with that in mind. Reported posts show their pictures in the admin panel.
 
 ## 3D pictures
 
@@ -166,7 +166,7 @@ Everyone gets a random 8-digit ID like `#48207316`. IDs with letters from before
 
 ## Music and sounds
 
-Every song and sound is made on the phone by `web/src/music.js` and `web/src/sfx.js`, so there are no music files and no music licences. In a room, the host and the people on seats pick one of the 8 kinds in `server/src/music.js`, and everyone hears it at the same point. People can turn off app music and sounds in Settings.
+Every song and sound is made on the phone by `web/src/music.js` and `web/src/sfx.js`, so that music needs no files and no licences. People can also play a song from their phone in a room (MP3, M4A, AAC, OGG, WAV, FLAC up to 12 MB): it is sent to the server, every phone plays it from the same point, and it is deleted when the music changes or the room empties. They must have the right to share it; the terms say so, and a licence may be needed before this is open to the public in a big way. In a room, the host and the people on seats pick one of the 8 kinds in `server/src/music.js`, and everyone hears it at the same point. People can turn off app music and sounds in Settings.
 
 ## Languages
 

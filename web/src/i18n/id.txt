@@ -1498,3 +1498,18 @@ Mulai yang pertama, atau pilih negara lain.
 Coba jenis lain.
 Negara tidak ditemukan
 Bergabung…
+Berubah setiap hari. 5 koin untuk tiap tugas
+Hingga 4 foto, atau satu video maksimal 60 detik.
+Video maksimal 60 detik. Yang ini {0}. Potong dulu di galeri
+Video maksimal 60 detik
+Putar lagu dari ponsel saya
+Putar lagu lain dari ponsel saya
+Mengirim lagumu…
+MP3 atau M4A, hingga 12 MB
+Diputar oleh {0}
+Putar hanya lagu yang boleh kamu bagikan. Lagu berulang sampai kamu ganti, dan tidak disimpan.
+Lagu ini terlalu besar. Pilih yang di bawah 12 MB
+Ponsel ini tidak bisa memutar file itu. Pilih MP3 atau M4A
+ELU tidak bisa memutar file ini. Pilih MP3 atau M4A
+Hadiah gratis. Kirim di ruang: ketuk tombol hadiah, lalu Tas.
+Hadiah gratis yang kamu dapat muncul di sini.
