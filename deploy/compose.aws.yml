@@ -1,0 +1,4 @@
+# On AWS the data lives on its own disk, mounted at /srv/elu.
+volumes:
+  elu-data: { driver: local, driver_opts: { type: none, o: bind, device: /srv/elu/data } }
+  caddy-data: { driver: local, driver_opts: { type: none, o: bind, device: /srv/elu/caddy } }

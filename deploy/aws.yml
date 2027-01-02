@@ -1,0 +1,124 @@
+# ELU on AWS: one server, its own disk for the data, a fixed address and a private bucket for copies.
+# No SSH: people get in with AWS Systems Manager. See "Go live on AWS" in README.md.
+AWSTemplateFormatVersion: "2010-09-09"
+Description: ELU app, voice server and backups on one EC2 server
+Parameters:
+  Ami: { Type: "AWS::EC2::Image::Id", Description: "Ubuntu 24.04 amd64. Keep the same one on updates, or the server is replaced" }
+  InstanceType: { Type: String, Default: t3.small, AllowedValues: [t3.small, t3.medium, t3.large, m7i-flex.large] }
+  DataGb: { Type: Number, Default: 20, MinValue: 10, MaxValue: 500 }
+Resources:
+  Vpc:
+    Type: AWS::EC2::VPC
+    Properties: { CidrBlock: 10.20.0.0/16, EnableDnsSupport: true, EnableDnsHostnames: true, Tags: [{ Key: Name, Value: elu }] }
+  Gateway:
+    Type: AWS::EC2::InternetGateway
+    Properties: { Tags: [{ Key: Name, Value: elu }] }
+  GatewayLink:
+    Type: AWS::EC2::VPCGatewayAttachment
+    Properties: { VpcId: !Ref Vpc, InternetGatewayId: !Ref Gateway }
+  Subnet:
+    Type: AWS::EC2::Subnet
+    Properties: { VpcId: !Ref Vpc, CidrBlock: 10.20.1.0/24, AvailabilityZone: !Select [0, !GetAZs ""], MapPublicIpOnLaunch: true, Tags: [{ Key: Name, Value: elu }] }
+  Routes:
+    Type: AWS::EC2::RouteTable
+    Properties: { VpcId: !Ref Vpc, Tags: [{ Key: Name, Value: elu }] }
+  Out:
+    Type: AWS::EC2::Route
+    DependsOn: GatewayLink
+    Properties: { RouteTableId: !Ref Routes, DestinationCidrBlock: 0.0.0.0/0, GatewayId: !Ref Gateway }
+  SubnetRoutes:
+    Type: AWS::EC2::SubnetRouteTableAssociation
+    Properties: { SubnetId: !Ref Subnet, RouteTableId: !Ref Routes }
+  Firewall:
+    Type: AWS::EC2::SecurityGroup
+    Properties:
+      GroupDescription: ELU web and voice
+      VpcId: !Ref Vpc
+      SecurityGroupIngress:
+        - { IpProtocol: tcp, FromPort: 80, ToPort: 80, CidrIp: 0.0.0.0/0, Description: Web (sends people to https) }
+        - { IpProtocol: tcp, FromPort: 443, ToPort: 443, CidrIp: 0.0.0.0/0, Description: Web }
+        - { IpProtocol: tcp, FromPort: 7881, ToPort: 7881, CidrIp: 0.0.0.0/0, Description: Voice when UDP is blocked }
+        - { IpProtocol: udp, FromPort: 50000, ToPort: 50200, CidrIp: 0.0.0.0/0, Description: Voice }
+  Copies: # the code to run, and a copy of the database every night
+    Type: AWS::S3::Bucket
+    DeletionPolicy: Retain
+    UpdateReplacePolicy: Retain
+    Properties:
+      BucketEncryption: { ServerSideEncryptionConfiguration: [{ ServerSideEncryptionByDefault: { SSEAlgorithm: AES256 } }] }
+      PublicAccessBlockConfiguration: { BlockPublicAcls: true, BlockPublicPolicy: true, IgnorePublicAcls: true, RestrictPublicBuckets: true }
+      LifecycleConfiguration:
+        Rules: [{ Id: old-backups, Status: Enabled, Prefix: backups/, ExpirationInDays: 30 }]
+  CopiesPolicy:
+    Type: AWS::S3::BucketPolicy
+    Properties:
+      Bucket: !Ref Copies
+      PolicyDocument:
+        Version: "2012-10-17"
+        Statement: [{ Effect: Deny, Principal: "*", Action: "s3:*", Resource: [!GetAtt Copies.Arn, !Sub "${Copies.Arn}/*"], Condition: { Bool: { "aws:SecureTransport": "false" } } }]
+  Role:
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument: { Version: "2012-10-17", Statement: [{ Effect: Allow, Principal: { Service: ec2.amazonaws.com }, Action: "sts:AssumeRole" }] }
+      ManagedPolicyArns: [!Sub "arn:${AWS::Partition}:iam::aws:policy/AmazonSSMManagedInstanceCore"]
+      Policies:
+        - PolicyName: elu
+          PolicyDocument:
+            Version: "2012-10-17"
+            Statement:
+              - { Effect: Allow, Action: "s3:GetObject", Resource: !Sub "${Copies.Arn}/release/*" }
+              - { Effect: Allow, Action: "s3:PutObject", Resource: !Sub "${Copies.Arn}/backups/*" }
+              - { Effect: Allow, Action: "ssm:GetParameter", Resource: !Sub "arn:${AWS::Partition}:ssm:${AWS::Region}:${AWS::AccountId}:parameter/elu/env" }
+  Profile:
+    Type: AWS::IAM::InstanceProfile
+    Properties: { Roles: [!Ref Role] }
+  Data:
+    Type: AWS::EC2::Volume
+    DeletionPolicy: Snapshot
+    UpdateReplacePolicy: Snapshot
+    Properties: { AvailabilityZone: !GetAtt Subnet.AvailabilityZone, Size: !Ref DataGb, VolumeType: gp3, Encrypted: true, Tags: [{ Key: Name, Value: elu-data }] }
+  DataLink:
+    Type: AWS::EC2::VolumeAttachment
+    Properties: { Device: /dev/sdf, InstanceId: !Ref Server, VolumeId: !Ref Data }
+  Server:
+    Type: AWS::EC2::Instance
+    DependsOn: [Out, SubnetRoutes]
+    Properties:
+      ImageId: !Ref Ami
+      InstanceType: !Ref InstanceType
+      IamInstanceProfile: !Ref Profile
+      SubnetId: !Ref Subnet
+      SecurityGroupIds: [!Ref Firewall]
+      MetadataOptions: { HttpTokens: required, HttpPutResponseHopLimit: 1 }
+      CreditSpecification: { CPUCredits: standard } # a busy day slows down; it never adds to the bill
+      BlockDeviceMappings: [{ DeviceName: /dev/sda1, Ebs: { VolumeSize: 16, VolumeType: gp3, Encrypted: true } }]
+      Tags: [{ Key: Name, Value: elu }]
+      UserData:
+        Fn::Base64: !Sub |
+          #!/bin/bash
+          set -euxo pipefail
+          fallocate -l 2G /swapfile; chmod 600 /swapfile; mkswap /swapfile; swapon /swapfile; echo '/swapfile none swap sw 0 0' >> /etc/fstab
+          apt-get update; DEBIAN_FRONTEND=noninteractive apt-get install -y docker.io docker-compose-v2 docker-buildx
+          snap install aws-cli --classic
+          # The data disk is attached a little after the server starts. Only an empty disk is ever formatted.
+          disk=/dev/disk/by-id/nvme-Amazon_Elastic_Block_Store_$(echo ${Data} | tr -d -)
+          for i in $(seq 60); do [ -e "$disk" ] && break; sleep 5; done
+          kind=$(blkid -o value -s TYPE "$disk") || [ $? = 2 ]
+          [ -n "$kind" ] || mkfs.ext4 -L elu-data "$disk"
+          mkdir -p /srv/elu; echo 'LABEL=elu-data /srv/elu ext4 defaults,nofail 0 2' >> /etc/fstab; mount /srv/elu
+          mkdir -p /srv/elu/data /srv/elu/caddy /opt/elu; chown 1000:1000 /srv/elu/data
+          cat > /etc/elu.conf <<'CONF'
+          BUCKET=${Copies}
+          AWS_DEFAULT_REGION=${AWS::Region}
+          CONF
+          touch /opt/elu-ready
+  Address:
+    Type: AWS::EC2::EIP
+    DependsOn: GatewayLink
+    Properties: { Domain: vpc, Tags: [{ Key: Name, Value: elu }] }
+  AddressLink:
+    Type: AWS::EC2::EIPAssociation
+    Properties: { AllocationId: !GetAtt Address.AllocationId, InstanceId: !Ref Server }
+Outputs:
+  Ip: { Value: !Ref Address, Description: Point the domain and voice.domain here }
+  ServerId: { Value: !Ref Server }
+  Bucket: { Value: !Ref Copies }

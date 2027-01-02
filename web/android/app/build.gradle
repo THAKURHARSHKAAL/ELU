@@ -25,8 +25,20 @@ android {
     } else {
         defaultConfig.resValue "string", "app_label", "ELU"
     }
+    // The Play Store key. Its place and passwords are in ~/.gradle/gradle.properties, never here.
+    if (project.hasProperty('ELU_KEY_FILE')) {
+        signingConfigs {
+            release {
+                storeFile file(ELU_KEY_FILE)
+                storePassword ELU_KEY_PASSWORD
+                keyAlias 'elu'
+                keyPassword ELU_KEY_PASSWORD
+            }
+        }
+    }
     buildTypes {
         release {
+            if (project.hasProperty('ELU_KEY_FILE')) signingConfig signingConfigs.release
             minifyEnabled false
             proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
         }

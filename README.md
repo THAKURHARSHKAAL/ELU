@@ -42,6 +42,18 @@ You need a server (2 GB is enough to start) and a domain. Point `example.com` an
 
 Gifts, packs and cash-out rates are in `server/src/config.js`. Store items, VIP levels and the ELU Pass are in `server/src/catalog.js`. Money is in paise: `8900` is ₹89.
 
+### Go live on AWS
+
+`deploy/aws.yml` makes everything in the project's Region: one server, a separate disk for the data, a fixed address, a firewall and a private bucket. There is no SSH; use Systems Manager.
+
+1. Create the CloudFormation stack `elu` from `deploy/aws.yml`. `Ami` is the value of the public parameter `/aws/service/canonical/ubuntu/server/24.04/stable/current/amd64/hvm/ebs-gp3/ami-id`. Use the same value on every later update.
+2. Point the domain and `voice.` at the stack's `Ip`.
+3. Save the filled-in `.env` as the SecureString parameter `/elu/env`.
+4. `git archive --format=tar.gz -o elu.tgz HEAD`, and upload it to the stack's bucket as `release/elu.tgz`.
+5. With Systems Manager Run Command, run on the server: `. /etc/elu.conf; export AWS_DEFAULT_REGION; aws s3 cp s3://$BUCKET/release/elu.tgz - | tar xzO deploy/update.sh | bash`. Steps 4 and 5 also update ELU later.
+
+Every night the database copy goes to the bucket too, and stays 30 days. Deleting the stack keeps the bucket and a snapshot of the data disk.
+
 ## Money
 
 | | How you get it | What it does | Turns into |
@@ -69,6 +81,8 @@ cd android && ./gradlew assembleDebug
 ```
 
 For Google Play add `VITE_PLAY_BUILD=1` to the build line. It hides card payments and sellers, because Play requires Google Play Billing for digital goods. Play Billing itself is not built yet.
+
+The Play Store wants a signed bundle. Make a key once with `keytool -genkeypair -keystore elu.jks -alias elu -keyalg RSA -keysize 2048 -validity 10000`, and keep the file and its password safe, outside this folder. Put `ELU_KEY_FILE` (full path) and `ELU_KEY_PASSWORD` in `~/.gradle/gradle.properties`, then run `./gradlew bundleRelease`. The file is `app/build/outputs/bundle/release/app-release.aab`.
 
 ### Test APK
 
