@@ -12,6 +12,7 @@ export const randomBytes = () => text(randomUUID());
 export const scryptSync = (pw) => text(`demo${pw}`);
 export const timingSafeEqual = (a, b) => a === b;
 export const createHmac = () => { throw new Error('No payments in the demo'); };
+export const createSign = createHmac;
 globalThis.Buffer ??= { from: (x) => x, isBuffer: () => false };
 
 // ---- node:fs, node:path, livekit-server-sdk ----

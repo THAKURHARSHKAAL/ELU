@@ -140,7 +140,6 @@ Vos pièces du jour sont prêtes
 Les pièces sont gratuites et réservées aux jeux
 Pièces ajoutées
 Joueurs
-Chaque joueur mise
 Ouvrir une table
 S’entraîner avec des bots
 Tables ouvertes
@@ -167,7 +166,6 @@ coups
 Prochaine étoile à {0}
 Nouveau record
 Bien joué
-Choisissez une mise et lancez
 Lancer
 Vous gagnez {0} pièces
 Pas cette fois
@@ -175,7 +173,6 @@ Pas assez de pièces
 Assortir
 Deux
 Trois
-Les pièces sont de l’argent fictif gratuit. Elles ne peuvent être ni achetées, ni envoyées, ni encaissées.
 En attente de joueurs
 {0} sur {1} sont là. Le jeu commence quand la table est pleine.
 Vous
@@ -233,7 +230,6 @@ Envoyer un cadeau
 Envoyer un cadeau
 Vous avez
 Envoyer pour {0}
-Obtenir des diamants
 Rose
 Cœur
 Bague
@@ -299,19 +295,13 @@ Musique dans l’app
 Sons et vibrations
 Se déconnecter
 Supprimer le compte
-Diamants
-Beans
 Pièces
 Pour les cadeaux et la boutique
 Gagnés avec les cadeaux
 Gratuites, pour les jeux
-Encaisser
 Historique
 Mode test : les achats sont gratuits, aucun argent n’est débité.
-{0} diamants ajoutés
 Meilleure offre
-Retirer de l’argent
-Échanger en diamants
 Trouver des gens
 Pas encore de messages
 Trouvez quelqu’un et dites bonjour.
@@ -402,7 +392,6 @@ Plus de coups
 {0} coups de plus
 Voir mon score
 Les coups en plus servent à s’amuser et à battre votre record. Ils ne rapportent pas plus de pièces.
-Les diamants n’achètent que plus de jeu. On ne peut pas gagner de diamants, et les extras ne rapportent pas plus de pièces.
 Vous avez utilisé tous les extras de cette partie
 Touchez un joueur pour lui lancer une rose ou une tomate
 Lancer sur
@@ -491,7 +480,6 @@ Mon agence
 Je suis hôte
 Devenir hôte
 Amenez des agences
-Vendeur de diamants
 Ouvrir une agence
 Amenez des hôtes sur ELU et accompagnez-les. Quand ils reçoivent des cadeaux, ELU vous verse {0} % en plus. Vos hôtes gardent tous leurs gains.
 Vous êtes hôte de {0}. Quittez-la d’abord pour ouvrir la vôtre.
@@ -651,25 +639,19 @@ Venez vous asseoir
 Prendre une place
 Inviter à une place
 {0} a été invité à une place
-Offrez des diamants au salon. Les premiers à ouvrir se les partagent au hasard. Ils ne paient rien.
 Ce salon
 Tout ELU
-Les autres salons le voient et peuvent venir. À partir de {0} diamants.
 Combien de personnes
 Ouverture
 Maintenant
 Dans {0} min
 Ce que personne ne prend en 2 minutes vous revient.
 Votre boîte chance est dans le salon
-Vous avez eu {0} diamants
 Trop tard cette fois
 {0} parts restantes sur {1}
 Ouverture dans {0}
 Cette boîte est pour les autres du salon
 Cette boîte chance est vide
-{0} a mis {1} diamants dans une boîte chance
-{0} a eu {1} diamants de la boîte chance
-La boîte chance de {0} est fermée. {1} diamants rendus
 Il y a déjà 5 boîtes ici. Attendez qu’une finisse
 La roue n’est pas ouverte
 L’hôte ou un admin peut l’ouvrir.
@@ -748,7 +730,6 @@ Ce n’est pas un lien de vidéo YouTube
 {0} a fermé la salle vidéo
 {0} a lancé une vidéo
 {0} a ajouté une vidéo
-Une boîte pour tous commence à {0} diamants
 Un moment sur ELU : {0}
 Obtenez d’abord ces sièges en boutique
 Obtenez d’abord ce fond en boutique
@@ -851,10 +832,6 @@ Les tâches du jour recommencent à minuit en Inde. Les récompenses sont gratui
 Jours avec votre CP
 Démo seulement
 Détails
-Arrivée de diamant
-Blason de diamant
-Couronne, arrivée et bulle de diamant
-Diamants offerts dans vos salons
 Un ami vous a invité ?
 ID ELU
 ELU ne voit jamais votre mot de passe Google ou Facebook. Personne chez ELU ne demande vos codes. Gardez à jour le numéro ou l’e-mail de connexion.
@@ -874,7 +851,6 @@ Cadeau du premier achat
 Avancer de 10 secondes
 Les cadeaux gratuits sont pour vos amis
 Cadeaux gratuits des tâches et des coffres. Envoyez-les dans un salon : touchez le bouton cadeau, puis Sac.
-Les cadeaux gratuits s’affichent dans le salon, sans beans ni niveaux.
 Amical
 Amis invités
 Amis que vous avez amenés
@@ -971,7 +947,6 @@ Cadres, entrées et nom coloré à vous
 Page de profil à vous
 Roi de la fête
 Pause pour tous
-Paiement ou diamants
 Les gens ne voient pas que vous avez regardé leur profil
 Les gens voient quand vous regardez leur profil. Activez Incognito dans Réglages pour rester caché.
 Ensemble pétale
@@ -1001,7 +976,6 @@ Boîte royale
 Arrivée rubis
 Blason rubis
 Ailes, arrivée et bulle rubis
-SVIP vient de tous les diamants que vous avez achetés. Il n’expire pas. Seul un remboursement le fait baisser.
 Membres SVIP
 Rechercher des familles
 Rechercher des membres
@@ -1090,7 +1064,6 @@ Vous avez déjà utilisé un code d’invitation
 Vous avez demandé à rejoindre
 Vous êtes devenu hôte
 Vous recevez tous les deux {0} pièces. Votre ami reçoit aussi VIP 1 et un cadre pour {1} jours.
-Vous avez acheté {0} diamants jusqu’ici
 Vous êtes venu avec
 Vous pouvez afficher jusqu’à 3 badges
 Vous n’en avez pas autant dans votre sac
@@ -1130,8 +1103,6 @@ arrive comme une étoile
 {0} est là. Faites place
 {0} vous a invité
 {0} est maintenant SVIP {1}
-Encore {0} diamants pour le niveau {1}
-Encore {0} diamants pour SVIP {1}
 {0} ne reçoit que les messages des personnes qu’il suit
 Il reste {0} étoiles
 {0} choses en une
@@ -1176,8 +1147,6 @@ Bonsoir 👋
 Raccourcis
 Principal
 Nouvelles notifications
-diamants
-beans
 pièces
 Jouez, discutez et gagnez des récompenses
 Obtenez le badge vérifié
@@ -1243,12 +1212,8 @@ Pour toujours
 Jusqu’au {0}
 Durée
 {0} jours
-{0} diamants
 {0} pièces
-Payer {0} diamants
 {0} est à vous
-Obtenir {0} diamants
-Pas assez de diamants
 Acheté
 Cadeau reçu
 Cadeau envoyé
@@ -1303,8 +1268,6 @@ Vous n’êtes pas encore dans la liste
 Cadeaux reçus dans le salon
 Cadeaux que vous envoyez
 Cadeaux que vous recevez
-Diamants que vous achetez
-Diamants que vous offrez dans les boîtes chance
 Pièces gagnées en jouant avec d’autres
 Chaque jour, semaine et mois commence à minuit en Inde, et la semaine le lundi. Personne ne voit les chiffres des autres. Les salons verrouillés, les cadeaux à soi-même et les cadeaux gratuits ne comptent pas. Qui masque son niveau SVIP n’est pas dans la liste des recharges.
 Bonne année {0}
@@ -1328,7 +1291,7 @@ Jour {0} ensemble
 Formez un duo avec un ami spécial. Vos cadeaux vous mènent au château.
 Récupéré
 C’est à vous. Regardez dans votre sac
-Chacun récupère chaque étape une fois. Les pièces sont de l’argent fictif gratuit pour les jeux.
+Chacun de vous récupère chaque étape une fois.
 Pas encore de CP
 Pour chacun
 Vous recevez tout automatiquement à la fin de la semaine. Les gagnants reçoivent aussi la médaille Couple de la semaine.
@@ -1336,7 +1299,6 @@ Couple de la semaine
 Semaines dans le top 3 des couples
 Couple top {0} de la semaine
 Vous étiez le couple top {0} de la semaine. Vos prix sont dans votre sac
-Chaque diamant dépensé en cadeaux entre vous vaut un point.
 La semaine va du lundi au dimanche, jusqu’à minuit en Inde.
 Les trois couples ayant le plus de points gagnent les prix de la semaine.
 Le voyage d’amour compte tous vos points depuis le jour où vous êtes devenus CP.
@@ -1385,7 +1347,6 @@ Avec deux avatars exclusifs
 Chargement…
 Écrivez 10 fois dans des salons
 Code pour {0}
-Les pièces sont gratuites. Les cœurs et coups en plus n’en rapportent pas davantage.
 Commentez un moment
 Terminez 2 jeux en solo
 Terminez 3 parties
@@ -1409,6 +1370,118 @@ Cela marchera quand ELU aura son serveur
 Visitez 3 salons
 Visitez le profil de quelqu’un
 Gagnez une partie
-{0} pièces gratuites pour jouer aujourd’hui
 Prenez un siège dans un salon
 Récupérez vos pièces du jour
+# L
+Une boîte pour tout ELU commence à {0} pièces
+Après ça
+C’est presque bon
+Acheter des pièces
+Achetez des pièces ici, ou recevez-en gratuitement chaque jour.
+Converti en pièces
+Vendeur de pièces
+Les pièces ne peuvent pas redevenir de l’argent.
+Les pièces comptent pour vos 50 premiers amis. Elles ne peuvent pas devenir de l’argent.
+Pièces des cadeaux
+Pièces offertes dans vos salons
+Les pièces restent dans ELU. Elles ne peuvent pas redevenir de l’argent.
+Pièces que vous achetez
+Pièces offertes dans les boîtes chance
+Revenez demain
+Pièces du jour, missions et jeux
+Supprimer votre compte pour de bon ? Votre profil, vos discussions, moments et pièces seront perdus.
+Arrivée du dragon
+Chaque pièce dépensée en cadeaux l’un pour l’autre vaut un point.
+Les cœurs et coups en plus ne rapportent pas plus de pièces.
+Pour les cadeaux, la boutique et le fun en jeu
+Les cadeaux gratuits s’affichent dans le salon, mais n’apportent ni pièces ni niveaux.
+Gratuit
+L’entrée aux jeux est gratuite. Personne ne peut miser de pièces.
+Parties gagnées contre les autres
+Obtenir des pièces
+Obtenir des pièces ({0} requises)
+Obtenir des pièces gratuites
+Les recevoir gratuitement (test)
+Offrez des pièces au salon. Les premiers à ouvrir la boîte se les partagent au hasard. Ils ne paient rien.
+Google Play
+Google Play ne répond pas pour le moment. Réessayez un peu plus tard.
+Comment marchent les pièces
+Quitter la partie ? Les autres gagnent.
+En plus
+Une seule pièce pour tout
+Payer
+Payer {0} pièces
+Paiement ou pièces
+Les paiements ne sont pas encore prêts.
+Les gens des autres salons la voient et peuvent venir. À partir de {0} pièces.
+Prix
+Remboursé
+Le SVIP vient de toutes les pièces achetées. Il n’expire pas. Seul un remboursement le fait baisser.
+Vendre des pièces
+Stock du vendeur : {0} pièces
+Envoyer {0} pièces
+{0} pièces envoyées à {1}
+Dépensez-les en cadeaux, VIP, boutique et extras de jeu.
+Tourner gratuitement ({0})
+Les tours sont gratuits et ne s’achètent pas : personne ne perd de pièces ici.
+Blason étoilé
+Couronne étoilée, arrivée du dragon et bulle
+Test, sans argent
+Merci
+Le gagnant reçoit {0} pièces d’ELU, jusqu’à {1} par jour
+Ce paiement a été annulé
+Acheté avec un autre compte ELU. Connectez-vous avec celui-ci
+Trois identiques rapportent le plus
+Pour essayer
+Quand on vous offre un cadeau, {0}% de ses pièces sont à vous.
+Vous avez acheté {0} pièces jusqu’ici
+Vous avez déjà les pièces gratuites des jeux du jour. Continuez pour le classement.
+Vous payez via Google Play.
+Vous payez via Razorpay par UPI, carte ou banque. ELU ne voit jamais votre carte.
+Vous avez reçu {0} pièces de {1}
+Vous avez utilisé les tours gratuits du jour. Revenez demain
+Vos pièces
+Vos pièces sont là, et votre cadeau de premier achat aussi.
+Vos pièces sont là.
+Votre dernier achat était encore en cours. Réessayez maintenant.
+Votre paiement est en cours de vérification. Les pièces arrivent toutes seules dès qu’il passe.
+Vos achats
+{0} pièces en cadeaux
+{0} pièces gratuites aujourd’hui
+{0} a eu {1} pièces dans la boîte chance
+Encore {0} pièces jusqu’au niveau {1}
+Encore {0} pièces pour atteindre SVIP {1}
+{0} tours sur {1} restants aujourd’hui
+{0} a mis {1} pièces dans une boîte chance
+{0}% de pièces en plus
+La boîte chance de {0} est fermée. {1} pièces sont revenues
+Vérifier et payer
+Payé
+Prix total
+Article
+Durée
+Pour
+Vendre
+Vendu
+Remboursement
+Achat remboursé
+Jeu solo
+D’un vendeur
+Du vendeur {0}
+Vendeurs officiels
+Écrivez à un vendeur pour payer autrement. Ne payez que les personnes de cette liste.
+Envoyer à un client par ID ELU
+ID ELU du client
+Encaissez d’abord le client. Un transfert est définitif.
+{0} en stock
+Le paiement ne répond pas. Réessayez
+Les paiements ne sont pas encore prêts
+Impossible de confirmer ce paiement
+La page de paiement ne s’est pas ouverte. Vérifiez votre connexion et réessayez
+Pack inconnu
+Arrêter le jeu
+Vous avez déjà les pièces gratuites des jeux solo du jour. Continuez pour le classement.
+Les jeux solo sont gratuits et rapportent jusqu’à {0} pièces par jour ({1} aujourd’hui).
+Il vous faut {0} pièces
+Pièces du jour récupérées
+à l’instant

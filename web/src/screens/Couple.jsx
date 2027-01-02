@@ -41,7 +41,7 @@ export function Couples() {
           <ol className="path">{steps.map((s, i) => { const there = mine && mine.points >= s.at, got = claimed.includes(i), from = i ? steps[i - 1].at : 0, part = mine ? Math.min(1, Math.max(0, (mine.points - from) / (s.at - from))) : 0; return <li key={s.at} className={there ? 'there' : ''} style={{ '--part': part }}>
             <span className="stop">{there ? <Check size={20} /> : <Lock size={17} />}</span><div><p><Love n={s.at} /></p><Prize id={s.item} days={s.days} /><span className="amount coins"><Coins size={16} aria-hidden="true" />{fmt(s.coins)}</span>
               {got ? <span className="btn small ghost done">Collected</span> : <Go className="btn small" disabled={!there} onClick={async () => { setMe(await post('/cp/claim', { step: i })); play('win'); say('Yours now. Look in your bag'); await load.reload(); }}>{there ? 'Claim' : 'Locked'}</Go>}</div></li>; })}</ol>
-          <p className="muted center">Each of you collects every step once. Coins are free play money for games.</p>
+          <p className="muted center">Each of you collects every step once.</p>
         </>}
 
         {tab === 'ranking' && <>
@@ -56,7 +56,7 @@ export function Couples() {
             {p.items.map((x) => <Prize key={x} id={x} days={days} />)}</div></section>)}
           <p className="muted center">Both of you get everything by itself when the week ends. Winners also get the Couple of the week medal.</p></>}
 
-        {sheet === 'rules' && <Sheet title="Rules" onClose={() => setSheet('')}><ol className="rule-list"><li>Every diamond you two spend on gifts to each other is one point.</li><li>The week runs from Monday to Sunday, until midnight in India.</li><li>The three couples with the most points win the weekly rewards.</li><li>The love journey counts all your points since the day you became CP.</li><li>Free gifts and gifts from others don’t count. If you end your CP, your points are gone.</li></ol></Sheet>}
+        {sheet === 'rules' && <Sheet title="Rules" onClose={() => setSheet('')}><ol className="rule-list"><li>Every coin you two spend on gifts to each other is one point.</li><li>The week runs from Monday to Sunday, until midnight in India.</li><li>The three couples with the most points win the weekly rewards.</li><li>The love journey counts all your points since the day you became CP.</li><li>Free gifts and gifts from others don’t count. If you end your CP, your points are gone.</li></ol></Sheet>}
         {sheet === 'history' && <Sheet title="History" onClose={() => setSheet('')}><p className="muted">The top couples of the past 6 weeks</p>{past.length ? <ul className="list past-cp">{past.map((c) => <li key={c.from}><small>{date(c.from)} – {date(c.to)}</small><Duo c={c} place={1} size={44} /><b><Both c={c} /></b></li>)}</ul> : <p className="center">Nobody yet. This week’s winners will be the first.</p>}</Sheet>}
       </>; }}</Loaded>
     </main>

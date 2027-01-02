@@ -88,7 +88,7 @@ export function extraRoutes(r, { rooms, notify, target, sendMessage, notStranger
   const agencyOf = (id) => one('SELECT * FROM agencies WHERE id = ?', id), owned = (userId) => one('SELECT * FROM agencies WHERE owner_id = ?', userId);
   function page(userId) {
     const a = owned(userId), h = one('SELECT * FROM agency_hosts WHERE user_id = ?', userId), since = month();
-    const hosts = a ? all('SELECT * FROM agency_hosts WHERE agency_id = ? ORDER BY joined_at DESC', a.id).map((x) => ({ user: publicUser(getUser(x.user_id)), status: x.status, joined: x.joined_at, beans: x.status === 'host' ? earned(x.user_id, 'gift_received', Math.max(since, x.joined_at)) : 0 })).sort((x, y) => y.beans - x.beans) : [];
+    const hosts = a ? all('SELECT * FROM agency_hosts WHERE agency_id = ? ORDER BY joined_at DESC', a.id).map((x) => ({ user: publicUser(getUser(x.user_id)), status: x.status, joined: x.joined_at, coins: x.status === 'host' ? earned(x.user_id, 'gift_received', Math.max(since, x.joined_at)) : 0 })).sort((x, y) => y.coins - x.coins) : [];
     const brought = all('SELECT * FROM agencies WHERE bd_id = ? ORDER BY id DESC', userId);
     return { rates: { share: economy.agency.share, bd: economy.agency.bd }, mine: a && { ...brief(a), hosts, month: earned(userId, 'agency', since), total: earned(userId, 'agency', 0) },
       host: h && { ...brief(agencyOf(h.agency_id)), state: h.status }, bd: { month: earned(userId, 'agency_bd', since), total: earned(userId, 'agency_bd', 0), agencies: brought.map((x) => ({ ...brief(x), hosts: one("SELECT COUNT(*) AS n FROM agency_hosts WHERE agency_id = ? AND status = 'host'", x.id).n, month: earned(userId, 'agency_bd', since, x.name) })) } };

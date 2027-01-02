@@ -9,6 +9,7 @@ import { join } from 'node:path';
 
 process.env.DB_PATH = ':memory:'; process.env.PORT = '3192'; process.env.NODE_ENV = 'test';
 await import('../src/index.js');
+(await import('../src/config.js')).economy.welcomeCoins = 0; // so the sums below are easy to read
 const { all, one, run } = await import('../src/db.js'), { move } = await import('../src/wallet.js'), { putInBag } = await import('../src/items.js'), { bump, tasksFor } = await import('../src/tasks.js'), { today, economy, coinsFor } = await import('../src/config.js');
 await sleep(200);
 const base = 'http://localhost:3192/api';
@@ -36,12 +37,12 @@ test('a first purchase brings its extras once, and SVIP follows what was bought'
   await ana.post('/mine/settings', { hideSvip: true });
   assert.equal((await ben.get(`/users/${ana.id}`)).body.svip, 0); assert.equal((await ana.now()).mySvip, 1); await ana.post('/mine/settings', { hideSvip: false });
   assert.deepEqual((await ben.get('/mine/svip')).body.top.map((x) => x.id), [ana.id]);
-  move(ana.id, 'diamonds', -1000, 'refund'); assert.equal((await ana.now()).mySvip, 0); assert.equal((await ana.now()).frame, null, 'the frame goes with the level'); move(ana.id, 'diamonds', 1000, 'purchase');
+  move(ana.id, 'coins', -1000, 'refund'); assert.equal((await ana.now()).mySvip, 0); assert.equal((await ana.now()).frame, null, 'the frame goes with the level'); move(ana.id, 'coins', 1000, 'purchase');
   assert.match((await ana.get('/notifications')).body[0].text, /SVIP 1/);
 });
 
 test('levels: gifts sent and received open their own things', async () => {
-  move(ben.id, 'diamonds', 50000, 'admin'); assert.equal((await ben.now()).recharged, 0, 'a grant is not a purchase');
+  move(ben.id, 'coins', 50000, 'admin'); assert.equal((await ben.now()).recharged, 0, 'a grant is not a purchase');
   const { body: { id: roomId } } = await ana.post('/rooms', { title: 'Levels' }); for (const p of [ana, ben, cy]) await p.emit('room:join', { roomId });
   assert.ok((await ben.emit('room:gift', { toId: cy.id, giftId: 'rocket', qty: 2 })).ok);
   const b = (await ben.get('/mine/level')).body, c = (await cy.get('/mine/level')).body;
@@ -50,15 +51,15 @@ test('levels: gifts sent and received open their own things', async () => {
   await ben.emit('room:gift', { toId: ben.id, giftId: 'rocket', qty: 1 }); assert.equal((await ben.get('/mine/level')).body.wealth.points, 10000, 'a gift to yourself does not count');
 });
 
-test('the bag: free gifts reach people without beans, boxes are free and open once', async () => {
+test('the bag: free gifts reach people without coins, boxes are free and open once', async () => {
   const before = await cy.now(); no(await ben.emit('room:gift', { toId: cy.id, giftId: 'candy', qty: 1, free: true }), /bag/);
   no(await ana.emit('room:gift', { toIds: [cy.id, ben.id], giftId: 'candy', qty: 6, free: true }), /bag/); no(await ana.emit('room:gift', { toId: ana.id, giftId: 'candy', qty: 1, free: true }), /friends/); no(await ana.emit('room:gift', { toId: cy.id, giftId: 'box', qty: 1, free: true }), /Unknown/);
   const heat = ana.seen['room:state'].heat;
   assert.ok((await ana.emit('room:gift', { toIds: [cy.id, ben.id], giftId: 'candy', qty: 2, free: true })).ok); await sleep(30);
-  assert.equal(cy.seen['room:message'].gift.id, 'candy'); assert.equal((await ana.now()).bag.candy, 6); const now = await cy.now(); assert.equal(now.beans, before.beans); assert.equal(now.giftGot, before.giftGot); assert.equal(ana.seen['room:state'].heat, heat);
+  assert.equal(cy.seen['room:message'].gift.id, 'candy'); assert.equal((await ana.now()).bag.candy, 6); const now = await cy.now(); assert.equal(now.coins, before.coins); assert.equal(now.giftGot, before.giftGot); assert.equal(ana.seen['room:state'].heat, heat);
   no(await cy.post('/mine/box'), /no treasure box/); putInBag(cy.id, 'box', 40);
-  const diamonds = now.diamonds; for (let i = 0; i < 40; i++) { const r = await cy.post('/mine/box'); assert.equal(r.status, 200); assert.ok(r.body.got.coins || r.body.got.gift || r.body.got.item); }
-  no(await cy.post('/mine/box'), /no treasure box/); assert.equal((await cy.now()).diamonds, diamonds, 'never diamonds');
+  let won = now.coins; for (let i = 0; i < 40; i++) { const r = await cy.post('/mine/box'); assert.equal(r.status, 200); won += r.body.got.coins || 0; assert.ok(r.body.got.coins || r.body.got.gift || r.body.got.item); }
+  no(await cy.post('/mine/box'), /no treasure box/); assert.equal((await cy.now()).coins, won, 'only what the boxes held');
 });
 
 test('tasks: new every day, seen by the server, paid once, and the lucky star for the first 30', async () => {
@@ -68,7 +69,7 @@ test('tasks: new every day, seen by the server, paid once, and the lucky star fo
     const list = ids(d, 'daily'); assert.equal(new Set(list).size, 6); assert.equal(ids(d, 'lucky').length, 3); seen.add(list.join());
     if (i) { const before = ids(days[i - 1], 'daily'); assert.ok(!list.some((x) => before.includes(x)), `${d} has nothing from the day before`); }
   }
-  assert.equal(seen.size, 16); assert.deepEqual([coinsFor('2027-01-03'), coinsFor('2027-01-04')], [600, 300]);
+  assert.equal(seen.size, 16); assert.deepEqual([coinsFor('2027-01-03'), coinsFor('2027-01-04')], [60, 30]);
   let t = (await cy.get('/mine/tasks')).body; assert.ok(t.ends > Date.now() && t.ends <= Date.now() + 864e5);
   const mine = tasksFor().find((x) => x.set === 'daily' && x.coins), star = tasksFor().find((x) => x.set === 'lucky');
   run('DELETE FROM task_daily WHERE user_id = ?', cy.id);
@@ -114,7 +115,7 @@ test('strangers’ messages can be turned off, and clearing chats is for one sid
 });
 
 test('special IDs belong to one person at a time, and people can be found by them', async () => {
-  move(cy.id, 'diamonds', 9000, 'admin');
+  move(cy.id, 'coins', 9000, 'admin');
   const r = await ben.post('/store/buy', { id: 'id-77777', days: 30 }); assert.equal(r.body.eluId, '#77777'); assert.equal(r.body.plainId, ben.eluId); no(await cy.post('/store/buy', { id: 'id-77777', days: 30 }), /Someone else/); assert.deepEqual((await cy.get('/store/ids')).body, ['id-77777']);
   for (const q of ['77777', ben.eluId.slice(1)]) assert.equal((await cy.get(`/users?q=${q}`)).body[0].id, ben.id);
   run("UPDATE owned_items SET until = 5 WHERE item_id = 'id-77777'"); assert.equal((await ben.now()).eluId, ben.eluId); assert.ok(!(await cy.get('/users?q=77777')).body.some((u) => u.id === ben.id)); assert.equal((await cy.post('/store/buy', { id: 'id-77777', days: 30 })).status, 200);
@@ -134,7 +135,7 @@ test('invitation codes: at sign-up or in the first week, once', async () => {
 });
 
 test('wallet history by kind, and feedback the team can answer', async () => {
-  const kinds = async (q) => [...new Set((await ana.get(`/mine/ledger?${q}`)).body.rows.map((x) => x.kind))].sort(); assert.deepEqual(await kinds('cur=diamonds&type=recharge'), ['purchase', 'refund']); assert.deepEqual(await kinds('cur=coins&type=other'), ['invite', 'welcome']); assert.deepEqual(await kinds('cur=beans&type=gift'), []);
+  const kinds = async (q) => [...new Set((await ana.get(`/mine/ledger?${q}`)).body.rows.map((x) => x.kind))].sort(); assert.deepEqual(await kinds('cur=coins&type=recharge'), ['purchase', 'refund']); assert.deepEqual(await kinds('cur=coins&type=other'), ['invite', 'welcome']); assert.deepEqual(await kinds('cur=beans&type=gift'), []);
   no(await cy.post('/mine/feedback', { reason: 'An idea for ELU', text: 'hm' }), /little more/); await cy.post('/mine/feedback', { reason: 'An idea for ELU', text: 'More games please' }); no(await cy.get('/admin/feedback'), /Not found/);
   const [f] = (await admin.get('/admin/feedback')).body; assert.equal(f.user.id, cy.id); await admin.post(`/admin/feedback/${f.id}`, { reply: 'Coming soon' }); assert.match((await cy.get('/notifications')).body[0].text, /Coming soon/); assert.equal((await cy.get('/mine/feedback')).body.sent[0].reply, 'Coming soon');
 });

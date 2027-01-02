@@ -20,7 +20,7 @@ export const buyItem = (userId, { id, days, price, toId = userId }) => tx(() => 
   }
   if (one('SELECT 1 FROM owned_items WHERE user_id = ? AND item_id = ? AND until = 0', toId, id)) throw new AppError(mine ? 'You already own this' : `${them} already has this`);
   if (item.kind === 'id') { const o = idOwner(id); if (o && o.id !== toId) throw new AppError('Someone else has this ID now', 409); }
-  move(userId, 'diamonds', -plan.price, 'store', `${item.name}, ${lasts(plan.days)}${mine ? '' : `, for ${to.name}`}`);
+  move(userId, 'coins', -plan.price, 'store', `${item.name}, ${lasts(plan.days)}${mine ? '' : `, for ${to.name}`}`);
   if (item.kind === 'verified') run('UPDATE users SET verified_until = MAX(verified_until, ?) + ? WHERE id = ?', Date.now(), plan.days * 864e5, toId);
   else if (item.kind === 'vip') {
     addVip(to, item.level, plan.days * 864e5);

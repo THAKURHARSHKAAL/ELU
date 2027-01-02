@@ -17,8 +17,6 @@ CREATE TABLE IF NOT EXISTS users (
   country TEXT NOT NULL DEFAULT '', birthdate TEXT, onboarded INTEGER NOT NULL DEFAULT 0,
   role TEXT NOT NULL DEFAULT 'user' CHECK (role IN ('user','seller','admin')),
   banned INTEGER NOT NULL DEFAULT 0, deleted INTEGER NOT NULL DEFAULT 0,
-  diamonds INTEGER NOT NULL DEFAULT 0 CHECK (diamonds >= 0),
-  beans INTEGER NOT NULL DEFAULT 0 CHECK (beans >= 0),
   coins INTEGER NOT NULL DEFAULT 0 CHECK (coins >= 0),
   stock INTEGER NOT NULL DEFAULT 0 CHECK (stock >= 0),
   gift_sent INTEGER NOT NULL DEFAULT 0, vip_until INTEGER NOT NULL DEFAULT 0,
@@ -32,13 +30,12 @@ CREATE INDEX IF NOT EXISTS ledger_user ON ledger(user_id, id);
 CREATE INDEX IF NOT EXISTS ledger_kind ON ledger(kind, created_at);
 CREATE TABLE IF NOT EXISTS orders (
   id TEXT PRIMARY KEY, user_id INTEGER NOT NULL REFERENCES users(id), pack_id TEXT NOT NULL,
-  diamonds INTEGER NOT NULL, price INTEGER NOT NULL, currency TEXT NOT NULL, provider TEXT NOT NULL,
+  coins INTEGER NOT NULL, price INTEGER NOT NULL, currency TEXT NOT NULL, provider TEXT NOT NULL,
   provider_ref TEXT, status TEXT NOT NULL DEFAULT 'pending', created_at INTEGER NOT NULL
 );
-CREATE TABLE IF NOT EXISTS withdrawals (
-  id INTEGER PRIMARY KEY, user_id INTEGER NOT NULL REFERENCES users(id), beans INTEGER NOT NULL, paise INTEGER NOT NULL,
-  method TEXT NOT NULL, account TEXT NOT NULL, status TEXT NOT NULL DEFAULT 'pending', created_at INTEGER NOT NULL
-);
+CREATE INDEX IF NOT EXISTS orders_ref ON orders(provider_ref);
+CREATE TABLE IF NOT EXISTS game_wins (user_id INTEGER NOT NULL, at INTEGER NOT NULL);
+CREATE INDEX IF NOT EXISTS game_wins_at ON game_wins(at, user_id);
 CREATE TABLE IF NOT EXISTS owned_items (user_id INTEGER NOT NULL, item_id TEXT NOT NULL, PRIMARY KEY (user_id, item_id));
 CREATE TABLE IF NOT EXISTS pass (user_id INTEGER NOT NULL, season TEXT NOT NULL, points INTEGER NOT NULL DEFAULT 0, plus INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (user_id, season));
 CREATE TABLE IF NOT EXISTS pass_daily (user_id INTEGER NOT NULL, day TEXT NOT NULL, task TEXT NOT NULL, n INTEGER NOT NULL, PRIMARY KEY (user_id, day, task));
@@ -145,6 +142,23 @@ export function freeHashId() { let id; do id = newHashId(); while (one('SELECT 1
 export function numberIds() {
   for (const u of all("SELECT id FROM users WHERE hash_id IS NULL OR hash_id GLOB '*[^0-9]*'")) run('UPDATE users SET hash_id = ? WHERE id = ?', freeHashId(), u.id);
 }
+/** ELU had diamonds, beans and free play coins before. Now there are only coins: a diamond is one, two beans are one, and ten play coins are one. */
+if (have.has('diamonds')) tx(() => {
+  const now = Date.now();
+  for (const g of all("SELECT id, stake, players FROM games WHERE status = 'playing'")) {
+    for (const id of JSON.parse(g.players)) run('UPDATE users SET coins = coins + ? WHERE id = ?', g.stake, id);
+    run("UPDATE games SET status = 'refunded' WHERE id = ?", g.id);
+  }
+  for (const w of all("SELECT id, user_id, beans FROM withdrawals WHERE status = 'pending'")) {
+    run('UPDATE users SET beans = beans + ? WHERE id = ?', w.beans, w.user_id);
+    run("UPDATE withdrawals SET status = 'rejected' WHERE id = ?", w.id);
+  }
+  run("INSERT INTO game_wins SELECT user_id, created_at FROM ledger WHERE kind = 'game_win'");
+  run("UPDATE ledger SET currency = 'play' WHERE currency = 'coins'");
+  run('UPDATE users SET coins = coins / 10 + diamonds + beans / 2');
+  run("INSERT INTO ledger (user_id, currency, delta, balance, kind, note, created_at) SELECT id, 'coins', coins, coins, 'merged', 'Everything you had, as coins', ? FROM users WHERE coins > 0", now);
+  db.exec('ALTER TABLE users DROP COLUMN diamonds; ALTER TABLE users DROP COLUMN beans; ALTER TABLE orders RENAME COLUMN diamonds TO coins');
+});
 tx(() => {
   numberIds();
   // Characters from the first version, and who they are now.

@@ -6,7 +6,7 @@ import { get, post } from '../api.js';
 import { useApp } from '../store.jsx';
 import { Amount, Avatar, Empty, Go, Loaded, Name, Page, Sheet, Tabs, ago, typedId, useLoad } from '../ui.jsx';
 
-const Earned = ({ month, total }) => <dl className="facts"><div><dt>This month</dt><dd><Amount kind="beans" n={month} /></dd></div><div><dt>All time</dt><dd><Amount kind="beans" n={total} /></dd></div></dl>;
+const Earned = ({ month, total }) => <dl className="facts"><div><dt>This month</dt><dd><Amount kind="coins" n={month} /></dd></div><div><dt>All time</dt><dd><Amount kind="coins" n={total} /></dd></div></dl>;
 const Ask = ({ title, text, label, button, send, onClose }) => { const [id, setId] = useState(''); return <Sheet title={title} onClose={onClose}><p>{text}</p><label>{label}<input inputMode="numeric" value={id} onChange={(e) => setId(typedId(e.target.value))} placeholder="12345678" /></label><Go disabled={id.length < 4} onClick={() => send(id)}>{button}</Go></Sheet>; };
 export function Agency() {
   const { say } = useApp(), load = useLoad('/agency'), [q, setQ] = useSearchParams(), tab = q.get('tab') || 'agency', [sheet, setSheet] = useState('');
@@ -22,7 +22,7 @@ export function Agency() {
               : <><p>You’re a host here. You keep everything you earn.</p><Go className="btn ghost" onClick={async () => { if (confirm(`Leave ${d.host.name}?`)) await go('leave', {}, 'You left the agency')(); }}>Leave agency</Go></>}</section>
         : <><div className="agency-hero"><i><UserPlus size={44} /></i><h2>Join as a host</h2><p>An agency helps you with your room and your fans. It costs you nothing: you keep everything you earn.</p></div>{d.mine ? <p className="notice">You have your own agency.</p> : <button className="btn wide" onClick={() => setSheet('ask')}>Ask an agency</button>}</>)
         : <><div className="agency-hero"><i><Handshake size={44} /></i><h2>Bring agencies to ELU</h2><p>Tell agency owners to enter your ELU ID when they open one. ELU pays you {d.rates.bd}% extra on their hosts’ gift earnings.</p></div><Earned {...d.bd} />
-          {d.bd.agencies.length ? <div className="list">{d.bd.agencies.map((a) => <div className="row" key={a.id}><span className="row-main"><Avatar user={a.owner} size={42} /><span><b translate="no">{a.name}</b><small>{a.status === 'waiting' ? 'Waiting for the ELU team' : a.status === 'open' ? `${a.hosts} hosts` : 'Closed'}</small></span></span><Amount kind="beans" n={a.month} /></div>)}</div> : <p className="muted center">Agencies you brought show up here.</p>}</>}</Loaded>
+          {d.bd.agencies.length ? <div className="list">{d.bd.agencies.map((a) => <div className="row" key={a.id}><span className="row-main"><Avatar user={a.owner} size={42} /><span><b translate="no">{a.name}</b><small>{a.status === 'waiting' ? 'Waiting for the ELU team' : a.status === 'open' ? `${a.hosts} hosts` : 'Closed'}</small></span></span><Amount kind="coins" n={a.month} /></div>)}</div> : <p className="muted center">Agencies you brought show up here.</p>}</>}</Loaded>
     {sheet === 'open' && <Open go={go} onClose={() => setSheet('')} />}
     {sheet === 'invite' && <Ask title="Invite a host" text="They get a notification and decide themselves." label="Their ELU ID" button="Send invitation" onClose={() => setSheet('')} send={(eluId) => go('invite', { eluId }, 'Invitation sent')()} />}
     {sheet === 'ask' && <FindAgency onClose={() => setSheet('')} send={(code) => go('ask', { code }, 'Asked. They get to say yes')()} />}
@@ -55,7 +55,7 @@ export function Control() {
 function Mine({ d, go, invite }) {
   const a = d.mine, asked = a.hosts.filter((h) => h.status === 'asked'), rest = a.hosts.filter((h) => h.status !== 'asked');
   if (a.status !== 'open') return <Empty title={a.name}><p>{a.status === 'waiting' ? 'The ELU team is looking at your request. You get a message when your agency is open.' : 'This agency was closed by the ELU team.'}</p></Empty>;
-  const Host = ({ h, children }) => <div className="row"><span className="row-main"><Avatar user={h.user} size={42} /><span><Name user={{ ...h.user, family: null }} /><small>{h.status === 'host' ? <Amount kind="beans" n={h.beans} size={13} /> : h.status === 'invited' ? 'Invited' : 'Wants to join'}</small></span></span>{children}</div>;
+  const Host = ({ h, children }) => <div className="row"><span className="row-main"><Avatar user={h.user} size={42} /><span><Name user={{ ...h.user, family: null }} /><small>{h.status === 'host' ? <Amount kind="coins" n={h.coins} size={13} /> : h.status === 'invited' ? 'Invited' : 'Wants to join'}</small></span></span>{children}</div>;
   return <><h2 translate="no">{a.name}</h2><Earned month={a.month} total={a.total} /><p className="muted">You earn {d.rates.share}% on top of what your hosts earn from gifts. It goes to your wallet right away.</p>
     <button className="btn wide" onClick={invite}><UserPlus size={18} />Invite a host</button>
     {asked.length > 0 && <><h2>Asking to join</h2><div className="list">{asked.map((h) => <Host key={h.user.id} h={h}><Go className="btn small ghost" onClick={go('host', { userId: h.user.id, yes: false })}>No</Go><Go className="btn small" onClick={go('host', { userId: h.user.id, yes: true })}>Accept</Go></Host>)}</div></>}

@@ -67,7 +67,7 @@ export function LookSheet({ r, host, onClose }) {
     {host && <><h3>Seat style</h3>
       <div className="walls seats-pick"><Go aria-pressed={!r.skin} onClick={() => emit('room:look', { skin: '' })}><span className="seat-preview" style={{ '--w': '66px' }}><i className="chair" /></span><b>Simple</b><small>Free</small></Go>
         {skins.map((x) => { const have = mine(me, x); return <Go key={x.id} aria-pressed={r.skin === x.id} onClick={() => (have ? emit('room:look', { skin: x.id }) : nav('/store?tab=seat'))}><span className={`seat-preview sk-${x.id}`} style={{ '--w': '66px' }}><SeatArt id={x.id} /></span><b>{x.name}</b>
-          <small>{r.skin === x.id ? 'In use' : have ? 'Use' : x.plans ? <Amount kind="diamonds" n={x.plans[0].price} size={12} /> : `VIP ${x.vip}`}</small></Go>; })}</div></>}
+          <small>{r.skin === x.id ? 'In use' : have ? 'Use' : x.plans ? <Amount kind="coins" n={x.plans[0].price} size={12} /> : `VIP ${x.vip}`}</small></Go>; })}</div></>}
   </Sheet>;
 }
 export function WallSheet({ r, theme, onClose }) {
@@ -79,7 +79,7 @@ export function WallSheet({ r, theme, onClose }) {
     <div className="big-tabs">{[['shop', 'Shop'], ['mine', 'Mine'], ['color', 'Colours']].map(([id, l]) => <button key={id} aria-pressed={tab === id} onClick={() => setTab(id)}>{l}</button>)}</div>
     {tab === 'color' ? <>{r.wall && <p className="notice">A wallpaper covers the colours. Take it off to see them.</p>}{theme}{r.wall && <Go className="btn ghost" onClick={() => use('')}>Take the wallpaper off</Go>}</> : <div className="walls">
       {tab === 'mine' && <label className="wall-add" aria-busy={busy}>{own ? <img src={mediaUrl(r.wall.slice(2))} alt="" /> : <ImagePlus size={28} />}<b>{busy ? 'Uploading…' : own ? 'Change my photo' : 'My own photo'}</b><small>{own ? 'In use' : 'Free'}</small><input type="file" accept="image/*" disabled={busy} onChange={upload} /></label>}
-      {list.map((x) => { const have = mine(me, x); return <button key={x.id} aria-pressed={r.wall === x.id} onClick={() => setBig(x)}><img src={wallUrl(x.id)} alt="" loading="lazy" /><b>{x.name}</b><small>{r.wall === x.id ? 'In use' : have ? (have.until ? <>{Math.ceil((have.until - Date.now()) / 864e5)} days left</> : have.vip ? 'With your VIP' : 'Yours') : x.plans ? <Amount kind="diamonds" n={x.plans[0].price} size={12} /> : `VIP ${x.vip}`}</small></button>; })}
+      {list.map((x) => { const have = mine(me, x); return <button key={x.id} aria-pressed={r.wall === x.id} onClick={() => setBig(x)}><img src={wallUrl(x.id)} alt="" loading="lazy" /><b>{x.name}</b><small>{r.wall === x.id ? 'In use' : have ? (have.until ? <>{Math.ceil((have.until - Date.now()) / 864e5)} days left</> : have.vip ? 'With your VIP' : 'Yours') : x.plans ? <Amount kind="coins" n={x.plans[0].price} size={12} /> : `VIP ${x.vip}`}</small></button>; })}
     </div>}
     {big && <WallView x={big} r={r} have={mine(me, big)} use={use} shop={() => nav('/store?tab=wall')} onClose={() => setBig(null)} />}
   </Sheet>;
@@ -107,23 +107,23 @@ export function BoxSheet({ r, onClose }) {
   const { me, emit, config, say } = useApp(), e = config.economy.box, [f, setF] = useState({ total: 100, parts: 5, wait: 0, world: false }), put = (k, v) => setF({ ...f, [k]: v });
   const Pick = ({ k, list, show }) => <div className="chips">{list.map((v) => <button key={v} aria-pressed={f[k] === v} onClick={() => put(k, v)}>{show(v)}</button>)}</div>;
   return <Sheet title="Lucky box" onClose={onClose}>
-    <div className="box-top"><BoxArt skin={me.box} /><p>Give diamonds to the room. The first people to open the box share them by luck. They don’t pay anything.</p></div>
+    <div className="box-top"><BoxArt skin={me.box} /><p>Give coins to the room. The first people to open the box share them by luck. They don’t pay anything.</p></div>
     <div className="big-tabs"><button aria-pressed={!f.world} onClick={() => put('world', false)}>This room</button><button aria-pressed={f.world} disabled={r.locked} onClick={() => setF({ ...f, world: true, total: Math.max(f.total, e.worldFrom) })}>Everyone on ELU</button></div>
-    {f.world && <p className="muted">People in other rooms see it and can come over. From {fmt(e.worldFrom)} diamonds.</p>}
-    <fieldset><legend>Diamonds</legend><Pick k="total" list={e.amounts.filter((x) => !f.world || x >= e.worldFrom)} show={(v) => <Amount kind="diamonds" n={v} size={15} />} /></fieldset>
+    {f.world && <p className="muted">People in other rooms see it and can come over. From {fmt(e.worldFrom)} coins.</p>}
+    <fieldset><legend>Coins</legend><Pick k="total" list={e.amounts.filter((x) => !f.world || x >= e.worldFrom)} show={(v) => <Amount kind="coins" n={v} size={15} />} /></fieldset>
     <fieldset><legend>How many people</legend><Pick k="parts" list={e.parts} show={(v) => v} /></fieldset>
     <fieldset><legend>Opens</legend><Pick k="wait" list={e.waits} show={(v) => (v ? `In ${v / 60} min` : 'Now')} /></fieldset>
     <p className="muted">What nobody takes in 2 minutes comes back to you.</p>
-    <div className="split"><span>You have <Amount kind="diamonds" n={me.diamonds} /></span>{me.diamonds < f.total ? <Link className="btn" to="/wallet">Get diamonds</Link> : <Go onClick={async () => { await emit('room:box', f); play('gift'); say('Your lucky box is in the room'); onClose(); }}>Send for {fmt(f.total)}</Go>}</div>
+    <div className="split"><span>You have <Amount kind="coins" n={me.coins} /></span>{me.coins < f.total ? <Link className="btn" to="/wallet">Get coins</Link> : <Go onClick={async () => { await emit('room:box', f); play('gift'); say('Your lucky box is in the room'); onClose(); }}>Send for {fmt(f.total)}</Go>}</div>
   </Sheet>;
 }
 /** One box: waiting, ready to open, or who got what. */
 export function BoxOpen({ box, clock, onClose }) {
   const { me, emit } = useApp(), now = useNow(250) + clock, [res, setRes] = useState(null), wait = box ? box.opensAt - now : 0;
   return <Sheet title="Lucky box" onClose={onClose}><div className={`box-open ${res ? 'done' : ''}`}><BoxArt open={!!res} skin={box?.from.box} />
-    {res ? <><h2>{res.mine ? `You got ${fmt(res.mine)} diamonds` : 'Too late this time'}</h2><div className="list">{[...res.results].sort((a, b) => b.n - a.n).map((x) => <div className="row" key={x.user.id}><span className="row-main"><Avatar user={x.user} size={36} /><Name user={{ ...x.user, family: null }} /></span><Amount kind="diamonds" n={x.n} /></div>)}</div></>
+    {res ? <><h2>{res.mine ? `You got ${fmt(res.mine)} coins` : 'Too late this time'}</h2><div className="list">{[...res.results].sort((a, b) => b.n - a.n).map((x) => <div className="row" key={x.user.id}><span className="row-main"><Avatar user={x.user} size={36} /><Name user={{ ...x.user, family: null }} /></span><Amount kind="coins" n={x.n} /></div>)}</div></>
       : !box ? <h2>This lucky box is empty now</h2>
-        : <><p><bdi>{box.from.name}</bdi> <Amount kind="diamonds" n={box.total} /></p><small>{box.left} of {box.parts} parts left</small>{box.from.id === me.id ? <p className="notice">This box is for the others in the room</p> : wait > 0 ? <button className="btn" disabled>Opens in {mmss(wait)}</button> : <Go className="btn open-it" data-sfx="none" onClick={async () => { const x = await emit('room:box:take', { id: box.id }); setRes(x); play(x.mine ? 'coin' : 'no'); }}>Open</Go>}</>}
+        : <><p><bdi>{box.from.name}</bdi> <Amount kind="coins" n={box.total} /></p><small>{box.left} of {box.parts} parts left</small>{box.from.id === me.id ? <p className="notice">This box is for the others in the room</p> : wait > 0 ? <button className="btn" disabled>Opens in {mmss(wait)}</button> : <Go className="btn open-it" data-sfx="none" onClick={async () => { const x = await emit('room:box:take', { id: box.id }); setRes(x); play(x.mine ? 'coin' : 'no'); }}>Open</Go>}</>}
   </div></Sheet>;
 }
 
@@ -144,4 +144,4 @@ export function WheelSheet({ r, boss, onClose }) {
 }
 /** What the rocket still needs, and what everyone gets. */
 export const RocketSheet = ({ r, onClose }) => <Sheet title="Room rocket" onClose={onClose}><div className="rocket-top"><img src="/gifts/rocket.webp" alt="" />
-  {r.rocket.goal ? <><h2>Rocket {r.rocket.level}</h2><div className="meter"><i style={{ width: `${Math.min(100, (100 * (r.rocket.fuel - r.rocket.from)) / (r.rocket.goal - r.rocket.from))}%` }} /></div><p><Amount kind="diamonds" n={r.rocket.fuel} /> / <Amount kind="diamonds" n={r.rocket.goal} /></p><p>Gifts in this room fill the rocket. When it flies, everyone here gets {r.rocket.item} for a day.</p></> : <h2>All three rockets flew today</h2>}<small>It starts again every day at midnight in India.</small></div></Sheet>;
+  {r.rocket.goal ? <><h2>Rocket {r.rocket.level}</h2><div className="meter"><i style={{ width: `${Math.min(100, (100 * (r.rocket.fuel - r.rocket.from)) / (r.rocket.goal - r.rocket.from))}%` }} /></div><p><Amount kind="coins" n={r.rocket.fuel} /> / <Amount kind="coins" n={r.rocket.goal} /></p><p>Gifts in this room fill the rocket. When it flies, everyone here gets {r.rocket.item} for a day.</p></> : <h2>All three rockets flew today</h2>}<small>It starts again every day at midnight in India.</small></div></Sheet>;

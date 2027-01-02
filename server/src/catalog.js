@@ -1,5 +1,5 @@
 // Everything people can wear or use. Change names and prices here; the app reads them from the server.
-// plans: how long it lasts (days, 0 = for good) and the price in diamonds. No plans = it can't be bought on its own.
+// plans: how long it lasts (days, 0 = for good) and the price in coins. No plans = it can't be bought on its own.
 const short = (week, month) => [{ days: 7, price: week }, { days: 30, price: month }];
 const any = (week, month, keep) => [...short(week, month), { days: 0, price: keep }];
 
@@ -62,11 +62,11 @@ export const STORE = [
 const look = (a, b, orn, icon) => ({ a, b, ...(orn && { orn }), ...(icon && { icon }) });
 STORE.push(
   { id: 'frame-vip4', kind: 'frame', name: 'Ruby crest', vip: 4, look: look('#ff5a6e', '#8a1030', 'wings') },
-  { id: 'frame-vip5', kind: 'frame', name: 'Diamond crest', vip: 5, look: look('#8be9ff', '#5b4bff', 'royal') },
+  { id: 'frame-vip5', kind: 'frame', name: 'Star crest', vip: 5, look: look('#8be9ff', '#5b4bff', 'royal') },
   { id: 'entry-vip4', kind: 'entry', name: 'Ruby arrival', line: 'arrives in ruby light', vip: 4, look: look('#a3122f', '#ff7b6b', '', '🦁') },
-  { id: 'entry-vip5', kind: 'entry', name: 'Diamond arrival', line: 'arrives like a star', vip: 5, look: look('#2b1f9e', '#35c6ff', '', '🐉') },
+  { id: 'entry-vip5', kind: 'entry', name: 'Dragon arrival', line: 'arrives like a star', vip: 5, look: look('#2b1f9e', '#35c6ff', '', '🐉') },
   { id: 'bubble-vip4', kind: 'bubble', name: 'Ruby', vip: 4, look: look('#c2183f', '#ff7a6b') },
-  { id: 'bubble-vip5', kind: 'bubble', name: 'Diamond', vip: 5, look: look('#4a3df0', '#37c9ff') },
+  { id: 'bubble-vip5', kind: 'bubble', name: 'Starlight', vip: 5, look: look('#4a3df0', '#37c9ff') },
   { id: 'frame-heart', kind: 'frame', name: 'Sweetheart', plans: any(90, 300, 750), look: look('#ff8fb8', '#e8327f', 'hearts') },
   { id: 'frame-angel', kind: 'frame', name: 'Angel wings', plans: any(150, 500, 1250), look: look('#ffffff', '#9cc9ff', 'wings') },
 
@@ -136,23 +136,23 @@ export const PASS = {
     { id: 'game', name: 'Finish a game', points: 15, times: 2 },
     { id: 'moment', name: 'Post a moment', points: 10, times: 1 },
   ],
-  // Coins are free only, so the paid side never has them.
-  free: { 1: { coins: 50 }, 3: { coins: 80 }, 5: { item: 'bubble-leaf', days: 7 }, 7: { coins: 100 }, 9: { coins: 120 }, 11: { item: 'frame-wave', days: 7 }, 13: { coins: 150 }, 15: { coins: 180 }, 17: { item: 'entry-petals', days: 7 }, 20: { coins: 300 } },
+  // The paid side never has coins: nobody should buy coins with coins.
+  free: { 1: { coins: 5 }, 3: { coins: 8 }, 5: { item: 'bubble-leaf', days: 7 }, 7: { coins: 10 }, 9: { coins: 12 }, 11: { item: 'frame-wave', days: 7 }, 13: { coins: 15 }, 15: { coins: 18 }, 17: { item: 'entry-petals', days: 7 }, 20: { coins: 30 } },
   plus: { 1: { item: 'bubble-star', days: 30 }, 4: { item: 'frame-petal', days: 30 }, 7: { item: 'entry-comet', days: 30 }, 10: { item: 'entry-disco', days: 30 }, 13: { item: 'theme-galaxy', days: 30 }, 16: { item: 'frame-star', days: 30 }, 20: { item: 'frame-pass', days: 0 } },
 };
 
-// ---- Couples. points = diamonds the two gave each other. Coins are the free kind. Nothing here is left to chance. ----
+// ---- Couples. points = coins the two spent on gifts for each other. Nothing here is left to chance. ----
 export const CP = {
   // The love journey: each of the two collects these once for every step they reach together.
   steps: [
-    { at: 1000, coins: 500, item: 'card-rose', days: 7 }, { at: 5000, coins: 1500, item: 'ring-love', days: 15 }, { at: 20000, coins: 4000, item: 'page-love', days: 30 },
-    { at: 60000, coins: 8000, item: 'entry-cp3', days: 30 }, { at: 150000, coins: 15000, item: 'frame-castle', days: 0 },
+    { at: 1000, coins: 50, item: 'card-rose', days: 7 }, { at: 5000, coins: 150, item: 'ring-love', days: 15 }, { at: 20000, coins: 400, item: 'page-love', days: 30 },
+    { at: 60000, coins: 800, item: 'entry-cp3', days: 30 }, { at: 150000, coins: 1500, item: 'frame-castle', days: 0 },
   ],
   // The best three couples of a week. Both get everything, by themselves, when the week ends.
   days: 7,
   week: [
-    { coins: 18000, vip: 3, items: ['frame-cp1', 'entry-cp1', 'plate-cp1', 'card-cp1', 'ring-cp1', 'page-cp1'] },
-    { coins: 10000, vip: 2, items: ['frame-cp2', 'entry-cp2', 'plate-cp2', 'card-cp2', 'ring-cp2'] },
-    { coins: 4000, vip: 1, items: ['frame-cp3', 'entry-cp3', 'plate-cp3', 'card-cp3'] },
+    { coins: 1800, vip: 3, items: ['frame-cp1', 'entry-cp1', 'plate-cp1', 'card-cp1', 'ring-cp1', 'page-cp1'] },
+    { coins: 1000, vip: 2, items: ['frame-cp2', 'entry-cp2', 'plate-cp2', 'card-cp2', 'ring-cp2'] },
+    { coins: 400, vip: 1, items: ['frame-cp3', 'entry-cp3', 'plate-cp3', 'card-cp3'] },
   ],
 };

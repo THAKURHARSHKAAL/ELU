@@ -121,7 +121,7 @@ function All({ around, create, gifts }) {
     <Slides>
       {year > 0 && <button key="ny" className="slide s-year" onClick={create}><span className="sparks" aria-hidden="true"><i /><i /><i /></span><span><b>Hello, {year}!</b><small>Start a New Year party room</small><span className="btn small">Open a room</span></span><i><img className="slide-man" src="/c/jay-full.webp" alt="" draggable="false" /></i></button>}
       {star && <Link key="star" className="slide s-star" to={`/u/${star.user.id}`}><span><b>Star of the week</b><small translate="no">{star.user.name}</small><span className="btn small">See profile</span></span><i><Avatar user={star.user} size={104} live /></i></Link>}
-      <div key="coins" className="slide s-coins"><span><b>{me.dailyReady ? 'Your daily coins are ready' : 'Coins claimed today'}</b><small>{me.dailyReady ? `${me.dailyCoins} free coins for games today` : 'Come back tomorrow for more'}</small>
+      <div key="coins" className="slide s-coins"><span><b>{me.dailyReady ? 'Your daily coins are ready' : 'Coins claimed today'}</b><small>{me.dailyReady ? `${me.dailyCoins} free coins today` : 'Come back tomorrow for more'}</small>
         {me.dailyReady ? <Go className="btn small" onClick={async () => { await post('/me/daily'); await refreshMe(); say('Coins added'); }}>Claim</Go> : <Link className="btn small" to="/games">Play now</Link>}</span><i><img className="slide-art" src="/art/i_coins.webp" alt="" draggable="false" /></i></div>
       <Link key="tasks" className="slide s-tasks" to="/tasks"><span><b>New tasks today</b><small>They change every day. Free coins and gifts</small><span className="btn small">See tasks</span></span><i><img className="slide-art" src="/art/i_tasks.webp" alt="" draggable="false" /></i></Link>
       <button key="gifts" className="slide s-gifts" onClick={gifts}><span><b>New 3D gifts</b><small>Roses, cars, castles and a rocket</small><span className="btn small">See gifts</span></span><i><GiftIcon gift="rocket" size={124} /></i></button>
@@ -153,7 +153,7 @@ function World() {
   return <>
     <div className="split world-top"><h2>This week’s stars</h2><select className="country" value={country} onChange={(e) => setCountry(e.target.value)} aria-label="Country"><option value="">🌍 Everywhere</option>{COUNTRIES.map(([c]) => <option key={c} value={c}>{flag(c)} {c}</option>)}</select></div>
     <Loaded load={load} skeleton="world">{({ people, highlights }) => <>
-      <section className="podium">{[1, 0, 2].map((i) => { const x = people[i]; return x ? <Link key={i} className={`step p${i + 1}`} to={`/u/${x.user.id}`}><Framed user={x.user} size={i ? 56 : 72} place={i + 1} /><b translate="no">{x.user.name}</b><Amount kind="diamonds" n={short(x.score)} size={14} /><span>{i + 1}</span></Link>
+      <section className="podium">{[1, 0, 2].map((i) => { const x = people[i]; return x ? <Link key={i} className={`step p${i + 1}`} to={`/u/${x.user.id}`}><Framed user={x.user} size={i ? 56 : 72} place={i + 1} /><b translate="no">{x.user.name}</b><Amount kind="coins" n={short(x.score)} size={14} /><span>{i + 1}</span></Link>
         : <div key={i} className={`step p${i + 1} open`}><i className="chair">?</i><b>Open spot</b><span>{i + 1}</span></div>; })}</section>
       {!people.length && <p className="muted center">Send a gift this week to take the top spot{country && ` in ${country}`}.</p>}
       <h2>Highlights</h2>

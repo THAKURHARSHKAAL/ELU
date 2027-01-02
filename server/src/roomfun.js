@@ -14,13 +14,13 @@ const refund = (box) => tx(() => {
   const b = one('SELECT * FROM lucky_boxes WHERE id = ? AND open = 1', box);
   if (!b) return 0;
   run('UPDATE lucky_boxes SET open = 0, left = 0 WHERE id = ?', b.id);
-  if (b.left) move(b.user_id, 'diamonds', b.left, 'box_back', 'Lucky box');
+  if (b.left) move(b.user_id, 'coins', b.left, 'box_back', 'Lucky box');
   return b.left;
 });
-// The server restarted while boxes were waiting: their diamonds go back.
+// The server restarted while boxes were waiting: their coins go back.
 for (const b of all('SELECT id FROM lucky_boxes WHERE open = 1')) refund(b.id);
 
-/** Splits diamonds at random. Everyone gets at least one. */
+/** Splits coins at random. Everyone gets at least one. */
 export function split(total, n, random = randomInt) {
   const cuts = Array.from({ length: n - 1 }, () => random(total - n + 1)).sort((a, b) => a - b), all = [0, ...cuts, total - n];
   return all.slice(1).map((x, i) => x - all[i] + 1);
@@ -56,7 +56,7 @@ export function createFun({ io, chan, ctx, chat, system, push, getRoom, seatOf, 
     clearTimeout(b.timer);
     s.boxes = s.boxes.filter((x) => x !== b);
     const left = refund(b.id);
-    if (left && back) { io.to(`user:${b.from.id}`).emit('me:changed'); system(id, `${b.from.name}’s lucky box closed. ${left} diamonds went back`); }
+    if (left && back) { io.to(`user:${b.from.id}`).emit('me:changed'); system(id, `${b.from.name}’s lucky box closed. ${left} coins went back`); }
     if (back) push(id);
   }
 
@@ -77,14 +77,14 @@ export function createFun({ io, chan, ctx, chat, system, push, getRoom, seatOf, 
     'room:box': (u, { total, parts, wait, world }) => {
       const { id, r, s } = ctx(u.id), e = economy.box;
       if (!e.amounts.includes(total) || !e.parts.includes(parts) || !e.waits.includes(wait)) throw new AppError('Pick an amount and a number of parts');
-      if (world && total < e.worldFrom) throw new AppError(`A box for everyone on ELU starts at ${e.worldFrom} diamonds`);
+      if (world && total < e.worldFrom) throw new AppError(`A box for everyone on ELU starts at ${e.worldFrom} coins`);
       if (world && r.password) throw new AppError('This room is locked, so others can’t come in for the box');
       if (s.boxes.length >= BOXES) throw new AppError('There are already 5 boxes here. Wait for one to finish');
-      const box = tx(() => { move(u.id, 'diamonds', -total, 'box_out', 'Lucky box'); return Number(run('INSERT INTO lucky_boxes (user_id, room_id, total, left, created_at) VALUES (?,?,?,?,?)', u.id, id, total, total, Date.now()).lastInsertRowid); });
+      const box = tx(() => { move(u.id, 'coins', -total, 'box_out', 'Lucky box'); return Number(run('INSERT INTO lucky_boxes (user_id, room_id, total, left, created_at) VALUES (?,?,?,?,?)', u.id, id, total, total, Date.now()).lastInsertRowid); });
       const b = { id: box, from: publicUser(getUser(u.id)), total, parts, shares: split(total, parts), got: new Map(), opensAt: Date.now() + wait * 1000 };
       b.timer = setTimeout(() => endBox(id, s, b), wait * 1000 + e.openMs);
       s.boxes.push(b);
-      system(id, `${u.name} put ${total} diamonds in a lucky box`); push(id);
+      system(id, `${u.name} put ${total} coins in a lucky box`); push(id);
       io.to(`user:${u.id}`).emit('me:changed');
       if (world) io.emit('world:box', { id: b.id, roomId: id, title: r.title, name: u.name, total, userId: u.id });
     },
@@ -96,10 +96,10 @@ export function createFun({ io, chan, ctx, chat, system, push, getRoom, seatOf, 
       if (b.from.id === u.id) throw new AppError('This box is for the others in the room');
       if (Date.now() < b.opensAt) throw new AppError('The box isn’t open yet');
       const n = b.shares.pop();
-      tx(() => { run('UPDATE lucky_boxes SET left = left - ? WHERE id = ?', n, b.id); move(u.id, 'diamonds', n, 'box_in', `From ${b.from.name}`); });
+      tx(() => { run('UPDATE lucky_boxes SET left = left - ? WHERE id = ?', n, b.id); move(u.id, 'coins', n, 'box_in', `From ${b.from.name}`); });
       b.got.set(u.id, { user: publicUser(u), n });
       io.to(`user:${u.id}`).emit('me:changed');
-      system(id, `${u.name} got ${n} diamonds from the lucky box`);
+      system(id, `${u.name} got ${n} coins from the lucky box`);
       if (!b.shares.length) endBox(id, s, b); else push(id);
       return results();
     },

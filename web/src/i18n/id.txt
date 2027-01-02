@@ -140,7 +140,6 @@ Koin harianmu sudah siap
 Koin gratis dan hanya untuk game
 Koin ditambahkan
 Pemain
-Tiap pemain memasang
 Buka meja
 Latihan dengan bot
 Meja terbuka
@@ -167,7 +166,6 @@ langkah
 Bintang berikutnya di {0}
 Rekor baru
 Bagus sekali
-Pilih taruhan dan putar
 Putar
 Kamu menang {0} koin
 Belum cocok kali ini
@@ -175,7 +173,6 @@ Koin tidak cukup
 Cocok
 Dua
 Tiga
-Koin adalah uang mainan gratis. Tidak bisa dibeli, dikirim, atau diuangkan.
 Menunggu pemain
 {0} dari {1} sudah di sini. Game dimulai saat meja penuh.
 Kamu
@@ -233,7 +230,6 @@ Kirim hadiah
 Kirim hadiah
 Kamu punya
 Kirim seharga {0}
-Dapatkan berlian
 Mawar
 Hati
 Cincin
@@ -299,19 +295,13 @@ Musik di aplikasi
 Suara dan getaran
 Keluar akun
 Hapus akun
-Berlian
-Beans
 Koin
 Untuk hadiah dan toko
 Didapat dari hadiah
 Gratis, untuk game
-Cairkan
 Riwayat
 Mode uji: membeli gratis dan tidak ada uang yang terpakai.
-{0} berlian ditambahkan
 Paling hemat
-Tarik uang
-Tukar ke berlian
 Cari orang
 Belum ada obrolan
 Cari seseorang dan sapa.
@@ -402,7 +392,6 @@ Langkah habis
 {0} langkah lagi
 Lihat skorku
 Langkah tambahan untuk bersenang-senang dan skor terbaikmu. Tidak menambah koin.
-Berlian hanya untuk main lebih banyak. Berlian tidak bisa dimenangkan, dan tambahan tidak menambah koin.
 Semua tambahan untuk permainan ini sudah dipakai
 Ketuk pemain untuk melempar mawar atau tomat
 Lempar ke
@@ -491,7 +480,6 @@ Agensiku
 Aku host
 Jadi host
 Ajak agensi
-Penjual berlian
 Buka agensi
 Ajak host ke ELU dan dampingi mereka. Saat host-mu menerima hadiah, ELU membayarmu {0}% tambahan. Host tetap menerima semua penghasilannya.
 Kamu host di {0}. Keluar dulu untuk membuka milikmu.
@@ -651,25 +639,19 @@ Ayo duduk
 Ambil kursi
 Undang ke kursi
 {0} diundang ke kursi
-Beri berlian ke ruang. Yang pertama membuka berbagi sesuai keberuntungan. Mereka tidak membayar apa pun.
 Ruang ini
 Semua di ELU
-Orang di ruang lain melihatnya dan bisa datang. Mulai {0} berlian.
 Berapa orang
 Dibuka
 Sekarang
 Dalam {0} mnt
 Yang tidak diambil dalam 2 menit kembali kepadamu.
 Kotak hokimu ada di ruang
-Kamu dapat {0} berlian
 Kali ini terlambat
 Sisa {0} dari {1} bagian
 Dibuka dalam {0}
 Kotak ini untuk yang lain di ruang
 Kotak hoki ini sudah kosong
-{0} menaruh {1} berlian di kotak hoki
-{0} dapat {1} berlian dari kotak hoki
-Kotak hoki {0} ditutup. {1} berlian dikembalikan
 Sudah ada 5 kotak di sini. Tunggu satu selesai
 Roda belum dibuka
 Tuan rumah atau admin bisa membukanya.
@@ -748,7 +730,6 @@ Ini bukan tautan video YouTube
 {0} menutup bioskop
 {0} memutar video
 {0} menambah video
-Kotak untuk semua mulai dari {0} berlian
 Momen di ELU: {0}
 Dapatkan kursi ini di toko dulu
 Dapatkan wallpaper ini di toko dulu
@@ -851,10 +832,6 @@ Tugas harian mulai lagi tengah malam di India. Hadiahnya gratis dan tidak bisa d
 Hari bersama CP-mu
 Hanya demo
 Rincian
-Kedatangan berlian
-Lambang berlian
-Mahkota, kedatangan, dan balon berlian
-Berlian yang dihadiahkan di ruangmu
 Diundang teman?
 ID ELU
 ELU tidak pernah melihat kata sandi Google atau Facebook-mu. Tidak ada orang ELU yang meminta kodemu. Pastikan nomor atau email untuk masuk tetap aktif.
@@ -874,7 +851,6 @@ Hadiah pembelian pertama
 Maju 10 detik
 Hadiah gratis untuk temanmu
 Hadiah gratis dari tugas dan peti. Kirim di ruang: ketuk tombol hadiah, lalu Tas.
-Hadiah gratis tampil di ruang, tapi tidak memberi beans atau level.
 Ramah
 Teman yang diajak
 Teman yang kamu ajak
@@ -971,7 +947,6 @@ Bingkai, pintu masuk, dan nama berwarna sendiri
 Halaman profil sendiri
 Pembuat pesta
 Jeda untuk semua
-Pembayaran atau berlian
 Orang tidak tahu kamu melihat profilnya
 Orang tahu saat kamu melihat profilnya. Nyalakan Penyamaran di Pengaturan agar tersembunyi.
 Set kelopak
@@ -1001,7 +976,6 @@ Kotak kerajaan
 Kedatangan rubi
 Lambang rubi
 Sayap, kedatangan, dan balon rubi
-SVIP berasal dari semua berlian yang pernah kamu beli. Tidak ada masa habis. Hanya pengembalian dana yang menurunkannya.
 Anggota SVIP
 Cari keluarga
 Cari anggota
@@ -1090,7 +1064,6 @@ Kamu sudah memakai kode undangan
 Kamu meminta bergabung
 Kamu menjadi tuan rumah
 Kalian berdua dapat {0} koin. Temanmu juga dapat VIP 1 dan bingkai selama {1} hari.
-Kamu sudah membeli {0} berlian
 Kamu diajak oleh
 Kamu bisa menampilkan hingga 3 lencana
 Tasmu tidak berisi sebanyak itu
@@ -1130,8 +1103,6 @@ datang bak bintang
 {0} datang. Beri jalan
 {0} mengundangmu
 {0} sekarang SVIP {1}
-{0} berlian lagi ke level {1}
-{0} berlian lagi ke SVIP {1}
 {0} hanya menerima pesan dari orang yang diikutinya
 Sisa {0} bintang
 {0} barang dalam satu
@@ -1176,8 +1147,6 @@ Selamat malam 👋
 Pintasan
 Utama
 Notifikasi baru
-berlian
-beans
 koin
 Main, ngobrol, dan kumpulkan hadiah
 Dapatkan lencana terverifikasi
@@ -1243,12 +1212,8 @@ Milikmu sampai {0}
 Sampai {0}
 Berapa lama
 {0} hari
-{0} berlian
 {0} koin
-Bayar {0} berlian
 {0} milikmu
-Dapatkan {0} berlian
-Berlian tidak cukup
 Dibeli
 Hadiah diterima
 Hadiah dikirim
@@ -1303,8 +1268,6 @@ Kamu belum ada di daftar
 Hadiah yang diterima di ruang
 Hadiah yang kamu kirim ke orang lain
 Hadiah yang kamu dapat dari orang lain
-Berlian yang kamu beli
-Berlian yang kamu bagikan di kotak hoki
 Koin yang kamu menangkan saat main dengan orang lain
 Setiap hari, minggu, dan bulan mulai tengah malam di India, dan minggu mulai hari Senin. Tak ada yang melihat angka orang lain. Ruang terkunci, hadiah untuk diri sendiri, dan hadiah gratis tidak dihitung. Yang menyembunyikan level SVIP tidak ada di daftar isi ulang.
 Selamat Tahun Baru {0}
@@ -1328,7 +1291,7 @@ Hari ke-{0} bersama
 Berpasangan dengan satu teman spesial. Hadiah kalian membawa ke kastel.
 Sudah diambil
 Sekarang milikmu. Lihat di tasmu
-Masing-masing mengambil tiap langkah sekali. Koin adalah uang mainan gratis untuk game.
+Kalian masing-masing mengambil setiap langkah sekali.
 Belum punya CP
 Untuk masing-masing
 Kalian berdua mendapat semuanya otomatis saat minggu berakhir. Pemenang juga mendapat medali Pasangan minggu ini.
@@ -1336,7 +1299,6 @@ Pasangan minggu ini
 Minggu di 3 pasangan teratas
 Pasangan top {0} minggu ini
 Kalian pasangan top {0} minggu ini. Hadiahmu ada di tas
-Setiap Berlian untuk hadiah satu sama lain bernilai satu poin.
 Minggu berjalan dari Senin sampai Minggu, hingga tengah malam di India.
 Tiga pasangan dengan poin terbanyak memenangkan hadiah mingguan.
 Perjalanan cinta menghitung semua poin sejak hari kalian menjadi CP.
@@ -1385,7 +1347,6 @@ Dengan dua avatar eksklusif
 Memuat…
 Chat di ruang 10 kali
 Kode untuk {0}
-Koin gratis. Hati dan langkah tambahan tidak memberi koin lebih.
 Komentari sebuah momen
 Selesaikan 2 game solo
 Selesaikan 3 game
@@ -1409,6 +1370,118 @@ Berfungsi setelah ELU punya server
 Kunjungi 3 ruang
 Kunjungi profil seseorang
 Menangkan satu game
-{0} koin gratis untuk game hari ini
 Duduk di kursi sebuah ruang
 Ambil koin harianmu
+# L
+Kotak untuk semua orang di ELU mulai dari {0} koin
+Setelah ini
+Sebentar lagi
+Beli koin
+Beli koin di sini, atau dapatkan gratis setiap hari.
+Diubah menjadi koin
+Penjual koin
+Koin tidak bisa diubah kembali menjadi uang.
+Koin berlaku untuk 50 teman pertamamu. Koin tidak bisa diubah menjadi uang.
+Koin dari hadiah
+Koin hadiah di ruanganmu
+Koin tetap di ELU. Koin tidak bisa diubah kembali menjadi uang.
+Koin yang kamu beli
+Koin yang kamu bagikan di kotak keberuntungan
+Kembali besok
+Koin harian, tugas, dan game
+Hapus akun selamanya? Profil, chat, momen, dan koinmu akan hilang.
+Kedatangan naga
+Setiap koin yang kalian pakai untuk saling memberi hadiah bernilai satu poin.
+Hati dan langkah tambahan tidak memberi lebih banyak koin.
+Untuk hadiah, toko, dan keseruan di game
+Hadiah gratis tampil di ruangan, tetapi tidak memberi koin atau level.
+Gratis dimainkan
+Masuk game gratis. Tidak ada yang bisa mempertaruhkan koin.
+Game yang kamu menangkan melawan orang lain
+Dapatkan koin
+Dapatkan koin (perlu {0})
+Dapatkan koin gratis
+Ambil gratis (tes)
+Beri koin ke ruangan. Orang pertama yang membuka kotak membaginya secara acak. Mereka tidak membayar apa pun.
+Google Play
+Google Play sedang tidak merespons. Coba lagi nanti.
+Cara kerja koin
+Keluar dari game? Yang lain menang.
+Bonus
+Satu jenis koin untuk semuanya
+Bayar
+Bayar {0} koin
+Pembayaran atau koin
+Pembayaran belum siap.
+Orang di ruangan lain melihatnya dan bisa datang. Mulai {0} koin.
+Harga
+Dikembalikan
+SVIP berasal dari semua koin yang pernah kamu beli. Tidak habis. Hanya pengembalian dana yang menurunkannya.
+Jual koin
+Stok penjual: {0} koin
+Kirim {0} koin
+{0} koin dikirim ke {1}
+Pakai untuk hadiah, VIP, toko, dan tambahan di game.
+Putar gratis ({0})
+Putaran gratis dan tidak bisa dibeli, jadi tidak ada yang bisa kehilangan koin di sini.
+Lambang bintang
+Mahkota bintang, kedatangan naga, dan balon
+Tes, tanpa uang
+Terima kasih
+Pemenang mendapat {0} koin dari ELU, hingga {1} sehari
+Pembayaran ini dibatalkan
+Ini dibeli oleh akun ELU lain. Masuk dengan akun itu
+Tiga sama menang paling banyak
+Untuk mencoba
+Saat seseorang mengirimmu hadiah, {0}% koinnya milikmu.
+Kamu sudah membeli {0} koin
+Koin gratis dari game hari ini sudah kamu dapat. Terus main untuk peringkat.
+Kamu membayar lewat Google Play.
+Kamu membayar lewat Razorpay dengan UPI, kartu, atau bank. ELU tidak pernah melihat kartumu.
+Kamu menerima {0} koin dari {1}
+Putaran gratis hari ini sudah habis. Kembali besok
+Koinmu
+Koinmu sudah masuk, juga hadiah pembelian pertama.
+Koinmu sudah masuk.
+Pembelian terakhirmu tadi masih diselesaikan. Coba lagi sekarang.
+Pembayaranmu sedang diperiksa. Koin masuk sendiri begitu berhasil.
+Pembelianmu
+{0} koin dalam hadiah
+{0} koin gratis hari ini
+{0} mendapat {1} koin dari kotak keberuntungan
+{0} koin lagi ke level {1}
+{0} koin lagi ke SVIP {1}
+Sisa {0} dari {1} putaran hari ini
+{0} menaruh {1} koin di kotak keberuntungan
+{0}% lebih banyak koin
+Kotak keberuntungan {0} ditutup. {1} koin kembali
+Periksa dan bayar
+Dibayar
+Harga penuh
+Barang
+Berlaku
+Untuk
+Jual
+Terjual
+Pengembalian dana
+Pembelian dikembalikan
+Game solo
+Dari penjual
+Dari penjual {0}
+Penjual resmi
+Kirim pesan ke penjual untuk membayar dengan cara lain. Bayar hanya orang di daftar ini.
+Kirim ke pelanggan lewat ID ELU
+ID ELU pelanggan
+Terima pembayaran pelanggan dulu. Transfer tidak bisa dibatalkan.
+Stok {0}
+Pembayaran tidak merespons. Coba lagi
+Pembayaran belum siap
+Kami tidak bisa memastikan pembayaran ini
+Halaman pembayaran tidak terbuka. Periksa internet lalu coba lagi
+Paket tidak dikenal
+Hentikan game
+Koin gratis dari game solo hari ini sudah kamu dapat. Terus main untuk peringkat.
+Game solo gratis dan memberi hingga {0} koin sehari ({1} sejauh ini hari ini).
+Kamu perlu {0} koin
+Koin hari ini sudah diambil
+baru saja

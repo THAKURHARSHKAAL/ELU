@@ -11,7 +11,7 @@ import { userFromToken } from './auth.js';
 import { createRooms } from './rooms.js';
 import { createGames } from './games/index.js';
 import { createRoutes } from './routes.js';
-import { razorpayWebhook } from './payments.js';
+import { razorpayWebhook, watchPlayRefunds } from './payments.js';
 import { connect } from './sockets.js';
 
 const app = express();
@@ -65,5 +65,6 @@ http.listen(config.port, () => {
   if (config.devMode) console.log('Test mode: test login and free test purchases are ON. Set NODE_ENV=production to switch them off.');
   for (const x of missing()) console.log(`Not ready: ${x}`);
   if (config.production) dailyBackup();
+  watchPlayRefunds();
 });
 for (const sig of ['SIGTERM', 'SIGINT']) process.on(sig, () => { io.close(); http.close(() => process.exit(0)); setTimeout(() => process.exit(0), 3000).unref(); });

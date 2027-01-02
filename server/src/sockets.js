@@ -27,7 +27,7 @@ export function connect(socket, { io, rooms, games }) {
   handle('game:create', (u, d) => {
     const roomId = d.inRoom ? rooms.roomOf(u.id) : null;
     const id = games.create(u, { ...d, roomId });
-    if (roomId && !d.practice) rooms.chat(roomId, { user: publicUser(u), game: { id, name: GAME_NAMES[d.type], stake: d.stake } });
+    if (roomId && !d.practice) rooms.chat(roomId, { user: publicUser(u), game: { id, name: GAME_NAMES[d.type] } });
     return id;
   });
   handle('game:join', (u, d) => games.join(u, d.id));

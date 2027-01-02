@@ -42,7 +42,7 @@ export function buyPass(userId, price) {
   announce(userId, tx(() => {
     if (price !== undefined && price !== PASS.price) throw new AppError('The price has changed. Open the pass again to see it', 409);
     if (row(userId, s).plus) throw new AppError('You already have this season’s Pass Plus');
-    move(userId, 'diamonds', -PASS.price, 'store', `Pass Plus, ${s}`);
+    move(userId, 'coins', -PASS.price, 'store', `Pass Plus, ${s}`);
     run('INSERT INTO pass (user_id, season, plus) VALUES (?,?,1) ON CONFLICT (user_id, season) DO UPDATE SET plus = 1', userId, s);
     return pay(userId, s);
   }));

@@ -9,10 +9,10 @@ const BOARDS = {
   send: 'SELECT from_id AS id, SUM(cost) AS score FROM gifts WHERE created_at >= ? GROUP BY from_id',
   receive: 'SELECT to_id AS id, SUM(cost) AS score FROM gifts WHERE created_at >= ? GROUP BY to_id',
   // Whoever hides their SVIP level is left out here too.
-  recharge: "SELECT l.user_id AS id, SUM(l.delta) AS score FROM ledger l JOIN users h ON h.id = l.user_id AND h.hide_svip = 0 WHERE l.kind IN ('purchase', 'seller_in', 'refund') AND l.created_at >= ? AND l.currency = 'diamonds' GROUP BY l.user_id",
+  recharge: "SELECT l.user_id AS id, SUM(l.delta) AS score FROM ledger l JOIN users h ON h.id = l.user_id AND h.hide_svip = 0 WHERE l.kind IN ('purchase', 'seller_in', 'refund') AND l.created_at >= ? GROUP BY l.user_id",
   lucky: "SELECT user_id AS id, -SUM(delta) AS score FROM ledger WHERE kind IN ('box_out', 'box_back') AND created_at >= ? GROUP BY user_id",
-  // Coins won, never money or diamonds spent: playing more for money must not be what wins here.
-  games: "SELECT user_id AS id, SUM(delta) AS score FROM ledger WHERE kind = 'game_win' AND created_at >= ? GROUP BY user_id",
+  // Games won, never coins spent: paying more must not be what wins here.
+  games: 'SELECT user_id AS id, COUNT(*) AS score FROM game_wins WHERE at >= ? GROUP BY user_id',
 };
 // Gifts in locked rooms stay private.
 const ROOMS = 'SELECT g.room_id AS id, SUM(g.cost) AS score FROM gifts g JOIN rooms r ON r.id = g.room_id JOIN users o ON o.id = r.host_id WHERE g.created_at >= ? AND r.closed = 0 AND r.password IS NULL AND o.deleted = 0 AND o.banned = 0 GROUP BY g.room_id';

@@ -140,7 +140,6 @@ Your daily coins are ready
 Coins are free and only for games
 Coins added
 Players
-Each player puts in
 Open table
 Practise with bots
 Open tables
@@ -167,7 +166,6 @@ moves
 Next star at {0}
 New best
 Nicely done
-Pick a bet and spin
 Spin
 You won {0} coins
 No match this time
@@ -175,7 +173,6 @@ Not enough coins
 Match
 Two
 Three
-Coins are free play money. They can’t be bought, sent or cashed out.
 Waiting for players
 {0} of {1} are here. The game starts when the table is full.
 You
@@ -233,7 +230,6 @@ Send a gift
 Send gift
 You have
 Send for {0}
-Get diamonds
 Rose
 Heart
 Ring
@@ -299,19 +295,13 @@ Music in the app
 Sounds and vibration
 Log out
 Delete account
-Diamonds
-Beans
 Coins
 For gifts and the store
 Earned from gifts
 Free, for games
-Cash out
 History
 Test mode: buying is free and no money moves.
-{0} diamonds added
 Best value
-Withdraw money
-Swap to diamonds
 Find people
 No chats yet
 Find someone and say hi.
@@ -402,7 +392,6 @@ Out of moves
 {0} more moves
 See my score
 Extra moves are for fun and your best score. They don’t earn more coins.
-Diamonds only buy more play. You can’t win diamonds, and extras don’t earn more coins.
 You’ve used all the extras for this run
 Tap a player to throw a rose or a tomato
 Throw at
@@ -491,7 +480,6 @@ My agency
 I’m a host
 Become a host
 Bring agencies
-Diamond seller
 Open an agency
 Bring hosts to ELU and look after them. When people send your hosts gifts, ELU pays you {0}% extra. Your hosts keep everything they earn.
 You’re a host of {0}. Leave it first to open your own.
@@ -651,25 +639,19 @@ Come to a seat
 Take a seat
 Invite to a seat
 {0} was invited to a seat
-Give diamonds to the room. The first people to open the box share them by luck. They don’t pay anything.
 This room
 Everyone on ELU
-People in other rooms see it and can come over. From {0} diamonds.
 How many people
 Opens
 Now
 In {0} min
 What nobody takes in 2 minutes comes back to you.
 Your lucky box is in the room
-You got {0} diamonds
 Too late this time
 {0} of {1} parts left
 Opens in {0}
 This box is for the others in the room
 This lucky box is empty now
-{0} put {1} diamonds in a lucky box
-{0} got {1} diamonds from the lucky box
-{0}’s lucky box closed. {1} diamonds went back
 There are already 5 boxes here. Wait for one to finish
 The wheel isn’t open now
 The host or an admin can open it.
@@ -748,7 +730,6 @@ This isn’t a YouTube video link
 {0} closed the video hall
 {0} started a video
 {0} added a video
-A box for everyone on ELU starts at {0} diamonds
 A moment on ELU: {0}
 Get these seats in the store first
 Get this wallpaper in the store first
@@ -851,10 +832,6 @@ Daily tasks start again at midnight in India. Rewards are free and can’t be so
 Days with your CP
 Demo only
 Details
-Diamond arrival
-Diamond crest
-Diamond crown, arrival and bubble
-Diamonds gifted in your rooms
 Did a friend invite you?
 ELU ID
 ELU never sees your Google or Facebook password. Nobody from ELU asks for your codes. Keep the phone number or email you log in with up to date.
@@ -874,7 +851,6 @@ First purchase gift
 Forward 10 seconds
 Free gifts are for your friends
 Free gifts from tasks and boxes. Send them in a room: tap the gift button, then Bag.
-Free gifts show in the room, but bring no beans or levels.
 Friendly
 Friends invited
 Friends you brought
@@ -971,7 +947,6 @@ Own frames, entries and a coloured name
 Own profile page
 Party maker
 Pause for everyone
-Payment or diamonds
 People don’t see that you looked at their profile
 People see when you look at their profile. Turn on Incognito in Settings to stay hidden.
 Petal set
@@ -1001,7 +976,6 @@ Royal box
 Ruby arrival
 Ruby crest
 Ruby wings, arrival and bubble
-SVIP comes from all the diamonds you ever bought. It doesn’t run out. Only a refund lowers it.
 SVIP members
 Search families
 Search members
@@ -1090,7 +1064,6 @@ You already used an invitation code
 You asked to join
 You became a host
 You both get {0} coins. Your friend also gets VIP 1 and a frame for {1} days.
-You bought {0} diamonds so far
 You came with
 You can show up to 3 badges
 You don’t have that many in your bag
@@ -1130,8 +1103,6 @@ arrives like a star
 {0} is here. Make way
 {0} invited you
 {0} is SVIP {1} now
-{0} more diamonds to level {1}
-{0} more diamonds to reach SVIP {1}
 {0} only takes messages from people they follow
 {0} stars left
 {0} things in one
@@ -1176,8 +1147,6 @@ Good evening 👋
 Shortcuts
 Main
 New notifications
-diamonds
-beans
 coins
 Play, chat and collect rewards
 Get the verified badge
@@ -1243,12 +1212,8 @@ Yours until {0}
 Until {0}
 How long
 {0} days
-{0} diamonds
 {0} coins
-Pay {0} diamonds
 {0} is yours
-Get {0} diamonds
-Not enough diamonds
 Bought
 Gift received
 Gift sent
@@ -1303,8 +1268,6 @@ You aren’t on the list yet
 Gifts received in the room
 Gifts you send to others
 Gifts you get from others
-Diamonds you buy
-Diamonds you give away in lucky boxes
 Coins you win in games with others
 Each day, week and month starts at midnight in India, and weeks start on Monday. Nobody sees anyone else’s numbers. Locked rooms, gifts to yourself and free gifts don’t count. People who hide their SVIP level aren’t on the recharge list.
 Happy New Year {0}
@@ -1328,7 +1291,7 @@ Day {0} together
 Pair up with one special friend. Gifts you send each other bring you to the castle.
 Collected
 Yours now. Look in your bag
-Each of you collects every step once. Coins are free play money for games.
+Each of you collects every step once.
 No CP yet
 Each of you
 Both of you get everything by itself when the week ends. Winners also get the Couple of the week medal.
@@ -1336,7 +1299,6 @@ Couple of the week
 Weeks in the top 3 couples
 Top {0} couple of the week
 You two were the top {0} couple of the week. Your rewards are in your bag
-Every diamond you two spend on gifts to each other is one point.
 The week runs from Monday to Sunday, until midnight in India.
 The three couples with the most points win the weekly rewards.
 The love journey counts all your points since the day you became CP.
@@ -1385,7 +1347,6 @@ With two exclusive avatars
 Loading…
 Chat in rooms 10 times
 Code for {0}
-Coins are free. Extra hearts and moves don’t earn more coins.
 Comment on a moment
 Finish 2 solo games
 Finish 3 games
@@ -1409,6 +1370,118 @@ This works once ELU has its server
 Visit 3 rooms
 Visit someone’s profile
 Win a game
-{0} free coins for games today
 Take a seat in a room
 Claim your daily coins
+# L
+A box for everyone on ELU starts at {0} coins
+After this
+Almost there
+Buy coins
+Buy coins here, or get some for free every day.
+Changed to coins
+Coin seller
+Coins can’t be turned back into money.
+Coins count for your first 50 friends. They can’t be turned into money.
+Coins from gifts
+Coins gifted in your rooms
+Coins stay in ELU. They can’t be turned back into money.
+Coins you buy
+Coins you give away in lucky boxes
+Come back tomorrow
+Daily coins, tasks and games
+Delete your account for good? Your profile, chats, moments and coins will be lost.
+Dragon arrival
+Every coin you two spend on gifts to each other is one point.
+Extra hearts and moves don’t earn more coins.
+For gifts, the store and fun in games
+Free gifts show in the room, but bring no coins or levels.
+Free to play
+Games are free to enter. Nobody can bet coins.
+Games you win against others
+Get coins
+Get coins ({0} needed)
+Get free coins
+Get them for free (test)
+Give coins to the room. The first people to open the box share them by luck. They don’t pay anything.
+Google Play
+Google Play isn’t answering right now. Try again a little later.
+How coins work
+Leave this game? The others win.
+On top
+One kind of coin for everything
+Pay
+Pay {0} coins
+Payment or coins
+Payments aren’t set up yet.
+People in other rooms see it and can come over. From {0} coins.
+Price
+Refunded
+SVIP comes from all the coins you ever bought. It doesn’t run out. Only a refund lowers it.
+Sell coins
+Seller stock: {0} coins
+Send {0} coins
+Sent {0} coins to {1}
+Spend them on gifts, VIP, the store and extras in games.
+Spin for free ({0})
+Spins are free and can’t be bought, so nobody can lose coins here.
+Star crest
+Star crown, dragon arrival and bubble
+Test, no money
+Thank you
+The winner gets {0} coins from ELU, up to {1} a day
+This payment was cancelled
+This was bought by another ELU account. Log in with that one
+Three alike wins the most
+To try it out
+When someone sends you a gift, {0}% of its coins are yours.
+You bought {0} coins so far
+You have today’s free coins from games. Play on for the ranking.
+You pay through Google Play.
+You pay through Razorpay with UPI, a card or your bank. ELU never sees your card.
+You received {0} coins from {1}
+You used today’s free spins. Come back tomorrow
+Your coins
+Your coins are here, and your first purchase gift too.
+Your coins are here.
+Your last purchase was still being finished. Please try again now.
+Your payment is being checked. The coins come by themselves as soon as it goes through.
+Your purchases
+{0} coins in gifts
+{0} free coins today
+{0} got {1} coins from the lucky box
+{0} more coins to level {1}
+{0} more coins to reach SVIP {1}
+{0} of {1} spins left today
+{0} put {1} coins in a lucky box
+{0}% more coins
+{0}’s lucky box closed. {1} coins went back
+Check and pay
+Paid
+Full price
+Item
+Lasts
+For
+Sell
+Sold
+Refund
+Purchase refunded
+Solo game
+From seller
+From seller {0}
+Official sellers
+Message a seller to pay another way. Only pay people on this list.
+Send to a customer by ELU ID
+Customer’s ELU ID
+Take the customer’s payment first. Transfers can’t be undone.
+{0} in stock
+Payments are not responding. Please try again
+Payments are not set up yet
+We couldn’t confirm this payment
+The payment page didn’t open. Check your internet and try again
+Unknown pack
+Stop the game
+You have today’s free coins from solo games. Play on for the ranking.
+Solo games are free and pay up to {0} coins a day ({1} so far today).
+You need {0} coins
+Coins claimed today
+now

@@ -1,12 +1,12 @@
 import { RoomIcon } from '../roomicon.jsx';
 import { useEffect, useRef, useState } from 'react';
-import { Link, useNavigate, useParams } from 'react-router-dom';
+import { useNavigate, useParams } from 'react-router-dom';
 import { Brush, Check, ChevronDown, Crown, Expand, Gamepad2, Gift, Hand, Heart, ImagePlus, LayoutGrid, MessageCircle, Mic, MicOff, Pencil, PhoneOff, Plus, Send, Share2, ShieldCheck, Shrink, SkipForward, Smile, Trophy, Users, Volume2, X } from 'lucide-react';
 import { Combo, GiftIcon, GiftSheet, GiftShow } from '../gifts.jsx';
 import { useApp } from '../store.jsx';
 import { get } from '../api.js';
 import { roomSwitch } from './Settings.jsx';
-import { Amount, Avatar, Empty, Go, Page, ReportSheet, Sheet, SvipMark, Tick, VipMark, fmt, nameColor } from '../ui.jsx';
+import { Avatar, Empty, Go, Page, ReportSheet, Sheet, SvipMark, Tick, VipMark, fmt, nameColor } from '../ui.jsx';
 import { BoxArt, EntryBanner, SeatArt, wallUrl } from '../looks.jsx';
 import { MusicSheet, NowPlaying } from '../Extras.jsx';
 import { mediaUrl, uploadMedia } from '../media.js';
@@ -114,7 +114,7 @@ function Live() {
         {tab !== 'gifts' && (r.rules || host) && <li className="rules"><b>Room rules</b> {r.rules ? <bdi>{r.rules}</bdi> : 'No rules yet.'}{host && <button className="icon" aria-label="Edit rules" onClick={() => setSheet({ settings: 'rules' })}><Pencil size={14} /></button>}</li>}
         {lines.map((m) => <li key={m.id} className={`${m.system ? 'sys' : m.gift ? 'gift' : m.game ? '' : m.user.bubble ? `say ${m.user.bubble}` : ''} ${m.to === me.id ? 'to-me' : ''}`}>
           {m.system ? m.text : m.gift ? <><bdi><b>{m.user.name}</b></bdi> <GiftIcon gift={m.gift} size={26} /> {m.gift.name}{m.gift.qty > 1 && <> <b className="times">×{fmt(m.gift.qty)}</b></>} <span className="to-arrow">➜</span> <bdi><b>{m.to.name}</b></bdi>{m.others > 0 && ` +${m.others}`}</>
-            : m.game ? <><bdi><b>{m.user.name}</b></bdi> 🎮 {m.game.name} {m.game.stake > 0 && <Amount kind="coins" n={m.game.stake} size={13} />} {m.user.id !== me.id && <Go className="pill go" onClick={async () => { await emit('game:join', { id: m.game.id }); nav('/play'); }}>Join</Go>}</>
+            : m.game ? <><bdi><b>{m.user.name}</b></bdi> 🎮 {m.game.name} {m.user.id !== me.id && <Go className="pill go" onClick={async () => { await emit('game:join', { id: m.game.id }); nav('/play'); }}>Join</Go>}</>
               : <>{who(m)} {m.text && <bdi>{m.text}</bdi>}{m.photo && <button className="log-pic" onClick={() => setBig({ id: m.photo })} aria-label="Open photo"><img src={mediaUrl(m.photo)} alt="" /></button>}</>}
         </li>)}
         {tab !== 'all' && !lines.length && <li className="sys">{tab === 'gifts' ? 'No gifts yet. Send the first one.' : 'No messages yet. Say hi.'}</li>}

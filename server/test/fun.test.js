@@ -6,6 +6,7 @@ import { setTimeout as sleep } from 'node:timers/promises';
 
 process.env.DB_PATH = ':memory:'; process.env.PORT = '3191'; process.env.NODE_ENV = 'test';
 await import('../src/index.js');
+(await import('../src/config.js')).economy.welcomeCoins = 0; // so the sums below are easy to read
 const { all, one, run } = await import('../src/db.js');
 const { move } = await import('../src/wallet.js');
 const { economy } = await import('../src/config.js');
@@ -19,7 +20,7 @@ async function person(name) {
   const { body: { token } } = await call('', 'POST', '/auth/dev', { name }), { body: me } = await call(token, 'PUT', '/me', { name, avatar: 'c:meera', birthdate: '1995-01-01' });
   const s = io('http://localhost:3191', { auth: { token }, transports: ['websocket'] }); await new Promise((ok, no) => { s.on('connect', ok); s.on('connect_error', no); });
   const seen = {}, got = []; s.onAny((e, d) => { seen[e] = d; got.push([e, d]); });
-  return { id: me.id, eluId: me.eluId, token, seen, got, get: (p) => call(token, 'GET', p), post: (p, b) => call(token, 'POST', p, b || {}), del: (p) => call(token, 'DELETE', p), emit: (e, d = {}) => new Promise((ok) => s.emit(e, d, ok)), bal: (k = 'diamonds') => one(`SELECT ${k} AS n FROM users WHERE id = ?`, me.id).n, room: () => seen['room:state'] };
+  return { id: me.id, eluId: me.eluId, token, seen, got, get: (p) => call(token, 'GET', p), post: (p, b) => call(token, 'POST', p, b || {}), del: (p) => call(token, 'DELETE', p), emit: (e, d = {}) => new Promise((ok) => s.emit(e, d, ok)), bal: (k = 'coins') => one(`SELECT ${k} AS n FROM users WHERE id = ?`, me.id).n, room: () => seen['room:state'] };
 }
 const [ana, ben, cy, dee, eve, admin] = await Promise.all(['Ana', 'Ben', 'Cy', 'Dee', 'Eve', 'admin'].map(person));
 const { body: { id: roomId } } = await ana.post('/rooms', { title: 'Fun' });
@@ -59,7 +60,7 @@ test('emojis and sounds reach everyone; dice are rolled by the server; sounds ne
 
 test('lucky box: random parts add up, takers pay nothing, nobody takes twice, and what is left goes back', async () => {
   for (let i = 0; i < 300; i++) { const p = split(100, 20); assert.equal(p.length, 20); assert.equal(p.reduce((a, b) => a + b), 100); assert.ok(p.every((x) => x >= 1)); }
-  move(ana.id, 'diamonds', 3000, 'admin');
+  move(ana.id, 'coins', 3000, 'admin');
   await fails(ana.emit('room:box', { total: 101, parts: 3, wait: 0 }), /amount/); await fails(ana.emit('room:box', { total: 100, parts: 3, wait: 0, world: true }), /starts at/); await fails(ben.emit('room:box', { total: 100, parts: 3, wait: 0 }), /Not enough/);
   assert.ok((await ana.emit('room:box', { total: 100, parts: 3, wait: 0 })).ok); await sleep(30);
   const [box] = ana.room().boxes; assert.equal(ana.bal(), 2900); await fails(ana.emit('room:box:take', { id: box.id }), /for the others/);
@@ -73,7 +74,7 @@ test('lucky box: random parts add up, takers pay nothing, nobody takes twice, an
 });
 
 test('hearts, the rocket and its gift for everyone', async () => {
-  move(ben.id, 'diamonds', 5000, 'admin');
+  move(ben.id, 'coins', 5000, 'admin');
   await ben.emit('room:gift', { toIds: [cy.id, dee.id], giftId: 'castle', qty: 1 }); await sleep(30);
   assert.deepEqual([ana.room().seats[2].hearts, ana.room().rocket.level], [1000, 2]);
   assert.ok(ana.seen['room:rocket']); assert.ok(one("SELECT 1 FROM owned_items WHERE user_id = ? AND item_id = 'bubble-candy'", eve.id));
@@ -137,11 +138,11 @@ test('agencies: the team opens them, hosts agree themselves, and ELU pays the bo
   assert.equal((await dee.post('/agency/open', { name: 'Stars', bd: eve.eluId })).body.mine.status, 'waiting'); assert.equal((await dee.post('/agency/invite', { eluId: cy.eluId })).status, 403); assert.equal((await ben.post(`/admin/agencies/1`, { status: 'open' })).status, 404);
   const [a] = (await admin.get('/admin/agencies')).body; assert.equal((await admin.post(`/admin/agencies/${a.id}`, { status: 'open' })).status, 200);
   await dee.post('/agency/invite', { eluId: cy.eluId }); assert.equal((await dee.post('/agency/host', { userId: cy.id, yes: true })).status, 400, 'an invited person has to agree'); await cy.post('/agency/answer', { yes: true });
-  const host = cy.bal('beans'), boss = dee.bal('beans'), bd = eve.bal('beans');
-  move(ben.id, 'diamonds', 1000, 'admin'); for (let i = 0; i < 10; i++) await ben.emit('room:gift', { toIds: [cy.id], giftId: 'rose', qty: 3 });
-  assert.deepEqual([cy.bal('beans') - host, dee.bal('beans') - boss, eve.bal('beans') - bd], [150, 15, 3]);
-  const page = (await dee.get('/agency')).body; assert.deepEqual([page.mine.hosts[0].beans, page.mine.month], [150, 15]); assert.equal((await eve.get('/agency')).body.bd.agencies[0].month, 3);
-  await cy.post('/agency/leave'); await ben.emit('room:gift', { toIds: [cy.id], giftId: 'rose', qty: 10 }); assert.equal(dee.bal('beans') - boss, 15);
+  const host = cy.bal('coins'), boss = dee.bal('coins'), bd = eve.bal('coins');
+  move(ben.id, 'coins', 1000, 'admin'); for (let i = 0; i < 10; i++) await ben.emit('room:gift', { toIds: [cy.id], giftId: 'rose', qty: 3 });
+  assert.deepEqual([cy.bal('coins') - host, dee.bal('coins') - boss, eve.bal('coins') - bd], [150, 15, 3]);
+  const page = (await dee.get('/agency')).body; assert.deepEqual([page.mine.hosts[0].coins, page.mine.month], [150, 15]); assert.equal((await eve.get('/agency')).body.bd.agencies[0].month, 3);
+  await cy.post('/agency/leave'); await ben.emit('room:gift', { toIds: [cy.id], giftId: 'rose', qty: 10 }); assert.equal(dee.bal('coins') - boss, 15);
 });
 
 test('carrom, pool and the climb: shots repeat exactly, and bots always finish', () => {
@@ -159,5 +160,5 @@ test('carrom, pool and the climb: shots repeat exactly, and bots always finish',
 
 test('when the last person leaves, boxes that are waiting are paid back', async () => {
   const had = ana.bal(); for (const p of [ben, cy, dee, eve, ana]) await p.emit('room:leave'); assert.equal(ana.bal(), had + 1000);
-  for (const u of all('SELECT id, diamonds, beans FROM users')) for (const k of ['diamonds', 'beans']) assert.equal(u[k], one('SELECT COALESCE(SUM(delta), 0) AS n FROM ledger WHERE user_id = ? AND currency = ?', u.id, k).n);
+  for (const u of all('SELECT id, coins FROM users')) for (const k of ['coins']) assert.equal(u[k], one('SELECT COALESCE(SUM(delta), 0) AS n FROM ledger WHERE user_id = ? AND currency = ?', u.id, k).n);
 });

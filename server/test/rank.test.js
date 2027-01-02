@@ -5,6 +5,7 @@ import { setTimeout as sleep } from 'node:timers/promises';
 
 process.env.DB_PATH = ':memory:'; process.env.PORT = '3187'; process.env.NODE_ENV = 'test';
 await import('../src/index.js');
+(await import('../src/config.js')).economy.welcomeCoins = 0; // so the sums below are easy to read
 const { all, one, run } = await import('../src/db.js'), { move, sendGift } = await import('../src/wallet.js'), { closeWeeks } = await import('../src/social.js'), { dayStart, monthStart, span, weekStart, WEEK } = await import('../src/periods.js'), { CP } = await import('../src/catalog.js');
 await sleep(200);
 const base = 'http://localhost:3187/api', DAY = 864e5;
@@ -12,7 +13,7 @@ after(() => setTimeout(() => process.exit(), 50));
 const call = async (token, method, path, body) => { const r = await fetch(base + path, { method, headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` }, body: body && JSON.stringify(body) }); return { status: r.status, body: await r.json() }; };
 async function person(name) {
   const { body: { token } } = await call('', 'POST', '/auth/dev', { name }), { body: me } = await call(token, 'PUT', '/me', { name, avatar: 'c:panda', birthdate: '1995-01-01' });
-  move(me.id, 'diamonds', 500000, 'admin');
+  move(me.id, 'coins', 500000, 'admin');
   return { id: me.id, get: async (p) => (await call(token, 'GET', p)), post: (p, b) => call(token, 'POST', p, b || {}), now: async () => (await call(token, 'GET', '/me')).body };
 }
 const [ana, ben, cy, dee, eve, fay] = await Promise.all(['Ana', 'Ben', 'Cy', 'Dee', 'Eve', 'Fay'].map(person));
@@ -43,9 +44,9 @@ test('six boards, three periods, and nobody sees another person’s amounts', as
   await dee.post('/mine/settings', { hideSvip: true });
   assert.deepEqual(names((await ana.get('/top/recharge/week')).body), ['Eve'], 'whoever hides their level isn’t listed'); assert.equal((await dee.get('/top/recharge/week')).body.mine, null);
 
-  move(eve.id, 'diamonds', -500, 'box_out'); move(eve.id, 'diamonds', 200, 'box_back'); move(fay.id, 'diamonds', -100, 'box_out'); move(fay.id, 'diamonds', 100, 'box_back');
+  move(eve.id, 'coins', -500, 'box_out'); move(eve.id, 'coins', 200, 'box_back'); move(fay.id, 'coins', -100, 'box_out'); move(fay.id, 'coins', 100, 'box_back');
   const lucky = (await eve.get('/top/lucky/day')).body; assert.deepEqual(names(lucky), ['Eve']); assert.equal(lucky.mine.score, 300);
-  move(ben.id, 'coins', 200, 'game_win'); assert.deepEqual(names((await ben.get('/top/games/day')).body), ['Ben']);
+  run('INSERT INTO game_wins VALUES (?,?)', ben.id, Date.now()); assert.deepEqual(names((await ben.get('/top/games/day')).body), ['Ben']);
 
   // Older things leave the day first, then the week, then the month.
   const g = one('SELECT MAX(id) AS id FROM gifts WHERE from_id = ?', ana.id).id, when = one('SELECT created_at AS at FROM gifts WHERE id = ?', g).at;

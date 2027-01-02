@@ -16,11 +16,11 @@ export function Families() {
   const [make, setMake] = useState(false), f = mine.data?.family;
   return (
     <Page title="Families" back>
-      {mine.data && (f ? <Link className="fam-mine" to={`/family/${f.id}`}><i>{f.emoji}</i><span><small>{f.status === 'pending' ? 'Waiting for the leader' : 'Your family'}</small><b translate="no">{f.name}</b></span><Amount kind="diamonds" n={f.points} /></Link>
+      {mine.data && (f ? <Link className="fam-mine" to={`/family/${f.id}`}><i>{f.emoji}</i><span><small>{f.status === 'pending' ? 'Waiting for the leader' : 'Your family'}</small><b translate="no">{f.name}</b></span><Amount kind="coins" n={f.points} /></Link>
         : <div className="banner"><span><b>Join a family</b><small>Play together and climb the weekly ranking</small></span><button className="btn small" onClick={() => setMake(true)}><Plus size={18} />Start one</button></div>)}
       <div className="search"><Search size={18} /><input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Family name or leader’s ID" aria-label="Search families" /></div>
       <h2>{q.trim() ? 'Families found' : 'This week’s top families'}</h2>
-      <Loaded load={load}>{(l) => l.length ? <ol className="list ranks">{l.map((x, i) => <li key={x.id}><b className={`rank r${i + 1}`}>{i + 1}</b><Link className="row" to={`/family/${x.id}`}><Crest e={x.emoji} level={x.level} /><span className="row-main"><span><b translate="no">{x.name}</b><small><bdi>{x.leader}</bdi> · {x.members}/{x.room}</small></span></span><Amount kind="diamonds" n={x.points} /></Link></li>)}</ol> : <Empty title={q.trim() ? 'No family found' : 'No families yet'}><p>{q.trim() ? 'Check the name or the leader’s ID.' : 'Start the first one.'}</p></Empty>}</Loaded>
+      <Loaded load={load}>{(l) => l.length ? <ol className="list ranks">{l.map((x, i) => <li key={x.id}><b className={`rank r${i + 1}`}>{i + 1}</b><Link className="row" to={`/family/${x.id}`}><Crest e={x.emoji} level={x.level} /><span className="row-main"><span><b translate="no">{x.name}</b><small><bdi>{x.leader}</bdi> · {x.members}/{x.room}</small></span></span><Amount kind="coins" n={x.points} /></Link></li>)}</ol> : <Empty title={q.trim() ? 'No family found' : 'No families yet'}><p>{q.trim() ? 'Check the name or the leader’s ID.' : 'Start the first one.'}</p></Empty>}</Loaded>
       {make && <StartFamily cost={config.economy.familyCoins} coins={me.coins} onClose={() => setMake(false)} onDone={(id) => nav(`/family/${id}`)} />}
     </Page>
   );
@@ -40,7 +40,7 @@ export function Family() {
   return (
     <Page title="Family" back actions={load.data?.ownerId !== me.id && <button className="icon" onClick={() => setReport(true)} aria-label="Report family"><Flag size={20} /></button>}>
       <Loaded load={load}>{(f) => { const boss = f.ownerId === me.id; return <>
-        <section className="fam-hero"><Crest e={f.emoji} level={f.level} size={104} /><h2 translate="no">{f.name}</h2><div className="fam-level"><span>{`Level ${f.level}`}</span><div className="meter"><i style={{ width: `${f.next ? Math.min(100, (100 * f.total) / f.next) : 100}%` }} /></div><small>{f.next ? `${fmt(f.next - f.total)} more diamonds to level ${f.level + 1}` : 'The highest level'}</small></div><p><Amount kind="diamonds" n={f.points} /> gifted this week by {f.members.length} {f.members.length === 1 ? 'member' : 'members'}</p>
+        <section className="fam-hero"><Crest e={f.emoji} level={f.level} size={104} /><h2 translate="no">{f.name}</h2><div className="fam-level"><span>{`Level ${f.level}`}</span><div className="meter"><i style={{ width: `${f.next ? Math.min(100, (100 * f.total) / f.next) : 100}%` }} /></div><small>{f.next ? `${fmt(f.next - f.total)} more coins to level ${f.level + 1}` : 'The highest level'}</small></div><p><Amount kind="coins" n={f.points} /> gifted this week by {f.members.length} {f.members.length === 1 ? 'member' : 'members'}</p>
           {f.status === null && <Go onClick={act(`${f.id}/join`, {}, () => { load.reload(); say('Request sent to the leader'); })}>Ask to join</Go>}
           {f.status === 'pending' && <Go className="pill" onClick={act('leave')}>Cancel request</Go>}
           {f.status === 'other' && <small>Leave your current family to join this one.</small>}</section>

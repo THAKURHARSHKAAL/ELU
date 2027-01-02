@@ -6,6 +6,7 @@ import { setTimeout as sleep } from 'node:timers/promises';
 
 process.env.DB_PATH = ':memory:'; process.env.PORT = '3198'; process.env.NODE_ENV = 'test';
 await import('../src/index.js');
+(await import('../src/config.js')).economy.welcomeCoins = 0; // so the sums below are easy to read
 const { db, one, run } = await import('../src/db.js');
 const { coinsFor } = await import('../src/config.js');
 const { move } = await import('../src/wallet.js');
@@ -24,22 +25,22 @@ async function person(name) {
   await new Promise((ok, no) => { s.on('connect', ok); s.on('connect_error', no); });
   const seen = {}; s.onAny((e, d) => { seen[e] = d; });
   return { id: me.id, eluId: me.eluId, token, s, seen, get: (p) => call(token, 'GET', p), post: (p, b) => call(token, 'POST', p, b || {}),
-    emit: (e, d = {}) => new Promise((ok) => s.emit(e, d, ok)), close: () => s.close(), bal: () => one('SELECT diamonds, beans, coins, stock FROM users WHERE id = ?', me.id) };
+    emit: (e, d = {}) => new Promise((ok) => s.emit(e, d, ok)), close: () => s.close(), bal: () => one('SELECT coins, stock FROM users WHERE id = ?', me.id) };
 }
 
 test('store: durations, gifts to friends, the shown price, and things that run out', async () => {
   const gil = await person('Gil'), hana = await person('Hana');
-  move(gil.id, 'diamonds', 5000, 'admin');
+  move(gil.id, 'coins', 5000, 'admin');
   assert.match((await gil.post('/store/buy', { id: 'frame-petal', days: 7, price: 1 })).body.error, /price has changed/);
   assert.equal((await gil.post('/store/buy', { id: 'frame-petal', days: 8 })).status, 400);
   assert.match((await gil.post('/store/buy', { id: 'frame-pass' })).body.error, /on its own/);
   const { body: me } = await gil.post('/store/buy', { id: 'frame-petal', days: 7, price: 60 });
-  assert.deepEqual([me.diamonds, me.frame], [4940, 'frame-petal']);
+  assert.deepEqual([me.coins, me.frame], [4940, 'frame-petal']);
   await gil.post('/store/buy', { id: 'frame-petal', days: 7 });
   const until = one("SELECT until FROM owned_items WHERE user_id = ? AND item_id = 'frame-petal'", gil.id).until;
   assert.ok(Math.abs(until - Date.now() - 14 * 864e5) < 60_000);
   // A gift is paid by the giver, kept by the friend, and not put on for them.
-  assert.equal((await gil.post('/store/buy', { id: 'bubble-candy', days: 30, toId: hana.id })).body.diamonds, 4760);
+  assert.equal((await gil.post('/store/buy', { id: 'bubble-candy', days: 30, toId: hana.id })).body.coins, 4760);
   assert.deepEqual([(await hana.get('/me')).body.items.map((x) => x.id), (await hana.get('/me')).body.bubble], [['bubble-candy'], null]);
   assert.match((await hana.get('/notifications')).body[0].text, /Gil gave you Candy for 30 days/);
   assert.equal((await hana.post('/store/wear', { id: 'bubble-candy' })).body.bubble, 'bubble-candy');
@@ -59,7 +60,7 @@ test('store: durations, gifts to friends, the shown price, and things that run o
 });
 test('VIP: levels bring their own things, and no paid days are lost', async () => {
   const ivy = await person('Ivy'), day = 864e5, left = (m) => m.vipUntils.slice(0, 3).map((t) => Math.max(0, Math.round((t - Date.now()) / day)));
-  move(ivy.id, 'diamonds', 20000, 'admin');
+  move(ivy.id, 'coins', 20000, 'admin');
   const one1 = (await ivy.post('/store/buy', { id: 'vip30' })).body;
   assert.deepEqual([one1.vip, one1.frame, one1.entry, left(one1)], [1, 'frame-vip1', null, [30, 0, 0]]);
   assert.match((await ivy.post('/store/wear', { id: 'entry-nova' })).body.error, /don’t own/);
@@ -85,14 +86,14 @@ test('ELU Pass: daily limits, rewards once, and Plus pays out what was already r
   assert.equal((await jo.get('/pass')).body.points, 30);
   progress(jo.id, 'game'); progress(jo.id, 'game'); progress(jo.id, 'game');
   const p = (await jo.get('/pass')).body;
-  assert.deepEqual([p.points, p.level, p.hasPlus, jo.bal().coins], [60, 1, false, 1050 + coinsFor()]);
+  assert.deepEqual([p.points, p.level, p.hasPlus, jo.bal().coins], [60, 1, false, 5 + coinsFor()]);
   assert.equal((await jo.post('/pass/buy')).status, 402);
-  move(jo.id, 'diamonds', 1000, 'admin');
+  move(jo.id, 'coins', 1000, 'admin');
   assert.equal((await jo.post('/pass/buy', { price: 1 })).status, 409);
   assert.equal((await jo.post('/pass/buy', { price: 500 })).body.hasPlus, true);
-  assert.deepEqual([(await jo.get('/me')).body.items.map((x) => x.id), jo.bal().diamonds, jo.bal().coins], [['bubble-star'], 500, 1050 + coinsFor()]);
+  assert.deepEqual([(await jo.get('/me')).body.items.map((x) => x.id), jo.bal().coins], [['bubble-star'], 505 + coinsFor()]);
   assert.equal((await jo.post('/pass/buy')).status, 400);
-  // The paid side never holds coins, so diamonds can't turn into them.
+  // The paid side never holds coins, so nobody buys coins with coins.
   assert.ok(Object.values(p.plus).every((r) => r.item && !r.coins));
   jo.close();
 });
@@ -108,7 +109,7 @@ test('solo games: the server works out the score, checks the clock and caps the 
   assert.equal(slash.tally(g.seed, [[0, 5, 0]]), null); // before it flew
   const r = (await kim.post('/arcade/finish', { id: g.id, moves: cuts })).body;
   assert.deepEqual([r.combo, r.best], [1, r.score]);
-  assert.deepEqual([r.score, r.coins, r.record], [slash.tally(g.seed, cuts).score, Math.min(60, Math.floor(r.score / 15)), true]);
+  assert.deepEqual([r.score, r.coins, r.record], [slash.tally(g.seed, cuts).score, Math.min(6, Math.floor(r.score / 150)), true]);
   assert.equal((await kim.post('/arcade/finish', { id: g.id, moves: cuts })).status, 404);
   // Three clouds end the run.
   const clouds = slash.flights(g.seed).filter((f) => f.kind === 'cloud').slice(0, 3).map((f, k) => [f.i, f.t0 + 100, k]);
@@ -120,13 +121,13 @@ test('solo games: the server works out the score, checks the clock and caps the 
   assert.equal((await kim.post('/arcade/finish', { id: g.id, moves })).body.score, board.score);
   for (let i = 0; i < 6; i++) { g = await start('slash'); age(g.id, 61_000); await kim.post('/arcade/finish', { id: g.id, moves: cutsFor(g.seed) }); }
   const b = (await kim.get('/arcade/slash')).body;
-  assert.equal((await kim.get('/arcade/slash')).body.today, 300);
+  assert.equal((await kim.get('/arcade/slash')).body.today, 30);
   assert.equal(b.top[0].user.id, kim.id);
   assert.equal((await kim.post('/arcade/start', { type: 'constructor' })).status, 404);
   kim.close();
 });
 test('every balance equals the sum of its ledger', () => {
-  for (const c of ['diamonds', 'beans', 'coins', 'stock']) {
+  for (const c of ['coins', 'stock']) {
     assert.deepEqual(db.prepare(`SELECT u.id FROM users u WHERE u.${c} != (SELECT COALESCE(SUM(delta),0) FROM ledger WHERE user_id = u.id AND currency = ?)`).all(c), []);
   }
 });

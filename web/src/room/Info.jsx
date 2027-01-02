@@ -50,7 +50,7 @@ export function UserCard({ u, r, host, admin, seat, onGift, onMention, onReport,
       <button className={`pill ${u.nice ? 'nice-id' : ''}`} onClick={() => navigator.clipboard.writeText(u.eluId).then(() => say('ELU ID copied'), () => {})}>ID {u.eluId}<Copy size={13} /></button></div>
     {u.bio && <p translate="no" dir="auto">{u.bio}</p>}
     <div className="counts three">{[['followers', 'Followers'], ['following', 'Following'], ['gifts', 'Gifts']].map(([k, l]) => <span key={k}><b>{f ? fmt(f[k]) : '–'}</b>{l}</span>)}</div>
-    {seat?.hearts > 0 && <p className="muted">Gifts here: <Amount kind="diamonds" n={seat.hearts} size={14} /></p>}</div>
+    {seat?.hearts > 0 && <p className="muted">Gifts here: <Amount kind="coins" n={seat.hearts} size={14} /></p>}</div>
     <div className="grid2">
       {!self && <><button className="btn" onClick={onGift}>Send gift</button><Go className="btn ghost" disabled={!f} onClick={async () => { await post(`/users/${u.id}/follow`); await load.reload(); }}>{f?.isFollowing ? 'Following' : 'Follow'}</Go>
         <Link className="btn ghost" to={`/chats/${u.id}`}>Message</Link><button className="btn ghost" onClick={onMention}><AtSign size={17} />Mention</button></>}

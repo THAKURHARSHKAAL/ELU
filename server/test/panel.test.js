@@ -7,6 +7,7 @@ import { setTimeout as sleep } from 'node:timers/promises';
 
 process.env.DB_PATH = ':memory:'; process.env.PORT = '3197'; process.env.NODE_ENV = 'test';
 await import('../src/index.js');
+(await import('../src/config.js')).economy.welcomeCoins = 0; // so the sums below are easy to read
 const { db, one, run } = await import('../src/db.js');
 const { move } = await import('../src/wallet.js');
 await sleep(200);
@@ -24,7 +25,7 @@ async function person(name) {
   await new Promise((ok, no) => { s.on('connect', ok); s.on('connect_error', no); });
   const seen = {}; s.onAny((e, d) => { seen[e] = d; });
   return { id: me.id, eluId: me.eluId, token, s, seen, get: (p) => call(token, 'GET', p), post: (p, b) => call(token, 'POST', p, b || {}),
-    emit: (e, d = {}) => new Promise((ok) => s.emit(e, d, ok)), close: () => s.close(), bal: () => one('SELECT diamonds, beans, coins, stock FROM users WHERE id = ?', me.id) };
+    emit: (e, d = {}) => new Promise((ok) => s.emit(e, d, ok)), close: () => s.close(), bal: () => one('SELECT coins, stock FROM users WHERE id = ?', me.id) };
 }
 
 const DAY = 864e5, days = (t) => Math.round((t - Date.now()) / DAY);
@@ -62,8 +63,8 @@ test('an ID with letters from before becomes a number, once', async () => {
 test('admin panel: only for admins, on every route', async () => {
   const eve = await person('Eve');
   for (const [m, p] of [['GET', '/admin/stats'], ['GET', '/admin/users'], ['GET', `/admin/users/${eve.id}`], ['POST', `/admin/users/${eve.id}`], ['GET', '/admin/inventory'], ['POST', '/admin/inventory/frame-mint'], ['GET', '/admin/rooms'], ['POST', '/admin/rooms/1'], ['GET', '/admin/posts'], ['DELETE', '/admin/posts/1'], ['POST', '/admin/announce']])
-    assert.equal((await call(eve.token, m, p, m === 'GET' ? undefined : { adjust: { currency: 'diamonds', amount: 5 }, text: 'hello', off: true, prices: {} })).status, 404, p);
-  assert.equal(eve.bal().diamonds, 0);
+    assert.equal((await call(eve.token, m, p, m === 'GET' ? undefined : { adjust: { currency: 'coins', amount: 5 }, text: 'hello', off: true, prices: {} })).status, 404, p);
+  assert.equal(eve.bal().coins, 0);
 });
 
 test('admin panel: people, VIP, inventory, badge and pass', async () => {
@@ -96,8 +97,8 @@ test('admin panel: people, VIP, inventory, badge and pass', async () => {
   assert.equal((await boss.post(at, { verifyDays: 5 })).status, 400);
   assert.equal((await boss.post(at, { passPlus: true })).body.pass.hasPlus, true);
   // Balances go through the ledger and never below zero.
-  assert.equal((await boss.post(at, { adjust: { currency: 'diamonds', amount: 70 }, reason: 'Contest prize' })).body.diamonds, 70);
-  assert.equal((await boss.post(at, { adjust: { currency: 'diamonds', amount: -71 } })).status, 402);
+  assert.equal((await boss.post(at, { adjust: { currency: 'coins', amount: 70 }, reason: 'Contest prize' })).body.coins, 70);
+  assert.equal((await boss.post(at, { adjust: { currency: 'coins', amount: -71 } })).status, 402);
   v = (await boss.post(at, { message: 'Well done' })).body;
   assert.match(one('SELECT text FROM notifications WHERE user_id = ? ORDER BY id DESC LIMIT 1', fay.id).text, /Well done/);
   assert.ok(v.log.some((l) => l.action.includes('Contest prize')) && v.ledger[0].kind === 'admin');
@@ -106,10 +107,10 @@ test('admin panel: people, VIP, inventory, badge and pass', async () => {
 
 test('admin panel: the store, rooms, posts and notices', async () => {
   const boss = await person('admin'), gus = await person('Gus');
-  move(gus.id, 'diamonds', 1000, 'admin');
+  move(gus.id, 'coins', 1000, 'admin');
   assert.equal((await boss.post('/admin/inventory/frame-mint', { off: false, prices: { 0: 55 } })).status, 200);
   assert.equal((await gus.post('/store/buy', { id: 'frame-mint', price: 80 })).status, 409, 'an old price is refused');
-  assert.equal((await gus.post('/store/buy', { id: 'frame-mint', price: 55 })).body.diamonds, 945);
+  assert.equal((await gus.post('/store/buy', { id: 'frame-mint', price: 55 })).body.coins, 945);
   assert.equal((await boss.post('/admin/inventory/frame-gold', { off: true, prices: {} })).body.find((x) => x.id === 'frame-gold').off, true);
   assert.match((await gus.post('/store/buy', { id: 'frame-gold' })).body.error, /on sale/);
   for (const [id, b] of [['frame-vip1', { off: true, prices: {} }], ['frame-mint', { off: false, prices: { 7: 5 } }], ['frame-mint', { off: false, prices: { 0: 0 } }]]) assert.equal((await boss.post(`/admin/inventory/${id}`, b)).status, 400, id);

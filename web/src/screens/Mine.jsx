@@ -29,7 +29,7 @@ export function Level() {
     <Loaded load={load} skeleton="profile">{(d) => { const x = d[way], have = items.filter((i) => x.level >= i[way]), bands = Array.from({ length: 10 }, (_, i) => [i * 10 + (i ? 0 : 1), i * 10 + 9]); return <>
       <section className={`lv-hero ${way}`}><Avatar user={me} size={78} /><span><b>{WAYS[way][0]} level {x.level}</b><small>{WAYS[way][1]}</small></span>
         <Meter n={x.next ? (x.points - x.from) / (x.next - x.from) : 1} label="To the next level" />
-        <small>{x.next ? `${fmt(x.next - x.points)} more diamonds to level ${x.level + 1}` : 'You reached the highest level'}</small></section>
+        <small>{x.next ? `${fmt(x.next - x.points)} more coins to level ${x.level + 1}` : 'You reached the highest level'}</small></section>
       <h2>Your rewards now</h2>{have.length ? <Gets items={have.slice(-4).reverse()} need={need} /> : <p className="muted">Your first reward comes at level {items[0][way]}.</p>}
       <h2>Rare rewards</h2><Gets items={items.filter((i) => [60, 70, 80].includes(i[way]))} need={need} />
       <h2>All rewards</h2><div className="bands">{bands.map(([a, b]) => { const list = items.filter((i) => i[way] >= a && i[way] <= b); return list.length > 0 && <section key={a}><h3 className={x.level >= a ? 'on' : ''}>{`Level ${a} to ${b}`}</h3><Gets items={list} need={need} /></section>; })}</div>
@@ -45,13 +45,13 @@ export function Svip() {
   return <Page title="SVIP" back><Loaded load={load} skeleton="profile">{(d) => { const goal = d.steps[level - 1], left = goal - d.total; return <>
     <div className="tab-scroll"><Tabs value={level} onChange={setLevel} items={d.steps.map((_, i) => [i + 1, `SVIP ${i + 1}`])} /></div>
     <section className={`svip-hero s${level}`}><img key={level} src={`/art/svip${level}.webp`} alt="" /><b>{`SVIP ${level}`}</b>
-      <Meter n={d.total / goal} label={`To SVIP ${level}`} /><p>{left > 0 ? `${fmt(left)} more diamonds to reach SVIP ${level}` : d.level === level ? 'This is your level now' : 'You passed this level'}</p>
-      <small>You bought {fmt(d.total)} diamonds so far</small>{left > 0 && <Link className="btn" to="/wallet">Get diamonds</Link>}</section>
+      <Meter n={d.total / goal} label={`To SVIP ${level}`} /><p>{left > 0 ? `${fmt(left)} more coins to reach SVIP ${level}` : d.level === level ? 'This is your level now' : 'You passed this level'}</p>
+      <small>You bought {fmt(d.total)} coins so far</small>{left > 0 && <Link className="btn" to="/wallet">Get coins</Link>}</section>
     <h2>Things to wear</h2><div className="svip-name"><Name user={{ ...me, svip: level, vip: 0, family: null }} /></div><Gets items={items} need={(x) => `SVIP ${x.svip}`} />
     <h2>What you can do</h2><ul className="perks">{PRIV.map(([from, I, b, small]) => <li key={b} className={from > level ? 'locked' : ''}><span className="perk-icon v3">{from > level ? <Lock size={20} /> : <I size={22} />}</span><span><b>{b}</b><small>{from > level ? `From SVIP ${from}` : small}</small></span></li>)}</ul>
     {d.level > 0 && <Toggle label="Hide my SVIP badge" hint="Nobody sees your level, in rooms or on your profile" on={me.hideSvip} onChange={async (hideSvip) => { setMe(await post('/mine/settings', { hideSvip })); await load.reload(); }} />}
     {d.top.length > 0 && <><h2>SVIP members</h2><div className="list">{d.top.map((u) => <UserRow key={u.id} user={{ ...u, vip: 0, family: null }} sub={`ID ${u.eluId}`} />)}</div></>}
-    <p className="muted">SVIP comes from all the diamonds you ever bought. It doesn’t run out. Only a refund lowers it.</p>
+    <p className="muted">SVIP comes from all the coins you ever bought. It doesn’t run out. Only a refund lowers it.</p>
   </>; }}</Loaded></Page>;
 }
 export function Toggle({ label, hint, on, onChange }) {

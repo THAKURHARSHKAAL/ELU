@@ -140,7 +140,6 @@ Suas moedas de hoje estão prontas
 As moedas são grátis e só para jogos
 Moedas adicionadas
 Jogadores
-Cada jogador coloca
 Abrir mesa
 Praticar com bots
 Mesas abertas
@@ -167,7 +166,6 @@ jogadas
 Próxima estrela em {0}
 Novo recorde
 Muito bem
-Escolha uma aposta e gire
 Girar
 Você ganhou {0} moedas
 Não foi desta vez
@@ -175,7 +173,6 @@ Moedas insuficientes
 Combinar
 Duas
 Três
-As moedas são dinheiro de brincadeira grátis. Não podem ser compradas, enviadas nem sacadas.
 Esperando jogadores
 {0} de {1} estão aqui. O jogo começa quando a mesa encher.
 Você
@@ -233,7 +230,6 @@ Enviar um presente
 Enviar presente
 Você tem
 Enviar por {0}
-Obter diamantes
 Rosa
 Coração
 Anel
@@ -299,19 +295,13 @@ Música no app
 Sons e vibração
 Sair da conta
 Excluir conta
-Diamantes
-Beans
 Moedas
 Para presentes e a loja
 Ganhos com presentes
 Grátis, para jogos
-Sacar
 Histórico
 Modo de teste: comprar é grátis e nenhum dinheiro é cobrado.
-{0} diamantes adicionados
 Melhor valor
-Sacar dinheiro
-Trocar por diamantes
 Encontrar pessoas
 Ainda não há conversas
 Encontre alguém e diga oi.
@@ -402,7 +392,6 @@ Sem jogadas
 Mais {0} jogadas
 Ver minha pontuação
 Jogadas extras são para diversão e para o seu recorde. Não rendem mais moedas.
-Diamantes só compram mais jogo. Não dá para ganhar diamantes, e extras não rendem mais moedas.
 Você já usou todos os extras desta partida
 Toque em um jogador para jogar uma rosa ou um tomate
 Jogar em
@@ -491,7 +480,6 @@ Minha agência
 Sou anfitrião
 Seja anfitrião
 Traga agências
-Vendedor de diamantes
 Abrir uma agência
 Traga anfitriões para o ELU e cuide deles. Quando eles ganham presentes, o ELU paga {0}% extra a você. Eles ficam com tudo o que ganham.
 Você é anfitrião de {0}. Saia primeiro para abrir a sua.
@@ -651,25 +639,19 @@ Venha sentar
 Sentar
 Convidar para sentar
 {0} recebeu convite para sentar
-Dê diamantes à sala. Quem abrir primeiro divide na sorte. Eles não pagam nada.
 Esta sala
 Todos no ELU
-Pessoas de outras salas veem e podem vir. A partir de {0} diamantes.
 Quantas pessoas
 Abre
 Agora
 Em {0} min
 O que ninguém pegar em 2 minutos volta para você.
 Sua caixa da sorte está na sala
-Você ganhou {0} diamantes
 Tarde demais desta vez
 Restam {0} de {1} partes
 Abre em {0}
 Esta caixa é para os outros da sala
 Esta caixa da sorte está vazia
-{0} pôs {1} diamantes numa caixa da sorte
-{0} ganhou {1} diamantes da caixa da sorte
-A caixa da sorte de {0} fechou. {1} diamantes voltaram
 Já há 5 caixas aqui. Espere uma acabar
 A roleta não está aberta agora
 O anfitrião ou um admin pode abrir.
@@ -748,7 +730,6 @@ Este não é um link de vídeo do YouTube
 {0} fechou a sala de vídeo
 {0} iniciou um vídeo
 {0} adicionou um vídeo
-Uma caixa para todos começa em {0} diamantes
 Um momento no ELU: {0}
 Pegue estes lugares na loja primeiro
 Pegue este papel de parede na loja primeiro
@@ -851,10 +832,6 @@ As tarefas diárias recomeçam à meia-noite na Índia. As recompensas são grá
 Dias com seu CP
 Só demonstração
 Detalhes
-Chegada de diamante
-Brasão de diamante
-Coroa, chegada e balão de diamante
-Diamantes presenteados nas suas salas
 Um amigo convidou você?
 ID do ELU
 O ELU nunca vê sua senha do Google ou Facebook. Ninguém do ELU pede seus códigos. Mantenha atualizado o telefone ou e-mail que você usa para entrar.
@@ -874,7 +851,6 @@ Presente da primeira compra
 Avançar 10 segundos
 Presentes grátis são para seus amigos
 Presentes grátis de tarefas e baús. Envie numa sala: toque no botão de presente e depois em Mochila.
-Presentes grátis aparecem na sala, mas não dão beans nem níveis.
 Amigável
 Amigos convidados
 Amigos que você trouxe
@@ -971,7 +947,6 @@ Molduras, entradas e nome colorido próprios
 Página de perfil própria
 Festeiro
 Pausar para todos
-Pagamento ou diamantes
 As pessoas não veem que você olhou o perfil delas
 As pessoas veem quando você olha o perfil delas. Ligue o Modo anônimo em Ajustes para ficar oculto.
 Conjunto pétala
@@ -1001,7 +976,6 @@ Caixa real
 Chegada de rubi
 Brasão de rubi
 Asas, chegada e balão de rubi
-O SVIP vem de todos os diamantes que você já comprou. Não expira. Só um reembolso o diminui.
 Membros SVIP
 Buscar famílias
 Buscar membros
@@ -1090,7 +1064,6 @@ Você já usou um código de convite
 Você pediu para entrar
 Você virou anfitrião
 Vocês dois ganham {0} moedas. Seu amigo também ganha VIP 1 e uma moldura por {1} dias.
-Você já comprou {0} diamantes
 Quem trouxe você
 Você pode mostrar até 3 emblemas
 Você não tem tantos na mochila
@@ -1130,8 +1103,6 @@ chega como uma estrela
 {0} chegou. Abram caminho
 {0} convidou você
 {0} agora é SVIP {1}
-Mais {0} diamantes para o nível {1}
-Mais {0} diamantes para o SVIP {1}
 {0} só recebe mensagens de quem segue
 Restam {0} estrelas
 {0} coisas em uma
@@ -1176,8 +1147,6 @@ Boa noite 👋
 Atalhos
 Principal
 Novas notificações
-diamantes
-beans
 moedas
 Jogue, converse e ganhe recompensas
 Pegue o selo verificado
@@ -1243,12 +1212,8 @@ Seu até {0}
 Até {0}
 Por quanto tempo
 {0} dias
-{0} diamantes
 {0} moedas
-Pagar {0} diamantes
 {0} é seu
-Obter {0} diamantes
-Diamantes insuficientes
 Comprado
 Presente recebido
 Presente enviado
@@ -1303,8 +1268,6 @@ Você ainda não está na lista
 Presentes recebidos na sala
 Presentes que você envia
 Presentes que você recebe
-Diamantes que você compra
-Diamantes que você distribui em caixas da sorte
 Moedas que você ganha em jogos com outros
 Cada dia, semana e mês começa à meia-noite na Índia, e a semana começa na segunda. Ninguém vê os números dos outros. Salas trancadas, presentes para si e presentes grátis não contam. Quem esconde o nível SVIP não aparece na lista de recarga.
 Feliz Ano Novo {0}
@@ -1328,7 +1291,7 @@ Dia {0} juntos
 Forme par com alguém especial. Os presentes entre vocês levam ao castelo.
 Coletado
 Agora é seu. Veja na sua bolsa
-Cada um coleta cada etapa uma vez. Moedas são dinheiro grátis de brincadeira para jogos.
+Cada um de vocês coleta cada etapa uma vez.
 Sem CP ainda
 Para cada um
 Os dois recebem tudo automaticamente quando a semana acaba. Os vencedores também ganham a medalha Casal da semana.
@@ -1336,7 +1299,6 @@ Casal da semana
 Semanas no top 3 de casais
 Casal top {0} da semana
 Vocês foram o casal top {0} da semana. Seus prêmios estão na bolsa
-Cada diamante gasto em presentes entre vocês vale um ponto.
 A semana vai de segunda a domingo, até a meia-noite na Índia.
 Os três casais com mais pontos ganham os prêmios da semana.
 A jornada do amor conta todos os pontos desde o dia em que viraram CP.
@@ -1385,7 +1347,6 @@ Com dois avatares exclusivos
 Carregando…
 Converse em salas 10 vezes
 Código para {0}
-Moedas são grátis. Corações e jogadas extras não rendem mais moedas.
 Comente um momento
 Termine 2 jogos solo
 Termine 3 jogos
@@ -1409,6 +1370,118 @@ Funciona quando o ELU tiver seu servidor
 Visite 3 salas
 Visite o perfil de alguém
 Ganhe um jogo
-{0} moedas grátis para jogos hoje
 Sente-se numa sala
 Pegue suas moedas do dia
+# L
+Uma caixa para todos no ELU começa em {0} moedas
+Depois disso
+Quase lá
+Comprar moedas
+Compre moedas aqui ou ganhe algumas de graça todo dia.
+Trocado por moedas
+Vendedor de moedas
+Moedas não podem voltar a ser dinheiro.
+As moedas valem para seus primeiros 50 amigos. Não podem virar dinheiro.
+Moedas de presentes
+Moedas em presentes nas suas salas
+As moedas ficam no ELU. Não podem voltar a ser dinheiro.
+Moedas que você compra
+Moedas que você dá em caixas da sorte
+Volte amanhã
+Moedas diárias, tarefas e jogos
+Excluir sua conta para sempre? Seu perfil, conversas, momentos e moedas serão perdidos.
+Chegada do dragão
+Cada moeda que vocês gastam em presentes um para o outro vale um ponto.
+Corações e jogadas extras não rendem mais moedas.
+Para presentes, loja e diversão nos jogos
+Presentes grátis aparecem na sala, mas não dão moedas nem níveis.
+Grátis para jogar
+Entrar nos jogos é grátis. Ninguém pode apostar moedas.
+Jogos que você vence contra outros
+Obter moedas
+Obter moedas (faltam {0})
+Ganhar moedas grátis
+Receber de graça (teste)
+Dê moedas à sala. Os primeiros a abrir a caixa dividem por sorte. Eles não pagam nada.
+Google Play
+O Google Play não está respondendo. Tente daqui a pouco.
+Como funcionam as moedas
+Sair do jogo? Os outros vencem.
+De bônus
+Uma só moeda para tudo
+Pagar
+Pagar {0} moedas
+Pagamento ou moedas
+Os pagamentos ainda não estão prontos.
+Pessoas em outras salas veem e podem vir. A partir de {0} moedas.
+Preço
+Reembolsado
+O SVIP vem de todas as moedas que você já comprou. Não expira. Só um reembolso o reduz.
+Vender moedas
+Estoque do vendedor: {0} moedas
+Enviar {0} moedas
+{0} moedas enviadas para {1}
+Gaste em presentes, VIP, na loja e em extras dos jogos.
+Girar grátis ({0})
+Os giros são grátis e não podem ser comprados, então ninguém perde moedas aqui.
+Brasão de estrela
+Coroa de estrela, chegada do dragão e balão
+Teste, sem dinheiro
+Obrigado
+Quem vence ganha {0} moedas do ELU, até {1} por dia
+Este pagamento foi cancelado
+Isto foi comprado por outra conta ELU. Entre com ela
+Três iguais rendem mais
+Para experimentar
+Quando alguém lhe envia um presente, {0}% das moedas são suas.
+Você comprou {0} moedas até agora
+Você já ganhou as moedas grátis de jogos de hoje. Continue pelo ranking.
+Você paga pelo Google Play.
+Você paga pelo Razorpay com UPI, cartão ou banco. O ELU nunca vê seu cartão.
+Você recebeu {0} moedas de {1}
+Você usou os giros grátis de hoje. Volte amanhã
+Suas moedas
+Suas moedas chegaram, e o presente da primeira compra também.
+Suas moedas chegaram.
+Sua última compra ainda estava sendo concluída. Tente de novo agora.
+Seu pagamento está sendo verificado. As moedas chegam sozinhas assim que for aprovado.
+Suas compras
+{0} moedas em presentes
+{0} moedas grátis hoje
+{0} ganhou {1} moedas da caixa da sorte
+Mais {0} moedas para o nível {1}
+Mais {0} moedas para chegar ao SVIP {1}
+{0} de {1} giros restantes hoje
+{0} colocou {1} moedas em uma caixa da sorte
+{0}% mais moedas
+A caixa da sorte de {0} fechou. {1} moedas voltaram
+Conferir e pagar
+Pago
+Preço total
+Item
+Duração
+Para
+Vender
+Vendido
+Reembolso
+Compra reembolsada
+Jogo solo
+De vendedor
+Do vendedor {0}
+Vendedores oficiais
+Fale com um vendedor para pagar de outro jeito. Pague só a quem está nesta lista.
+Envie a um cliente pelo ID ELU
+ID ELU do cliente
+Receba o pagamento do cliente antes. A transferência não pode ser desfeita.
+{0} em estoque
+O pagamento não responde. Tente de novo
+Os pagamentos ainda não estão prontos
+Não conseguimos confirmar este pagamento
+A página de pagamento não abriu. Confira a internet e tente de novo
+Pacote desconhecido
+Parar o jogo
+Você já ganhou as moedas grátis de jogos solo de hoje. Continue pelo ranking.
+Jogos solo são grátis e pagam até {0} moedas por dia ({1} até agora hoje).
+Você precisa de {0} moedas
+Moedas de hoje recebidas
+agora

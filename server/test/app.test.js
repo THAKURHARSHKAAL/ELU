@@ -21,6 +21,7 @@ globalThis.fetch = async (url, o) => {
   return Response.json(rzp.payments[url.split('/').pop()]);
 };
 await import('../src/index.js');
+(await import('../src/config.js')).economy.welcomeCoins = 0; // so the sums below are easy to read
 const { db, one, run } = await import('../src/db.js');
 const { move } = await import('../src/wallet.js');
 await sleep(200);
@@ -38,7 +39,7 @@ async function person(name) {
   await new Promise((ok, no) => { s.on('connect', ok); s.on('connect_error', no); });
   const seen = {}; s.onAny((e, d) => { seen[e] = d; });
   return { id: me.id, eluId: me.eluId, token, s, seen, get: (p) => call(token, 'GET', p), post: (p, b) => call(token, 'POST', p, b || {}),
-    emit: (e, d = {}) => new Promise((ok) => s.emit(e, d, ok)), close: () => s.close(), bal: () => one('SELECT diamonds, beans, coins, stock FROM users WHERE id = ?', me.id) };
+    emit: (e, d = {}) => new Promise((ok) => s.emit(e, d, ok)), close: () => s.close(), bal: () => one('SELECT coins, stock FROM users WHERE id = ?', me.id) };
 }
 const ana = await person('Ana'), ben = await person('Ben'), cy = await person('Cy'), admin = await person('admin');
 
@@ -67,22 +68,22 @@ test('razorpay: pays in rupees, credits once, rejects forgeries, refunds claw ba
   assert.equal((await ana.post('/pay/confirm', good)).body.paid, false, 'not captured yet');
   assert.equal(await hook('payment.captured', pay, 'wrong'), 400);
   assert.equal(await hook('payment.captured', { ...pay, amount: 100 }), 200);
-  assert.equal(ana.bal().diamonds, 0);
+  assert.equal(ana.bal().coins, 0);
   pay.status = 'captured';
   assert.equal((await ana.post('/pay/confirm', good)).body.paid, true);
   await hook('payment.captured', pay); await ana.post('/pay/confirm', good);
-  assert.equal(ana.bal().diamonds, 100);
+  assert.equal(ana.bal().coins, 100);
   await hook('refund.processed', { ...pay, amount_refunded: 4000 });
-  assert.equal(ana.bal().diamonds, 100, 'partial refund keeps the diamonds');
+  assert.equal(ana.bal().coins, 100, 'partial refund keeps the coins');
   await hook('refund.processed', { ...pay, amount_refunded: 8900 }); await hook('payment.captured', pay);
-  assert.equal(ana.bal().diamonds, 0);
+  assert.equal(ana.bal().coins, 0);
 });
 test('razorpay: the webhook alone is enough if the app was closed, and disputes reverse it', async () => {
   const order = (await cy.post('/pay/checkout', { packId: 'p2' })).body.razorpay.order_id, pay = { id: 'pay_2', order_id: order, amount: 44900, currency: 'INR' };
   await hook('payment.captured', pay);
-  assert.equal(cy.bal().diamonds, 520);
+  assert.equal(cy.bal().coins, 520);
   await hook('payment.dispute.created', pay);
-  assert.equal(cy.bal().diamonds, 0);
+  assert.equal(cy.bal().coins, 0);
 });
 
 let roomId;
@@ -139,15 +140,15 @@ test('profile: username, profession, link and the paid verified badge', async ()
 
   assert.equal((await save(pia, { avatar: 'c:nova' })).status, 403, 'premium character needs the badge');
   assert.equal((await pia.post('/store/buy', { id: 'verified30' })).status, 402);
-  move(pia.id, 'diamonds', 2000, 'admin');
+  move(pia.id, 'coins', 2000, 'admin');
   const buy = await pia.post('/store/buy', { id: 'verified30' });
-  assert.deepEqual([buy.body.verified, buy.body.diamonds], [true, 1100]);
+  assert.deepEqual([buy.body.verified, buy.body.coins], [true, 1100]);
   assert.equal((await quin.get(`/users/${pia.id}`)).body.verified, true);
   assert.equal((await save(pia, { avatar: 'c:nova' })).status, 200);
   await admin.post(`/admin/users/${pia.id}`, { verifyBlocked: true });
   assert.equal((await quin.get(`/users/${pia.id}`)).body.verified, false);
   assert.equal((await pia.post('/store/buy', { id: 'verified30' })).status, 403);
-  assert.equal(pia.bal().diamonds, 1100, 'a refused purchase costs nothing');
+  assert.equal(pia.bal().coins, 1100, 'a refused purchase costs nothing');
   pia.close(); quin.close();
 });
 
@@ -157,9 +158,9 @@ test('sign-up: gender and invitation code', async () => {
   assert.equal((await call(token, 'PUT', '/me', { ...form, inviteCode: '0000000' })).status, 400);
   assert.equal((await call(token, 'GET', '/me')).body.onboarded, false, 'a wrong code changes nothing');
   const before = host.bal().coins, { body } = await call(token, 'PUT', '/me', { ...form, inviteCode: host.eluId });
-  assert.deepEqual([body.gender, body.coins, host.bal().coins - before], ['male', 1200, 200]);
+  assert.deepEqual([body.gender, body.coins, host.bal().coins - before], ['male', 20, 20]);
   await call(token, 'PUT', '/me', { ...form, inviteCode: host.eluId });
-  assert.equal(host.bal().coins - before, 200, 'only once');
+  assert.equal(host.bal().coins - before, 20, 'only once');
   host.close();
 });
 
@@ -180,10 +181,11 @@ test('photos: only your own real JPEGs, and admins can remove them', async () =>
 
 test('families, couples and room heat', async () => {
   const [lea, max, zed] = [await person('Lea'), await person('Max'), await person('Zed')];
+  for (const p of [lea, max]) move(p.id, 'coins', 100, 'test');
   const { id } = (await lea.post('/family/create', { name: 'Stars', emoji: '⭐' })).body;
-  assert.equal(lea.bal().coins, 500);
+  assert.equal(lea.bal().coins, 50);
   assert.equal((await max.post('/family/create', { name: 'stars', emoji: '⭐' })).status, 400, 'names are unique');
-  assert.equal(max.bal().coins, 1000);
+  assert.equal(max.bal().coins, 100);
   await max.post(`/family/${id}/join`);
   assert.equal((await max.get('/me')).body.family, null, 'waits for the leader');
   assert.equal((await zed.post(`/family/${id}/member`, { userId: max.id, accept: true })).status, 403);
@@ -197,7 +199,7 @@ test('families, couples and room heat', async () => {
   await max.post('/cp/answer', { id: ask.id, yes: true });
   assert.equal((await zed.post('/cp/ask', { userId: max.id })).status, 400, 'already taken');
 
-  move(lea.id, 'diamonds', 500, 'admin');
+  move(lea.id, 'coins', 500, 'admin');
   const room = (await lea.post('/rooms', { title: 'Hot room', category: 'chat', emoji: '🔥' })).body.id;
   await lea.emit('room:join', { roomId: room }); await max.emit('room:join', { roomId: room });
   assert.ok((await lea.emit('room:gift', { toId: max.id, giftId: 'ring', qty: 1 })).ok);
@@ -234,7 +236,7 @@ test('home: recent, joined and following rooms, sorting and heat', async () => {
   const before = await heat();
   await ivy.emit('room:chat', { text: 'hi' }); await ivy.emit('room:chat', { text: 'hi again' });
   assert.equal(await heat() - before, 2, 'one person chatting fast counts once');
-  move(ivy.id, 'diamonds', 2000, 'test');
+  move(ivy.id, 'coins', 2000, 'test');
   await ivy.emit('room:gift', { toId: hal.id, giftId: 'car', qty: 1 });
   assert.equal(await heat(), before + 502);
   assert.equal((await joe.get('/rooms')).body.find((r) => r.id === tea).level, 2);
@@ -279,7 +281,7 @@ test('friends, World, search and blocks', async () => {
   assert.deepEqual((await kai.get(`/users/${kai.id}/friends`)).body.map((u) => u.id), [lou.id]);
   assert.equal((await kai.get(`/users/${kai.id}/secrets`)).status, 404);
 
-  move(kai.id, 'diamonds', 9000, 'test');
+  move(kai.id, 'coins', 9000, 'test');
   const play = async (extra, gift) => {
     const id = (await kai.post('/rooms', { title: 'Fiji nights', ...extra })).body.id;
     await kai.emit('room:join', { roomId: id }); await lou.emit('room:join', { roomId: id, password: extra.password });
@@ -321,46 +323,32 @@ test('a database from the first release still opens', () => {
 
 test('gifts move money exactly and cannot overspend', async () => {
   const gift = (giftId, qty) => ana.emit('room:gift', { toId: ben.id, giftId, qty });
-  assert.equal((await gift('ring', 1)).error, 'Not enough diamonds');
-  move(ana.id, 'diamonds', 250, 'test');
+  assert.equal((await gift('ring', 1)).error, 'Not enough coins');
+  move(ana.id, 'coins', 250, 'test');
   await ana.emit('room:pk', { start: true });
   const r = await Promise.all([gift('ring', 1), gift('ring', 1), gift('ring', 1)]);
   assert.equal(r.filter((x) => x.ok).length, 2);
   assert.equal((await gift('rose', -5)).ok, false);
-  assert.deepEqual([ana.bal().diamonds, ben.bal().beans], [50, 100]);
+  assert.deepEqual([ana.bal().coins, ben.bal().coins], [50, 100]);
   assert.equal(ana.seen['room:state'].pk.a, 200);
 });
 
-test('withdrawals hold beans, and rejection returns them once', async () => {
-  move(ben.id, 'beans', 3000, 'test');
-  assert.equal((await ben.post('/wallet/withdraw', { beans: 100, method: 'UPI', account: 'x@ybl' })).status, 400);
-  assert.equal((await ben.post('/wallet/withdraw', { beans: 3000, method: 'UPI', account: 'not a upi id' })).status, 400);
-  assert.equal((await ben.post('/wallet/withdraw', { beans: 3000, method: 'Bank transfer', account: 'Ben 12345' })).status, 400);
-  assert.equal((await ben.post('/wallet/withdraw', { beans: 3000, method: 'UPI', account: 'ben@bank' })).status, 200);
-  assert.equal(ben.bal().beans, 100);
-  assert.equal((await ben.get('/admin/withdrawals')).status, 404);
-  const [w] = (await admin.get('/admin/withdrawals')).body;
-  assert.equal(w.paise, 120000);
-  assert.equal((await admin.post(`/admin/withdrawals/${w.id}`, { paid: false })).status, 200);
-  assert.equal((await admin.post(`/admin/withdrawals/${w.id}`, { paid: false })).status, 409);
-  assert.equal(ben.bal().beans, 3100);
-});
-
 test('only approved sellers can transfer, and only from stock', async () => {
-  assert.equal((await cy.post('/wallet/transfer', { eluId: ben.eluId, diamonds: 10 })).status, 403);
+  assert.equal((await cy.post('/wallet/transfer', { eluId: ben.eluId, coins: 10 })).status, 403); const had = ben.bal().coins;
   await admin.post(`/admin/users/${cy.id}`, { role: 'seller', adjust: { currency: 'stock', amount: 500 } });
-  assert.equal((await cy.post('/wallet/transfer', { eluId: ben.eluId, diamonds: 501 })).status, 402);
-  assert.equal((await cy.post('/wallet/transfer', { eluId: ben.eluId, diamonds: -5 })).status, 400);
-  assert.equal((await cy.post('/wallet/transfer', { eluId: ben.eluId, diamonds: 200 })).status, 200);
-  assert.deepEqual([cy.bal().stock, ben.bal().diamonds], [300, 200]);
+  assert.equal((await cy.post('/wallet/transfer', { eluId: ben.eluId, coins: 501 })).status, 402);
+  assert.equal((await cy.post('/wallet/transfer', { eluId: ben.eluId, coins: -5 })).status, 400);
+  assert.equal((await cy.post('/wallet/transfer', { eluId: ben.eluId, coins: 200 })).status, 200);
+  assert.deepEqual([cy.bal().stock, ben.bal().coins - had], [300, 200]);
 });
 
-test('staked game: both pay, leaver loses, winner takes the pot', async () => {
+test('games are free: a bet is never taken, and ELU pays the winner a small prize', async () => {
+  const before = [ana.bal().coins, ben.bal().coins];
   const id = (await ana.emit('game:create', { type: 'ludo', stake: 50, size: 2 })).data;
   assert.ok((await ben.emit('game:join', { id })).ok);
-  assert.deepEqual([ana.bal().coins, ben.bal().coins], [950, 950]);
+  assert.deepEqual([ana.bal().coins, ben.bal().coins], before);
   await ben.emit('game:leave', { id });
-  assert.deepEqual([ana.bal().coins, ben.bal().coins], [1050, 950]);
+  assert.deepEqual([ana.bal().coins, ben.bal().coins], [before[0] + 10, before[1]]);
   assert.match((await ana.emit('game:act', { id, action: { type: 'roll' } })).error, /over/);
 });
 
@@ -379,7 +367,7 @@ test('suspended users are cut off immediately', async () => {
 });
 
 test('every balance equals the sum of its ledger', () => {
-  for (const c of ['diamonds', 'beans', 'coins', 'stock']) {
+  for (const c of ['coins', 'stock']) {
     assert.deepEqual(db.prepare(`SELECT u.id FROM users u WHERE u.${c} != (SELECT COALESCE(SUM(delta),0) FROM ledger WHERE user_id = u.id AND currency = ?)`).all(c), []);
   }
 });

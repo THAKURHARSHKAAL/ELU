@@ -1,9 +1,10 @@
 import { randomUUID } from 'node:crypto';
-import { all, one, run, tx, AppError } from '../db.js';
+import { one, run, tx, AppError } from '../db.js';
 import { economy } from '../config.js';
 import { move, spendInGame } from '../wallet.js';
 import { progress } from '../pass.js';
 import { bump } from '../tasks.js';
+import { dayStart } from '../periods.js';
 import { getUser, publicUser } from '../auth.js';
 import * as ludo from './ludo.js';
 import * as domino from './domino.js';
@@ -18,18 +19,14 @@ const TURN_MS = 25_000, BOT_MS = 900, MAX_MISSED = 3;
 const BOTS = [['Pixel', '🤖'], ['Mochi', '🐼'], ['Ziggy', '🦊']];
 const tables = new Map(); // id -> table
 
-// Server restarted during a match: give stakes back.
-for (const g of all("SELECT * FROM games WHERE status = 'playing'")) {
-  tx(() => {
-    if (g.stake) for (const id of JSON.parse(g.players)) move(id, 'coins', g.stake, 'game_refund', 'Match cancelled');
-    run("UPDATE games SET status = 'refunded' WHERE id = ?", g.id);
-  });
-}
+// Matches that were running when the server stopped are over.
+run("UPDATE games SET status = 'refunded' WHERE status = 'playing'");
+const wonToday = (userId) => one("SELECT COALESCE(SUM(delta), 0) AS n FROM ledger WHERE user_id = ? AND kind = 'game_win' AND created_at >= ?", userId, dayStart()).n;
 
 export function createGames(io) {
   const chan = (id) => `user:${id}`;
   const summary = (t) => ({
-    id: t.id, type: t.type, stake: t.stake, status: t.status, hostId: t.hostId, roomId: t.roomId, size: t.size, practice: t.practice,
+    id: t.id, type: t.type, status: t.status, hostId: t.hostId, roomId: t.roomId, size: t.size, practice: t.practice,
     players: t.players.map((p) => p.info),
   });
   const lobbyChanged = () => io.emit('games:changed');
@@ -44,15 +41,12 @@ export function createGames(io) {
   }
   const tableOf = (userId) => [...tables.values()].find((t) => t.status !== 'done' && t.players.some((p) => p.id === userId && !p.left));
 
-  function create(user, { type, stake, size, practice, roomId = null }) {
+  function create(user, { type, size, practice, roomId = null }) {
     const e = Object.hasOwn(ENGINES, type) && ENGINES[type];
     if (!e) throw new AppError('Unknown game');
-    if (!economy.stakes.includes(stake)) throw new AppError('Pick a stake');
     if (!(Number.isInteger(size) && size >= e.min && size <= e.max)) throw new AppError('Pick the number of players');
     if (tableOf(user.id)) throw new AppError('Leave your current game first');
-    if (practice) stake = 0;
-    if (getUser(user.id).coins < stake) throw new AppError('Not enough coins', 402);
-    const t = { id: randomUUID(), type, stake, size, practice: !!practice, roomId, hostId: user.id, status: 'waiting', players: [{ id: user.id, info: publicUser(user), missed: 0 }] };
+    const t = { id: randomUUID(), type, size, practice: !!practice, roomId, hostId: user.id, status: 'waiting', players: [{ id: user.id, info: publicUser(user), missed: 0 }] };
     if (practice) {
       for (let i = 1; i < size; i++) t.players.push({ id: -i, bot: true, missed: 0, info: { id: -i, name: BOTS[i - 1][0], avatar: BOTS[i - 1][1], bot: true } });
     }
@@ -67,7 +61,6 @@ export function createGames(io) {
     if (t.players.some((p) => p.id === user.id && !p.left)) { push(t); return t.id; }
     if (t.status !== 'waiting' || t.players.length >= t.size) throw new AppError('This table is full');
     if (tableOf(user.id)) throw new AppError('Leave your current game first');
-    if (getUser(user.id).coins < t.stake) throw new AppError('Not enough coins', 402);
     t.players.push({ id: user.id, info: publicUser(user), missed: 0 });
     if (t.players.length === t.size) start(t); else push(t);
     lobbyChanged();
@@ -76,17 +69,7 @@ export function createGames(io) {
 
   function start(t) {
     const humans = t.players.filter((p) => !p.bot).map((p) => p.id);
-    // Everyone pays or nobody does; whoever ran out of coins loses the chair.
-    const broke = humans.filter((id) => getUser(id).coins < t.stake);
-    if (broke.length) {
-      for (const id of broke) removeWaiting(t, id);
-      if (tables.has(t.id)) push(t);
-      return;
-    }
-    tx(() => {
-      if (t.stake) for (const id of humans) move(id, 'coins', -t.stake, 'game_stake', label(t));
-      run("INSERT INTO games VALUES (?,?,?,?,'playing',?)", t.id, t.type, t.stake, JSON.stringify(humans), Date.now());
-    });
+    run("INSERT INTO games VALUES (?,?,0,?,'playing',?)", t.id, t.type, JSON.stringify(humans), Date.now());
     t.status = 'playing';
     t.state = ENGINES[t.type].init(t.players.map((p) => p.id));
     schedule(t); push(t);
@@ -111,12 +94,17 @@ export function createGames(io) {
   function finish(t) {
     clearTimeout(t.timer);
     t.status = 'done';
-    const winners = t.state.winners, pot = t.stake * t.players.length, share = Math.floor(pot / winners.length);
+    // Nobody pays to play. ELU gives the winner a small prize, only for games between people.
+    const winners = t.state.winners, prizes = {};
     tx(() => {
-      if (pot) for (const id of winners) move(id, 'coins', share, 'game_win', label(t));
+      if (!t.practice) for (const id of winners) {
+        run('INSERT INTO game_wins VALUES (?,?)', id, Date.now());
+        const n = Math.min(Math.floor(economy.win.coins / winners.length), Math.max(0, economy.win.daily - wonToday(id)));
+        if (n) { move(id, 'coins', n, 'game_win', label(t)); prizes[id] = n; }
+      }
       run("UPDATE games SET status = 'done' WHERE id = ?", t.id);
     });
-    t.result = { winners, share };
+    t.result = { winners, prizes };
     for (const p of t.players) if (!p.bot && !p.left) { progress(p.id, 'game'); bump(p.id, t.type); if (winners.includes(p.id)) bump(p.id, 'win'); }
     setTimeout(() => tables.delete(t.id), 60_000).unref();
     lobbyChanged();

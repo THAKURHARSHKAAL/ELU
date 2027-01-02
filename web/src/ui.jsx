@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { ArrowLeft, Camera, Crown, Gem, Bean, Coins, X } from 'lucide-react';
+import { ArrowLeft, Camera, Crown, Gem, Coins, X } from 'lucide-react';
 import { get, post } from './api.js';
 import { useApp } from './store.jsx';
 import { character } from './characters.js';
@@ -51,7 +51,7 @@ export const VipMark = ({ level, size = 13 }) => <i className={`vip-mark v${leve
 export const Name = ({ user }) => (
   <span className="name"><b className={nameColor(user)} translate="no">{user.name}</b>{user.verified && <Tick />}{user.svip > 0 && <SvipMark level={user.svip} />}{user.vip > 0 && <VipMark level={user.vip} />}{user.level > 1 && <i className="level">Lv {user.level}</i>}{user.family && <i className="fam-chip">{user.family.emoji} <bdi>{user.family.name}</bdi></i>}</span>
 );
-const MONEY = { diamonds: Gem, beans: Bean, coins: Coins, stock: Gem };
+const MONEY = { coins: Coins, stock: Coins };
 export const Amount = ({ kind, n, size = 16 }) => { const I = MONEY[kind]; return <span className={`amount ${kind}`}><I size={size} aria-label={kind} />{typeof n === 'string' ? n : fmt(n)}</span>; };
 
 export const useBack = () => { const nav = useNavigate(); return () => (window.history.state?.idx > 0 ? nav(-1) : nav('/')); };

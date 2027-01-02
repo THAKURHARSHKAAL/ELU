@@ -94,7 +94,7 @@
 /* ---- Room admins ---- */
 .badge-admin { position: absolute; top: 0; inset-inline-end: calc(50% - 32px); width: 22px; height: 22px; display: grid; place-items: center; border-radius: 50%; color: #fff; background: #2b7de0; box-shadow: 0 0 0 2px rgb(255 255 255 / .8); } .admins { display: grid; gap: 2px; }
 
-/* ---- Diamonds in games: more play and fun ---- */
+/* ---- Games: more play and fun ---- */
 .arena .btn.extra-btn, .solo-hero .extra-btn { min-height: 48px; background: linear-gradient(#ff9aa9, #d3203f); color: #fff; box-shadow: 0 4px 0 #7c0a1f; font-size: 1rem; } .extra-btn .amount, .result .btn .amount { color: inherit; } .players [role=button] { cursor: pointer; } .players .aim { box-shadow: 0 0 0 3px #ff8a3d; } .throw-hint { text-align: center; font-size: .84rem; color: #cfe8ec; margin: 0 0 4px; }
 .throws { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 7px; margin-bottom: 8px; } .throws > small { flex-basis: 100%; text-align: center; font-weight: 700; } .throws button { display: grid; justify-items: center; min-width: 56px; padding: 5px 6px; border-radius: 17px; color: #fff; background: rgb(255 255 255 / .15); } .throws button:active { transform: scale(.9); } .throws i { font-size: 1.6rem; line-height: 1.25; } .arena .throws .amount, .arena .throws button small { color: #ffe9b0; font-size: .76rem; }
 .toss { position: fixed; left: 0; top: 0; z-index: 30; pointer-events: none; font-size: 2.5rem; line-height: 1; } .toss > * { position: absolute; margin: -20px; } .toss > i { animation: fly .55s both cubic-bezier(.3, .1, .6, 1), hit .7s .55s both; } @keyframes fly { from { translate: var(--x0) var(--y0); rotate: 0deg; } 50% { scale: 1.5; } to { translate: var(--x1) var(--y1); rotate: 400deg; } } @keyframes hit { 0% { scale: 1; } 25% { scale: 1.9 1.4; } 70% { opacity: 1; } 100% { scale: 1.5; opacity: 0; } }
@@ -202,3 +202,11 @@ html:not([data-theme=dark]) .live .sheet .sv1 { background-image: linear-gradien
 @media (prefers-reduced-motion: reduce) { .page-bits i, .spot.glow::before, .svip-hero img, .person .hop { animation: none; } }
 .slide-man { height: 138px; width: auto; margin: -14px 0 -18px; object-fit: contain; } .create-card .slide-man { height: 112px; margin: 0 6px -2px 0; align-self: flex-end; } .perks .face { border-radius: 50% 50% 50% 14%; object-fit: cover; } .page > .gifts, .page > .muted + .medal-grid { margin-top: 12px; } .muted + :is(.gifts, .medal-grid, .stars) { margin-top: 12px; } .list + .muted { margin-top: 14px; } .first-buy + .notice { margin-top: 12px; } .get .plate { font-size: .68rem; padding: 3px 9px 3px 6px; margin-top: 12px; } .get.k-plate { min-height: 100px; } .tier { font-style: normal; opacity: .7; } .medal-grid .medal { justify-self: center; }
 .tier { margin-inline-start: .3em; }
+
+/* ---- Buying coins, free games ---- */
+.pay-note { margin: 14px 0; display: flex; gap: 8px; align-items: flex-start; } .pay-note svg { flex: none; margin-top: 3px; }
+.bought .amount { font: 700 1.9rem var(--head); } .bought { display: grid; justify-items: center; gap: 4px; } .bought > img { width: 96px; } .bought > svg { color: #2f9e6e; } .bought.landed { animation: bought .5s cubic-bezier(.3, 1.6, .5, 1); } @keyframes bought { from { transform: scale(.5); opacity: 0; } }
+.tag.refunded { opacity: .7; }
+.free-win { display: flex; align-items: center; gap: 12px; padding: 10px 14px; border-radius: 20px 20px 20px 6px; background: var(--soft, rgba(255, 200, 80, .18)); } .free-win img { width: 40px; } .free-win span { display: grid; }
+.spins-left { display: flex; justify-content: center; gap: 8px; } .spins-left i { width: 14px; height: 14px; border-radius: 50%; background: rgba(255, 255, 255, .25); } .spins-left i.on { background: var(--sun); box-shadow: 0 0 8px var(--sun); }
+@media (prefers-reduced-motion: reduce) { .bought.landed { animation: none; } }

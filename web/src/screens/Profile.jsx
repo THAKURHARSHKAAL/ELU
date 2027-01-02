@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
-import { Backpack, BadgeCheck, Bell, Briefcase, ChartNoAxesColumnIncreasing, ChevronRight, Copy, Ellipsis, Footprints, Gem, Heart, LifeBuoy, Link as LinkIcon, ListChecks, Search, Settings as Cog, Share2, Shield, Ticket, Trophy, UserCog, Users } from 'lucide-react';
+import { Backpack, BadgeCheck, Bell, Briefcase, ChartNoAxesColumnIncreasing, ChevronRight, Copy, Ellipsis, Coins, Footprints, Heart, LifeBuoy, Link as LinkIcon, ListChecks, Search, Settings as Cog, Share2, Shield, Ticket, Trophy, UserCog, Users } from 'lucide-react';
 import { PANEL, post } from '../api.js';
 import { useApp } from '../store.jsx';
 import { Amount, Avatar, Face, Go, Loaded, Medals, Name, Page, Plate, ReportSheet, Sheet, SvipMark, Tick, UserRow, VipMark, fmt, nameColor, useLoad } from '../ui.jsx';
@@ -25,7 +25,7 @@ function Card({ u, children }) {
       {u.link && <a className="ig-link" href={u.link} target="_blank" rel="noopener noreferrer nofollow ugc"><LinkIcon size={16} />{u.link.replace(/^https?:\/\/(www\.)?|\/$/g, '')}</a>}
       <div className="counts"><span><b>{fmt(u.posts)}</b>posts</span><button onClick={() => setList('followers')}><b>{fmt(u.followers)}</b>followers</button><button onClick={() => setList('following')}><b>{fmt(u.following)}</b>following</button><span><b>{fmt(u.gifts)}</b>gifts</span></div>
       {children}
-      {u.cp && <div className={`cp-card ${u.card || ''}`}><Pair c={u.cp} size={52} /><Link to="/cp"><b>CP, day {u.cp.days}</b><small>{fmt(u.cp.points)} diamonds in gifts</small></Link></div>}
+      {u.cp && <div className={`cp-card ${u.card || ''}`}><Pair c={u.cp} size={52} /><Link to="/cp"><b>CP, day {u.cp.days}</b><small>{fmt(u.cp.points)} coins in gifts</small></Link></div>}
       <button className={`pill ${u.nice ? 'nice-id' : ''}`} onClick={() => navigator.clipboard.writeText(u.eluId).then(() => say('ELU ID copied'), () => {})}>ID {u.eluId}<Copy size={14} /></button>
       {list && <Sheet title={list === 'followers' ? 'Followers' : 'Following'} onClose={() => setList(null)}><People1 path={`/users/${u.id}/${list}`} /></Sheet>}
       {tick && <Sheet title="Verified member" onClose={() => setTick(false)}><p>{u.name} pays for ELU’s verified badge. ELU can take it away from anyone who pretends to be someone else. It does not prove who a person is.</p><Link className="btn ghost" to="/verified">See what’s included</Link></Sheet>}
@@ -46,7 +46,7 @@ const People1 = ({ path }) => { const load = useLoad(path); return <Loaded load=
 
 function Insights() {
   const load = useLoad('/me/insights');
-  return load.data && <section className="insights"><h2>Your last 7 days</h2><dl>{[['Gifts', load.data.gifts], ['Beans earned', load.data.beans], ['Posts', load.data.posts], ['Likes, all time', load.data.likes]].map(([k, v]) => <div key={k}><dd>{fmt(v)}</dd><dt>{k}</dt></div>)}</dl></section>;
+  return load.data && <section className="insights"><h2>Your last 7 days</h2><dl>{[['Gifts', load.data.gifts], ['Coins from gifts', load.data.coins], ['Posts', load.data.posts], ['Likes, all time', load.data.likes]].map(([k, v]) => <div key={k}><dd>{fmt(v)}</dd><dt>{k}</dt></div>)}</dl></section>;
 }
 const SHORTCUTS = [['/wallet', 'Wallet', '/art/i_wallet'], ['/badges', 'Badges', '/art/i_medal'], ['/store', 'Store', '/art/i_bag'], ['/vip', 'VIP', '/gifts/crown']];
 /** The Me tab. */
@@ -57,7 +57,7 @@ export function Me() {
   const first = [['/level', 'Level', ChartNoAxesColumnIncreasing, <small key="s">{`Lv ${me.level} · Charm ${me.charm}`}</small>], ['/bag', 'Bag', Backpack, count(boxes)], ['/control', 'User control', UserCog], [me.family ? `/family/${me.family.id}` : '/families', 'Family', Users, me.family && <small translate="no">{me.family.emoji} {me.family.name}</small>],
     ['/tasks', 'Tasks', ListChecks, count(me.ready)], ['/visitors', 'Visitors', Footprints, count(me.visitors)], ['/feedback', 'Help and feedback', LifeBuoy], ['/invite', 'Invite rewards', Share2]];
   const more = [['/alerts', 'Notifications', Bell, count(me.alerts)], ['/cp', 'Couple', Heart], ['/pass', 'ELU Pass', Ticket], ['/top', 'Rankings', Trophy], ['/verified', 'Verified badge', BadgeCheck, me.verified && <small>Active</small>],
-    ...(me.role === 'seller' || me.stock > 0 ? [['/wallet', 'Diamond seller', Gem, <Amount key="s" kind="stock" n={me.stock} />]] : [])];
+    ...(me.role === 'seller' || me.stock > 0 ? [['/wallet', 'Coin seller', Coins, <Amount key="s" kind="stock" n={me.stock} />]] : [])];
   const Row = ([to, label, Icon, extra]) => <Link key={to} className="row" to={to}><i className="m-ic"><Icon size={20} /></i><b>{label}</b>{extra}<ChevronRight size={18} /></Link>;
   return (
     <Page className="me">
@@ -103,9 +103,9 @@ export function Profile() {
 }
 /** Sells the verified badge. */
 export function Verified() {
-  const { me, setMe, config, say } = useApp(), item = config.economy.store.find((x) => x.kind === 'verified'), price = item.plans[0].price, short = me.diamonds < price;
+  const { me, setMe, config, say } = useApp(), item = config.economy.store.find((x) => x.kind === 'verified'), price = item.plans[0].price, short = me.coins < price;
   return (
-    <Page title="Verified" back actions={<Amount kind="diamonds" n={me.diamonds} />}>
+    <Page title="Verified" back actions={<Amount kind="coins" n={me.coins} />}>
       <div className="ig-cover cv-night verified-hero"><span className="stand" /><Person avatar="c:nova" /><Tick size={64} /></div>
       <h2>{me.verified ? 'You’re verified' : 'Stand out on ELU'}</h2>
       {me.verified && <p>Your badge is active until <b>{new Date(me.verifiedUntil).toLocaleDateString(locale())}</b>.</p>}
@@ -114,8 +114,8 @@ export function Verified() {
         <li><Face avatar="c:rayan" /><span><b>Two exclusive avatars</b><small>Captain Nova and Prince Rayan</small></span></li>
         <li><Search size={24} /><span><b>First in people search</b><small>Verified members are listed at the top</small></span></li>
       </ul>
-      {short ? <Link className="btn wide" to="/wallet">Get diamonds ({fmt(price)} needed)</Link>
-        : <Go className="btn wide" onClick={async () => { setMe(await post('/store/buy', { id: item.id, price })); say(me.verified ? 'Added 30 more days' : 'You’re verified'); }}>{me.verified ? 'Add 30 days' : 'Get verified for 30 days'} <Amount kind="diamonds" n={price} /></Go>}
+      {short ? <Link className="btn wide" to="/wallet">Get coins ({fmt(price)} needed)</Link>
+        : <Go className="btn wide" onClick={async () => { setMe(await post('/store/buy', { id: item.id, price })); say(me.verified ? 'Added 30 more days' : 'You’re verified'); }}>{me.verified ? 'Add 30 days' : 'Get verified for 30 days'} <Amount kind="coins" n={price} /></Go>}
       <p className="muted">It doesn’t renew by itself. Pretending to be someone else loses you the badge, with no refund.</p>
     </Page>
   );

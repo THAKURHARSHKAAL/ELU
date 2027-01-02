@@ -12,8 +12,8 @@ import * as match from './match.js';
 
 // need: the least time a run like this takes. coins: free coins for a score.
 const RULES = {
-  slash: { tally: slash.tally, need: (r) => r.last, coins: (s) => Math.min(60, Math.floor(s / 15)) },
-  match: { tally: match.tally, need: (r) => r.used * 300, coins: (s) => Math.min(60, Math.floor(s / 40)) },
+  slash: { tally: slash.tally, need: (r) => r.last, coins: (s) => Math.min(6, Math.floor(s / 150)) },
+  match: { tally: match.tally, need: (r) => r.used * 300, coins: (s) => Math.min(6, Math.floor(s / 400)) },
 };
 const MAX_MS = 30 * 60_000, WEEK = 7 * 864e5;
 const rulesOf = (type) => { if (!Object.hasOwn(RULES, type)) throw new AppError('Unknown game', 404); return RULES[type]; };

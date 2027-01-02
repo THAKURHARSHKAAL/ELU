@@ -59,11 +59,11 @@ export async function request(method, path, body, token) {
   if (!res.sent) throw new Error('Not found');
   if (url.pathname === '/config') out.voice = 'demo';
   // In the demo you are the admin, so the panel can be tried. A real server checks who you are.
-  // You also start with play diamonds, to try gifts and games.
+  // You also start with play coins, to try gifts and games.
   if (url.pathname === '/auth/dev') {
     const u = await userFromToken(out.token); sql("UPDATE users SET role = 'admin' WHERE id = ?", u.id);
     if (!u.onboarded) sql("UPDATE users SET name = '' WHERE id = ?", u.id); // 'google' or a phone number isn't a name
-    if (!one("SELECT 1 AS x FROM ledger WHERE user_id = ? AND note = 'Demo'", u.id)) { move(u.id, 'diamonds', 50000, 'admin', 'Demo'); headStart(u); if (out.user) out.user.diamonds = 50000; if (out.me) out.me.diamonds = 50000; }
+    if (!one("SELECT 1 AS x FROM ledger WHERE user_id = ? AND note = 'Demo'", u.id)) { move(u.id, 'coins', 50000, 'admin', 'Demo'); headStart(u); if (out.user) out.user.coins = 50000; if (out.me) out.me.coins = 50000; }
   }
   const dm = method === 'POST' && /^\/chats\/(\d+)$/.exec(url.pathname);
   if (dm) reply(Number(dm[1]), token);
@@ -98,7 +98,7 @@ for (const [name, avatar, text, country] of [['Riya', 'c:ella', 'Chai and music 
   if (again) continue;
   sql("UPDATE users SET onboarded = 1, avatar = ?, bio = 'Demo friend, not a real person', country = ? WHERE id = ?", avatar, country, id);
   sql('INSERT INTO moments (user_id, text, created_at) VALUES (?,?,?)', id, text, Date.now() - 36e5);
-  move(id, 'diamonds', 1000, 'admin', 'Demo');
+  move(id, 'coins', 1000, 'admin', 'Demo');
 }
 const MONTH = Date.now() + 30 * 864e5;
 if (!again) {
@@ -148,9 +148,9 @@ const demoLedger = (f, currency, delta, kind) => sql("INSERT INTO ledger (user_i
 // Every day has its own gifts and wins, so the daily boards are never empty.
 if (!one('SELECT 1 AS x FROM gifts WHERE created_at >= ? AND from_id = ?', dayStart() - 6e4, sofia.id)) {
 for (const [a, b, gift, cost, qty, host] of [[lina, omar, 'rocket', 5000, 2, omar], [omar, lina, 'crown', 2000, 1, omar], [kabir, meera, 'car', 500, 3, riya], [aarav, dewi, 'cake', 200, 4, dewi], [riya, joao, 'car', 500, 2, joao], [sofia, riya, 'cake', 200, 2, riya], [joao, sofia, 'heart', 50, 4, joao]]) demoGift(a, b, gift, cost, qty, NOW - 6e4, host);
-[lina, riya, omar, kabir, sofia].forEach((f, i) => demoLedger(f, 'diamonds', [12500, 5800, 2800, 1080, 520][i], 'purchase'));
-[omar, lina, dewi, riya].forEach((f, i) => demoLedger(f, 'diamonds', -[5000, 2000, 1000, 500][i], 'box_out'));
-[joao, kabir, meera, dewi, sofia, aarav].forEach((f, i) => demoLedger(f, 'coins', [2400, 1800, 900, 600, 400, 200][i], 'game_win'));
+[lina, riya, omar, kabir, sofia].forEach((f, i) => demoLedger(f, 'coins', [12500, 5800, 2800, 1080, 520][i], 'purchase'));
+[omar, lina, dewi, riya].forEach((f, i) => demoLedger(f, 'coins', -[5000, 2000, 1000, 500][i], 'box_out'));
+[joao, kabir, meera, dewi, sofia, aarav].forEach((f, i) => { for (let n = [12, 9, 7, 4, 2, 1][i]; n > 0; n--) sql('INSERT INTO game_wins VALUES (?,?)', f.id, NOW - 6e4); });
 }
 if (!again) { sql('DELETE FROM cp_weeks'); closeWeeks(); }
 

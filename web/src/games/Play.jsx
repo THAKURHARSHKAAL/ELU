@@ -5,7 +5,7 @@ import { play } from '../sfx.js';
 import { setNight } from '../theme.js';
 import { Cover, Drift, Fruit, SEAT_FRUIT } from './Look.jsx';
 import { Hud } from './Arcade.jsx';
-import { Amount, Avatar, Empty, Go, Page, fmt } from '../ui.jsx';
+import { Amount, Avatar, Empty, Page, fmt } from '../ui.jsx';
 import { GAMES } from '../screens/Games.jsx';
 import { Ludo } from './Ludo.jsx';
 import { Domino } from './Domino.jsx';
@@ -43,11 +43,11 @@ export function Play() {
   useEffect(() => { if (status === 'done') play(g.result?.winners.includes(me.id) ? 'win' : 'lose'); }, [status]); // eslint-disable-line
   if (!g) return <Page title="Game" back><Empty title="No game running"><p>Open a table or join one.</p><button className="btn" onClick={() => nav('/games', { replace: true })}>See games</button></Empty></Page>;
   const leave = async () => {
-    if (g.status === 'playing' && !confirm(g.stake ? `Leave and lose your ${g.stake} coins?` : 'Leave this game?')) return;
+    if (g.status === 'playing' && !confirm('Leave this game? The others win.')) return;
     await emit('game:leave', { id: g.id }); out();
   };
   const info = Object.fromEntries(g.players.map((p) => [p.id, p]));
-  const table = (body, extra) => <main className="arena scroll" data-sfx="none"><Drift /><Hud onQuit={() => attempt(leave)} label="Leave"><b className="hud-title">{GAMES[g.type].name}</b>{g.stake > 0 && <span className="hud-coins"><Amount kind="coins" n={g.stake} /></span>}</Hud><div className="arena-body">{body}</div>{extra}</main>;
+  const table = (body, extra) => <main className="arena scroll" data-sfx="none"><Drift /><Hud onQuit={() => attempt(leave)} label="Leave"><b className="hud-title">{GAMES[g.type].name}</b></Hud><div className="arena-body">{body}</div>{extra}</main>;
   if (g.status === 'waiting') return table(<div className="waiting"><Cover id={g.type} /><h2>Waiting for players</h2><p>{g.players.length} of {g.size} are here. The game starts when the table is full.</p>
     <div className="to">{g.players.map((p) => <span key={p.id}><Avatar user={p} size={52} /><small translate="no">{p.name}</small></span>)}</div></div>);
   const s = g.game, turnId = s.seats[s.turn].id, mine = turnId === me.id && g.status === 'playing', Board = BOARD[g.type];
@@ -63,5 +63,5 @@ export function Play() {
     <Board key={g.id} s={s} me={me} mine={mine} act={act} info={info} />
   </>, g.status === 'done' && <div className="result" role="status"><div><Avatar user={info[g.result?.winners[0]] || me} size={104} />
     <h2>{won ? (g.result.winners.length > 1 ? 'It’s a draw' : 'You won') : `${g.result.winners.map((w) => info[w].name).join(', ')} won`}</h2>
-    {won && g.result.share > 0 && <p><Amount kind="coins" n={`+${fmt(g.result.share)}`} /></p>}<button className="btn" onClick={out}>Done</button></div></div>);
+    {won && (g.result.prizes[me.id] > 0 ? <p><Amount kind="coins" n={`+${fmt(g.result.prizes[me.id])}`} /></p> : !g.practice && <small>You have today’s free coins from games. Play on for the ranking.</small>)}<button className="btn" onClick={out}>Done</button></div></div>);
 }

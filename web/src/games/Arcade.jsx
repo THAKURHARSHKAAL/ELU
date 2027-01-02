@@ -49,7 +49,7 @@ export function Arcade({ type }) {
       <ol className="how">{g.how.map((x, i) => <li key={x}><b>{i + 1}</b>{x}</li>)}</ol>
       <h2>Best of the last 7 days</h2>
       <Loaded load={board}>{(d) => <>{d.top.length ? <ol className="ranks">{d.top.map((x, i) => <li key={x.user.id}><span className={`rank r${i + 1}`}>{i + 1}</span><button className="row row-main" onClick={() => nav(`/u/${x.user.id}`)}><Avatar user={x.user} /><span><Name user={{ ...x.user, family: null }} /></span><b className="score">{fmt(x.score)}</b></button></li>)}</ol> : <p className="muted">No scores yet. Yours could be first.</p>}
-        <p className="muted">Solo games are free and pay up to {d.daily} coins a day ({d.today} so far today).</p><p className="muted">Coins are free. Extra hearts and moves don’t earn more coins.</p></>}</Loaded>
+        <p className="muted">Solo games are free and pay up to {d.daily} coins a day ({d.today} so far today).</p><p className="muted">Extra hearts and moves don’t earn more coins.</p></>}</Loaded>
     </Page>
   );
 }

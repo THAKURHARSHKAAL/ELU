@@ -16,8 +16,8 @@ import { rateLimit } from './limit.js';
 const DAY = 864e5, INVITE_DAYS = 7;
 const check = (schema, body) => { const p = z.object(schema).safeParse(body || {}); if (!p.success) throw new AppError(p.error.issues[0].message); return p.data; };
 const kinds = (list) => list.map((k) => `'${k}'`).join(', ');
-const TYPES = { recharge: ['purchase', 'refund', 'seller_in', 'seller_out', 'exchange', 'withdraw', 'withdraw_refund'], gift: ['gift_sent', 'gift_received', 'gift_self', 'box_out', 'box_in', 'box_back', 'agency', 'agency_bd'], game: ['game_stake', 'game_win', 'game_refund', 'game_extra', 'arcade', 'spin', 'spin_win'] };
-export const FEEDBACK = ['Something doesn’t work', 'Payment or diamonds', 'My account', 'An idea for ELU', 'Something else'];
+const TYPES = { recharge: ['purchase', 'refund', 'seller_in', 'seller_out', 'merged'], gift: ['gift_sent', 'gift_received', 'gift_self', 'box_out', 'box_in', 'box_back', 'agency', 'agency_bd'], game: ['game_stake', 'game_win', 'game_refund', 'game_extra', 'arcade', 'spin', 'spin_win'] };
+export const FEEDBACK = ['Something doesn’t work', 'Payment or coins', 'My account', 'An idea for ELU', 'Something else'];
 const KEEP_VISITS = 200;
 
 /** Someone opened a profile. */
@@ -78,9 +78,9 @@ export function mineRoutes(r, { notify, me }) {
     res.json(me(req.user.id));
   });
   r.get('/mine/ledger', (req, res) => {
-    const cur = ['diamonds', 'beans', 'coins'].includes(req.query.cur) ? req.query.cur : 'diamonds', type = String(req.query.type || 'all'), before = Number(req.query.before) || 0;
+    const type = String(req.query.type || 'all'), before = Number(req.query.before) || 0;
     const only = type === 'all' ? '1' : TYPES[type] ? `kind IN (${kinds(TYPES[type])})` : `kind NOT IN (${kinds(Object.values(TYPES).flat())})`;
-    const rows = all(`SELECT id, currency, delta, kind, note, created_at AS at FROM ledger WHERE user_id = ? AND currency = ? AND ${only} AND (? = 0 OR id < ?) ORDER BY id DESC LIMIT 41`, req.user.id, cur, before, before);
+    const rows = all(`SELECT id, currency, delta, kind, note, created_at AS at FROM ledger WHERE user_id = ? AND currency = 'coins' AND ${only} AND (? = 0 OR id < ?) ORDER BY id DESC LIMIT 41`, req.user.id, before, before);
     res.json({ rows: rows.slice(0, 40), more: rows.length > 40 });
   });
   r.get('/mine/feedback', (req, res) => res.json({ reasons: FEEDBACK, sent: all('SELECT id, reason, text, reply, status, created_at AS at FROM feedback WHERE user_id = ? ORDER BY id DESC LIMIT 20', req.user.id) }));

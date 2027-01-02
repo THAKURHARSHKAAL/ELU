@@ -2,7 +2,7 @@ import { Router } from 'express';
 import { z } from 'zod';
 import { all, one, run, tx, AppError } from './db.js';
 import { getUser, publicUser } from './auth.js';
-import { move, settleWithdrawal } from './wallet.js';
+import { move } from './wallet.js';
 import { VIP_END, VIP_MAX } from './items.js';
 import { removePhotos } from './photos.js';
 import { removeFamily } from './social.js';
@@ -23,7 +23,7 @@ export function adminRoutes({ io, rooms, notify }) {
       users: n('SELECT COUNT(*) AS n FROM users WHERE deleted = 0'), vip: n(`SELECT COUNT(*) AS n FROM users WHERE deleted = 0 AND ${VIP_END} > ?`, Date.now()), rooms: n('SELECT COUNT(*) AS n FROM rooms WHERE closed = 0'), newUsers: n('SELECT COUNT(*) AS n FROM users WHERE created_at > ?', day),
       online: io.engine.clientsCount, revenue: n("SELECT SUM(price) AS n FROM orders WHERE status = 'paid' AND provider != 'test'"),
       revenueDay: n("SELECT SUM(price) AS n FROM orders WHERE status = 'paid' AND provider != 'test' AND created_at > ?", day),
-      reports: n("SELECT COUNT(*) AS n FROM reports WHERE status = 'open'"), feedback: n("SELECT COUNT(*) AS n FROM feedback WHERE status = 'open'"), withdrawals: n("SELECT COUNT(*) AS n FROM withdrawals WHERE status = 'pending'"),
+      reports: n("SELECT COUNT(*) AS n FROM reports WHERE status = 'open'"), feedback: n("SELECT COUNT(*) AS n FROM feedback WHERE status = 'open'"),
       log: all('SELECT l.id, l.action, l.created_at AS at, u.name FROM admin_log l JOIN users u ON u.id = l.admin_id ORDER BY l.id DESC LIMIT 60'),
     });
   });
@@ -32,7 +32,7 @@ export function adminRoutes({ io, rooms, notify }) {
   const days = z.number().int().min(1).max(3650);
   const CHANGE = z.object({
     banned: z.boolean().optional(), verifyBlocked: z.boolean().optional(), removePhotos: z.literal(true).optional(), clearText: z.literal(true).optional(), role: z.enum(['user', 'seller']).optional(),
-    adjust: z.object({ currency: z.enum(['diamonds', 'coins', 'stock']), amount: z.number().int().min(-1e8).max(1e8) }).optional(),
+    adjust: z.object({ currency: z.enum(['coins', 'stock']), amount: z.number().int().min(-1e8).max(1e8) }).optional(),
     vip: z.object({ level: z.number().int().min(1).max(VIP_MAX), days: days.or(z.literal(0)) }).optional(), verifyDays: days.or(z.literal(0)).optional(),
     give: z.object({ id: z.string().max(40), days: days.or(z.literal(0)) }).optional(), take: z.string().max(40).optional(), passPlus: z.literal(true).optional(),
     message: z.string().trim().min(1).max(300).optional(), reason: z.string().trim().max(200).default(''),
@@ -142,14 +142,6 @@ export function adminRoutes({ io, rooms, notify }) {
     if (req.body?.clean && x.target_type === 'room') { rooms.clean(x.target_id); log(req, `Cleared the name, rules and cover of room #${x.target_id}`); }
     run("UPDATE reports SET status = 'closed' WHERE id = ?", x.id);
     log(req, `Closed report #${x.id}${req.body?.remove ? ` and removed the ${x.target_type}` : ''}`);
-    res.json({ ok: true });
-  });
-  r.get('/withdrawals', (req, res) => res.json(all("SELECT * FROM withdrawals WHERE status = 'pending' ORDER BY id LIMIT 100")
-    .map((w) => ({ id: w.id, beans: w.beans, paise: w.paise, method: w.method, account: w.account, at: w.created_at, user: publicUser(getUser(w.user_id)) }))));
-  r.post('/withdrawals/:id', (req, res) => {
-    const status = req.body?.paid ? 'paid' : 'rejected', w = settleWithdrawal(Number(req.params.id), status);
-    log(req, `Withdrawal #${w.id} ${status}`);
-    notify(w.user_id, status === 'paid' ? `Your withdrawal of ${w.beans} beans was paid` : `Your withdrawal was rejected. ${w.beans} beans are back in your wallet`, '/wallet');
     res.json({ ok: true });
   });
   return r;

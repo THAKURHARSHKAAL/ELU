@@ -11,10 +11,10 @@ import { bump, gameOfDay } from './tasks.js';
 import { buyPass, onReward, passOf, progress } from './pass.js';
 import { addMedia, dropMoment, dropMomentsOf, LIMITS, mediaInfo, mediaPart, momentMedia, useMedia } from './media.js';
 import { arcadeBoard, boostArcade, finishArcade, startArcade } from './games/arcade.js';
-import { checkout, confirmPayment, payProvider } from './payments.js';
+import { checkout, confirmPayment, payProvider, playAccount, playPurchase, playReady } from './payments.js';
 import { voiceEnabled } from './voice.js';
 import { CATEGORIES } from './rooms.js';
-import { spin, SYMBOLS, TRIPLE, PAIR, BETS } from './games/spin.js';
+import { spin, spinsLeft, SYMBOLS, TRIPLE, PAIR } from './games/spin.js';
 import { rateLimit } from './limit.js';
 import { adminRoutes } from './admin.js';
 import { addPhoto, readPhoto, removePhotos, usePhoto } from './photos.js';
@@ -49,8 +49,8 @@ export function createRoutes({ io, rooms, games }) {
 
   r.get('/config', (req, res) => res.json({
     firebase: config.firebase.projectId && config.firebase.apiKey ? config.firebase : null,
-    contact, devMode: config.devMode, payments: payProvider, voice: voiceEnabled, economy, categories: CATEGORIES, professions: PROFESSIONS, covers: COVERS, premiumAvatars: PREMIUM_AVATARS,
-    spin: { symbols: SYMBOLS, triple: TRIPLE, pair: PAIR, bets: BETS },
+    contact, devMode: config.devMode, payments: payProvider, playBilling: playReady, voice: voiceEnabled, economy, categories: CATEGORIES, professions: PROFESSIONS, covers: COVERS, premiumAvatars: PREMIUM_AVATARS,
+    spin: { symbols: SYMBOLS, triple: TRIPLE, pair: PAIR, ...economy.spin },
   }));
   r.get('/img/:id', (req, res) => { res.set({ 'Content-Type': 'image/jpeg', 'Cache-Control': 'public, max-age=604800', 'Content-Security-Policy': "default-src 'none'", 'Cross-Origin-Resource-Policy': 'cross-origin' }); res.send(readPhoto(req.params.id)); });
   // Videos ask for one part at a time, so jumping around in them works.
@@ -76,8 +76,8 @@ export function createRoutes({ io, rooms, games }) {
   const me = (id) => {
     const u = getUser(id);
     return {
-      ...publicUser(u), name: u.name, onboarded: !!u.onboarded, diamonds: u.diamonds, beans: u.beans, coins: u.coins, stock: u.stock, vipUntil: Math.max(...vipUntils(u)), vipUntils: vipUntils(u), verifiedUntil: u.verified_until, link: u.link, cover: u.cover,
-      dailyReady: u.last_daily !== today(), dailyCoins: coinsFor(), today: today(), gameOfDay: gameOfDay(), ...privately(u),
+      ...publicUser(u), name: u.name, onboarded: !!u.onboarded, coins: u.coins, stock: u.stock, vipUntil: Math.max(...vipUntils(u)), vipUntils: vipUntils(u), verifiedUntil: u.verified_until, link: u.link, cover: u.cover,
+      dailyReady: u.last_daily !== today(), dailyCoins: coinsFor(), today: today(), gameOfDay: gameOfDay(), spinsLeft: spinsLeft(u.id), ...privately(u),
       items: ownedItems(id),
       blocked: all('SELECT target_id FROM blocks WHERE user_id = ?', id).map((x) => x.target_id),
       unread: one('SELECT COUNT(*) AS n FROM messages WHERE to_id = ? AND read = 0', id).n,
@@ -145,8 +145,8 @@ export function createRoutes({ io, rooms, games }) {
   /** Numbers for people with a professional account. */
   r.get('/me/insights', (req, res) => {
     const id = req.user.id, week = Date.now() - 7 * 864e5;
-    const g = one("SELECT COUNT(*) AS n, COALESCE(SUM(delta), 0) AS beans FROM ledger WHERE user_id = ? AND kind = 'gift_received' AND created_at > ?", id, week);
-    res.json({ gifts: g.n, beans: g.beans, likes: one('SELECT COUNT(*) AS n FROM moment_likes WHERE moment_id IN (SELECT id FROM moments WHERE user_id = ?)', id).n, posts: one('SELECT COUNT(*) AS n FROM moments WHERE user_id = ? AND created_at > ?', id, week).n });
+    const g = one("SELECT COUNT(*) AS n, COALESCE(SUM(delta), 0) AS coins FROM ledger WHERE user_id = ? AND kind = 'gift_received' AND created_at > ?", id, week);
+    res.json({ gifts: g.n, coins: g.coins, likes: one('SELECT COUNT(*) AS n FROM moment_likes WHERE moment_id IN (SELECT id FROM moments WHERE user_id = ?)', id).n, posts: one('SELECT COUNT(*) AS n FROM moments WHERE user_id = ? AND created_at > ?', id, week).n });
   });
 
   // ---- People ----
@@ -307,26 +307,19 @@ export function createRoutes({ io, rooms, games }) {
 
   // ---- Wallet ----
   r.get('/wallet', (req, res) => res.json({
-    ledger: all('SELECT id, currency, delta, kind, note, created_at AS at FROM ledger WHERE user_id = ? ORDER BY id DESC LIMIT 60', req.user.id),
-    withdrawals: all('SELECT id, beans, paise, method, status, created_at AS at FROM withdrawals WHERE user_id = ? ORDER BY id DESC LIMIT 20', req.user.id),
+    orders: all("SELECT id, coins, price, status, provider, created_at AS at FROM orders WHERE user_id = ? AND status IN ('paid', 'refunded') ORDER BY created_at DESC LIMIT 30", req.user.id),
+    playAccount: playAccount(req.user.id),
     sellers: all("SELECT * FROM users WHERE role = 'seller' AND stock > 0 AND banned = 0 AND deleted = 0 LIMIT 20").map(publicUser),
   }));
   r.post('/pay/checkout', async (req, res) => res.json(await checkout(req.user, parse({ packId: z.string() }, req.body).packId)));
   r.post('/pay/confirm', async (req, res) => res.json(await confirmPayment(req.user, parse({ orderId: z.string().max(60), paymentId: z.string().max(60), signature: z.string().max(200) }, req.body))));
-  r.post('/wallet/exchange', (req, res) => res.json({ diamonds: wallet.exchange(req.user.id, parse({ beans: posInt('an amount') }, req.body).beans) }));
-  r.post('/wallet/withdraw', (req, res) => {
-    const b = parse({ beans: posInt('an amount'), method: z.enum(['UPI', 'Bank transfer']), account: text(120, 'Account details') }, req.body);
-    if (b.method === 'UPI' && !/^[\w.-]{2,}@[a-zA-Z]{2,}$/.test(b.account)) throw new AppError('Enter a UPI ID like name@bank');
-    if (b.method === 'Bank transfer' && !/\b[A-Z]{4}0[A-Z0-9]{6}\b/i.test(b.account)) throw new AppError('Include the bank’s IFSC code, like SBIN0001234');
-    wallet.requestWithdrawal(req.user.id, b.beans, b.method, b.account);
-    res.json({ ok: true });
-  });
+  r.post('/pay/play', async (req, res) => res.json(await playPurchase(req.user, parse({ productId: z.string().max(60), token: z.string().min(10).max(1000) }, req.body))));
   r.post('/wallet/transfer', (req, res) => {
-    const b = parse({ eluId: text(12, 'ELU ID'), diamonds: posInt('an amount') }, req.body);
+    const b = parse({ eluId: text(12, 'ELU ID'), coins: posInt('an amount') }, req.body);
     const u = userByEluId(b.eluId);
     if (!u) throw new AppError('No user has this ELU ID', 404);
-    wallet.sellerTransfer(req.user, u, b.diamonds);
-    notify(u.id, `You received ${b.diamonds} diamonds from ${req.user.name}`, '/wallet');
+    wallet.sellerTransfer(req.user, u, b.coins);
+    notify(u.id, `You received ${b.coins} coins from ${req.user.name}`, '/wallet');
     res.json({ name: u.name });
   });
   r.post('/store/buy', (req, res) => {
@@ -351,7 +344,7 @@ export function createRoutes({ io, rooms, games }) {
   r.post('/arcade/start', rateLimit(20, 60_000, (req) => `arcade:${req.user.id}`), (req, res) => res.json(startArcade(req.user.id, parse({ type: z.string() }, req.body).type)));
   r.post('/arcade/boost', (req, res) => { const b = boostArcade(req.user.id, parse({ id: z.string().max(60) }, req.body).id); res.json({ ...b, me: me(req.user.id) }); });
   r.post('/arcade/finish', (req, res) => { const b = parse({ id: z.string().max(60), moves: z.array(z.array(z.number())).max(600) }, req.body); res.json(finishArcade(req.user.id, b.id, b.moves)); });
-  r.post('/games/spin', (req, res) => res.json(spin(req.user.id, parse({ bet: posInt('a bet') }, req.body).bet)));
+  r.post('/games/spin', (req, res) => res.json(spin(req.user.id)));
 
   r.use('/admin', adminRoutes({ io, rooms, notify }));
   return r;

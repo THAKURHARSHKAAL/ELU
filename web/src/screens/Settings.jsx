@@ -6,7 +6,7 @@ import { api, get, post, session } from '../api.js';
 import { accounts, dropAccount } from '../accounts.js';
 import { signOut } from '../login.js';
 import { useApp } from '../store.jsx';
-import { Amount, Avatar, Empty, Go, Loaded, Page, Sheet, Skeleton, Tabs, UserRow, ago, day, fmt, typedId, useLoad } from '../ui.jsx';
+import { Amount, Avatar, Empty, Go, Loaded, Page, Sheet, Skeleton, UserRow, ago, day, fmt, typedId, useLoad } from '../ui.jsx';
 import { Legal } from '../legal.jsx';
 import { forget, keepStar } from '../recent.js';
 import { getHours, getTheme, setHours, setTheme } from '../theme.js';
@@ -16,7 +16,7 @@ import { mediaUrl, uploadMedia } from '../media.js';
 import { KIND } from './Wallet.jsx';
 import { Toggle } from './Mine.jsx';
 
-export const VERSION = '1.7';
+export const VERSION = '1.8';
 const SWITCH = 'elu-room-switch';
 export const roomSwitch = () => localStorage.getItem(SWITCH) === '1';
 function Licences({ onClose }) {
@@ -80,7 +80,7 @@ export function Settings() {
         <Row icon={Wifi} label="Network check" onClick={() => setSheet('net')} /></div>
       <h2>About ELU</h2><div className="card-list"><Row icon={Info} label="About" extra={<small>{`Version ${VERSION}`}</small>} onClick={() => setSheet('about')} /><Row icon={LifeBuoy} label="Help and feedback" to="/feedback" /><Row icon={Eye} label="Privacy Policy" onClick={() => setSheet('privacy')} /><Row icon={Scale} label="Terms of Service" onClick={() => setSheet('terms')} /><Row icon={FileText} label="Open-source licences" onClick={() => setSheet('notes')} /></div>
       <div className="stack"><Go className="btn ghost" onClick={out}><LogOut size={18} />Log out</Go>
-        <Go className="btn danger" onClick={async () => { if (confirm('Delete your account for good? Your profile, chats, moments, diamonds and beans will be lost.')) { await api('DELETE', '/me'); await out(); } }}><Trash2 size={18} />Delete account</Go></div>
+        <Go className="btn danger" onClick={async () => { if (confirm('Delete your account for good? Your profile, chats, moments and coins will be lost.')) { await api('DELETE', '/me'); await out(); } }}><Trash2 size={18} />Delete account</Go></div>
       {sheet === 'blocked' && <Blocked onClose={close} />}{sheet === 'account' && <Account onClose={close} />}{sheet === 'net' && <Network onClose={close} />}{sheet === 'notes' && <Licences onClose={close} />}
       {sheet === 'switch' && <Switch onClose={close} add={() => { leave(); session.set(null); setMe(null); }} />}{['privacy', 'terms'].includes(sheet) && <Legal page={sheet} onClose={close} />}
       {sheet === 'about' && <Sheet title="About ELU" onClose={close}><div className="about-elu"><img src="/icon-192.png" alt="" width="84" /><b>ELU</b><small>{`Version ${VERSION}`}</small></div><p>Voice rooms, games and friends. For people who are 18 or older.</p><p>Be kind, keep it legal, and don’t share personal details in rooms. Report anyone who breaks this.</p></Sheet>}
@@ -111,14 +111,14 @@ export function Invite() {
     <Loaded load={load}>{(d) => <><dl className="facts"><div><dt>Friends</dt><dd>{fmt(d.total)}</dd></div><div><dt>Coins you got</dt><dd><Amount kind="coins" n={d.coins} /></dd></div></dl>
       {d.by && <><h2>You came with</h2><UserRow user={{ ...d.by, family: null }} /></>}
       <h2>Friends you brought</h2>{d.list.length ? <div className="list">{d.list.map((x) => <UserRow key={x.user.id} user={{ ...x.user, family: null }} sub={ago(x.at)} />)}</div> : <Empty title="No one yet"><p>Send your code to a friend to start.</p></Empty>}
-      <p className="muted">Coins count for your first 50 friends. They are only for games and can’t be sold.</p></>}</Loaded></Page>;
+      <p className="muted">Coins count for your first 50 friends. They can’t be turned into money.</p></>}</Loaded></Page>;
 }
 
 // ---- Wallet history ----
 export function Details() {
-  const [cur, setCur] = useState('diamonds'), [type, setType] = useState('all'), load = useLoad(`/mine/ledger?cur=${cur}&type=${type}`);
-  const more = async () => { const d = load.data, r = await get(`/mine/ledger?cur=${cur}&type=${type}&before=${d.rows.at(-1).id}`); load.setData({ rows: [...d.rows, ...r.rows], more: r.more }); };
-  return <Page title="Wallet details" back><Tabs value={cur} onChange={setCur} items={[['diamonds', 'Diamonds'], ['beans', 'Beans'], ['coins', 'Coins']]} />
+  const [type, setType] = useState('all'), load = useLoad(`/mine/ledger?type=${type}`);
+  const more = async () => { const d = load.data, r = await get(`/mine/ledger?type=${type}&before=${d.rows.at(-1).id}`); load.setData({ rows: [...d.rows, ...r.rows], more: r.more }); };
+  return <Page title="Wallet details" back>
     <div className="chips">{[['all', 'All'], ['recharge', 'Money'], ['gift', 'Gifts'], ['game', 'Games'], ['other', 'Others']].map(([id, l]) => <button key={id} aria-pressed={type === id} onClick={() => setType(id)}>{l}</button>)}</div>
-    <Loaded load={load}>{(d) => d.rows.length ? <><div className="list">{d.rows.map((x) => <div className="row" key={x.id}><span className="row-main"><span><b>{KIND[x.kind] || x.kind}</b><small>{x.note}, {ago(x.at)}</small></span></span><Amount kind={x.currency} n={`${x.delta > 0 ? '+' : '−'}${fmt(Math.abs(x.delta))}`} /></div>)}</div>{d.more && <Go className="btn ghost wide" onClick={more}>Show more</Go>}</> : <Empty title="Nothing here yet"><p>What comes in and goes out shows up here.</p></Empty>}</Loaded></Page>;
+    <Loaded load={load}>{(d) => d.rows.length ? <><div className="list">{d.rows.map((x) => <div className="row" key={x.id}><span className="row-main"><span><b>{KIND[x.kind] || x.kind}</b><small><span>{x.note}</span> · <span>{ago(x.at)}</span></small></span></span><Amount kind={x.currency} n={`${x.delta > 0 ? '+' : '−'}${fmt(Math.abs(x.delta))}`} /></div>)}</div>{d.more && <Go className="btn ghost wide" onClick={more}>Show more</Go>}</> : <Empty title="Nothing here yet"><p>What comes in and goes out shows up here.</p></Empty>}</Loaded></Page>;
 }

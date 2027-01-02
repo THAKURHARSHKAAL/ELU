@@ -3,6 +3,11 @@ import { STORE } from './catalog.js';
 const env = process.env;
 const production = env.NODE_ENV === 'production';
 
+function playKey() {
+  if (!env.PLAY_SERVICE_ACCOUNT) return null;
+  try { const k = JSON.parse(env.PLAY_SERVICE_ACCOUNT); if (k.client_email && k.private_key) return k; } catch { /* said below */ }
+  throw new Error('PLAY_SERVICE_ACCOUNT must be the whole JSON key from Google, on one line');
+}
 export const config = {
   production,
   port: Number(env.PORT || 3000),
@@ -20,6 +25,8 @@ export const config = {
   },
   livekit: { url: env.LIVEKIT_URL || '', key: env.LIVEKIT_API_KEY || '', secret: env.LIVEKIT_API_SECRET || '' },
   razorpay: { keyId: env.RAZORPAY_KEY_ID || '', keySecret: env.RAZORPAY_KEY_SECRET || '', webhookSecret: env.RAZORPAY_WEBHOOK_SECRET || '' },
+  // Google Play's own billing. The service account's JSON key, on one line.
+  play: { package: env.PLAY_PACKAGE || 'com.elu.app', account: playKey() },
   corsOrigins: ['https://localhost', 'capacitor://localhost', ...(env.CORS_ORIGINS || '').split(',').map((s) => s.trim()).filter(Boolean)],
 };
 
@@ -50,22 +57,22 @@ export const ROOM_THEMES = ['ocean', 'dusk', 'forest', 'ember', 'night', 'berry'
 /** How many seats a room can have, with the host's. */
 export const LAYOUTS = [5, 6, 9, 10, 11, 12, 15];
 export const ROOM_NAME = 24, ROOM_RULES = 100;
-/** A room's level, from all the diamonds ever gifted in it: 500 for level 2, 2,000 for level 3, 4,500 for level 4 and so on. */
-export const roomLevel = (diamonds) => Math.min(50, 1 + Math.floor(Math.sqrt(diamonds / 500)));
+/** A room's level, from all the coins ever gifted in it: 500 for level 2, 2,000 for level 3, 4,500 for level 4 and so on. */
+export const roomLevel = (coins) => Math.min(50, 1 + Math.floor(Math.sqrt(coins / 500)));
 /** Room heat. Gifts fade over a day and chat over half an hour; one person's chat counts once every 20 seconds. */
 export const HEAT = { person: 10, chat: 2, giftMs: 864e5, chatMs: 18e5, chatEveryMs: 2e4 };
 
 // ---- Economy. Change prices here; the app reads everything from the server. ----
 export const economy = {
   currency: 'INR',
-  // Prices are in paise: 8900 = ₹89
+  // Coins are the only money in ELU. Prices are in paise: 8900 = ₹89. play = the product's ID in the Play Console, with the same price there.
   packs: [
-    { id: 'p1', diamonds: 100, price: 8900 },
-    { id: 'p2', diamonds: 520, price: 44900 },
-    { id: 'p3', diamonds: 1080, price: 89900, tag: 'Popular' },
-    { id: 'p4', diamonds: 2800, price: 219900 },
-    { id: 'p5', diamonds: 5800, price: 449900 },
-    { id: 'p6', diamonds: 12500, price: 899900, tag: 'Best value' },
+    { id: 'p1', play: 'coins_100', coins: 100, price: 8900 },
+    { id: 'p2', play: 'coins_520', coins: 520, price: 44900 },
+    { id: 'p3', play: 'coins_1080', coins: 1080, price: 89900, tag: 'Popular' },
+    { id: 'p4', play: 'coins_2800', coins: 2800, price: 219900 },
+    { id: 'p5', play: 'coins_5800', coins: 5800, price: 449900 },
+    { id: 'p6', play: 'coins_12500', coins: 12500, price: 899900, tag: 'Best value' },
   ],
   gifts: [
     { id: 'rose', name: 'Rose', icon: '🌹', price: 10 },
@@ -78,30 +85,29 @@ export const economy = {
     { id: 'crown', name: 'Crown', icon: '👑', price: 2000 },
     { id: 'rocket', name: 'Rocket', icon: '🚀', price: 5000 },
   ],
-  // Free gifts, from tasks and boxes. They are never sold and bring no beans.
+  // Free gifts, from tasks and boxes. They are never sold and bring no coins.
   free: [{ id: 'candy', name: 'Candy', icon: '🍬' }, { id: 'balloon', name: 'Balloon', icon: '🎈' }, { id: 'clover', name: 'Lucky clover', icon: '🍀' }],
   // What comes on top of someone's first purchase. Nothing here is left to chance.
   first: { vipDays: 7, items: ['frame-star', 'entry-comet', 'ring-mint'], days: 7, gifts: { candy: 10, balloon: 5 } },
   newcomer: { vipDays: 7, item: 'frame-petal', days: 7 }, // for using a friend's invitation code
   store: STORE,
   maxGiftQty: 999, // the most of one gift in one go
-  // Games run on free coins alone: entry, extras, things to throw and prizes. Diamonds are paid for, so they stay out of games: staking them would make it a money game, which Indian law bans.
-  boosts: { match: { price: 50, max: 3 }, slash: { price: 50, max: 1 } },
-  throws: [{ id: 'clap', icon: '👏', name: 'Clap', price: 0 }, { id: 'rose', icon: '🌹', name: 'Rose', price: 10 }, { id: 'tomato', icon: '🍅', name: 'Tomato', price: 10 }, { id: 'water', icon: '💦', name: 'Splash', price: 20 }, { id: 'confetti', icon: '🎉', name: 'Confetti', price: 20 }],
-  giftShare: 0.5, // beans the receiver earns per diamond spent
-  beansPerDiamond: 2, // exchanging beans back to diamonds
-  paisePerBean: 40, // cash value on withdrawal
-  minWithdrawBeans: 2000,
-  welcomeCoins: 1000,
-  dailyCoins: [600, 300, 300, 350, 350, 400, 500], // Sunday to Saturday
-  inviteCoins: 200, // for the new person and for whoever invited them
-  familyCoins: 500, // to start a family
-  arcadeDaily: 300, // the most coins solo games pay in a day
-  stakes: [0, 50, 200, 1000],
-  // Lucky boxes: one person gives diamonds away and the room shares them. Whoever takes a part never pays anything, so it isn't a game of money.
+  // Coins can be bought, so games never take them as an entry or a bet: that would be an online money game, which Indian law bans.
+  // Every game is free to enter. Extras only buy more play, and never change a prize.
+  boosts: { match: { price: 5, max: 3 }, slash: { price: 5, max: 1 } },
+  throws: [{ id: 'clap', icon: '👏', name: 'Clap', price: 0 }, { id: 'rose', icon: '🌹', name: 'Rose', price: 1 }, { id: 'tomato', icon: '🍅', name: 'Tomato', price: 1 }, { id: 'water', icon: '💦', name: 'Splash', price: 2 }, { id: 'confetti', icon: '🎉', name: 'Confetti', price: 2 }],
+  giftShare: 0.5, // the part of a gift's price the receiver gets, in coins. Coins can't be turned into money
+  welcomeCoins: 100,
+  dailyCoins: [60, 30, 30, 35, 35, 40, 50], // Sunday to Saturday
+  inviteCoins: 20, // for the new person and for whoever invited them
+  familyCoins: 50, // to start a family
+  arcadeDaily: 30, // the most coins solo games pay in a day
+  win: { coins: 10, daily: 50 }, // ELU's own prize for winning against other people, and the most of it in a day
+  spin: { free: 5, unit: 2 }, // free spins a day. More can't be bought. unit = coins for ×1
+  // Lucky boxes: one person gives coins away and the room shares them. Whoever takes a part never pays anything, so it isn't a game of money.
   box: { amounts: [100, 500, 1000, 5000], parts: [3, 5, 10, 20], waits: [0, 180, 300], openMs: 120_000, worldFrom: 1000 },
-  // The room rocket: diamonds gifted in a room in one day. When it flies, everyone there gets the item for a day.
+  // The room rocket: coins gifted in a room in one day. When it flies, everyone there gets the item for a day.
   rocket: [{ at: 2000, item: 'bubble-candy' }, { at: 8000, item: 'frame-petal' }, { at: 20000, item: 'entry-comet' }],
-  // Agencies: ELU pays this on top of what the host earns. 10 = 10% of the host's gift beans. bd = for whoever brought the agency to ELU.
+  // Agencies: ELU pays this on top of what the host earns. 10 = 10% of what the host earns from gifts. bd = for whoever brought the agency to ELU.
   agency: { share: 10, bd: 2, maxHosts: 500 },
 };

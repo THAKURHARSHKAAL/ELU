@@ -16,7 +16,7 @@ export function GiftIcon({ gift, size = 40 }) {
 }
 export const GiftGrid = ({ value, onPick }) => {
   const { config } = useApp();
-  return <div className="gifts">{config.economy.gifts.filter((x) => !x.off).map((x) => <button key={x.id} aria-pressed={onPick ? x.id === value : undefined} onClick={() => onPick?.(x)}><GiftIcon gift={x.id} size={64} /><b>{x.name}</b><Amount kind="diamonds" n={x.price} size={13} /></button>)}</div>;
+  return <div className="gifts">{config.economy.gifts.filter((x) => !x.off).map((x) => <button key={x.id} aria-pressed={onPick ? x.id === value : undefined} onClick={() => onPick?.(x)}><GiftIcon gift={x.id} size={64} /><b>{x.name}</b><Amount kind="coins" n={x.price} size={13} /></button>)}</div>;
 };
 
 let last = { gift: null, qty: 1 }; // what they sent last, ready for next time
@@ -27,7 +27,7 @@ export function GiftSheet({ to, onClose, onSent }) {
   const others = people.filter((m) => m.id !== me.id), onSeats = others.filter((m) => seated.includes(m.id)).map((m) => m.id);
   const [picked, setPicked] = useState(() => (to ? [to] : others[0] ? [others[0].id] : [me.id])), [paid, setPaid] = useState(() => gifts.find((x) => x.id === last.gift) || gifts[0]), [freePick, setFree] = useState(null), [qty, setQty] = useState(String(last.qty)), [chosen, setChosen] = useState(!!to);
   // Free gifts go to other people only.
-  const g = bag ? mine.find((x) => x.id === freePick) || mine[0] : paid, ids = picked.filter((x) => here.includes(x) && (!bag || x !== me.id)), n = Number(qty) || 0, cost = bag ? 0 : g.price * n * ids.length, short = cost > me.diamonds, few = bag && g && n * ids.length > me.bag[g.id];
+  const g = bag ? mine.find((x) => x.id === freePick) || mine[0] : paid, ids = picked.filter((x) => here.includes(x) && (!bag || x !== me.id)), n = Number(qty) || 0, cost = bag ? 0 : g.price * n * ids.length, short = cost > me.coins, few = bag && g && n * ids.length > me.bag[g.id];
   const same = (list) => list.length > 0 && list.length === ids.length && list.every((x) => ids.includes(x));
   // Someone is picked to begin with. The first tap replaces them, so nobody pays for two by accident.
   const pick = (list) => { setPicked(list); setChosen(true); }, toggle = (id) => pick(!chosen ? [id] : ids.includes(id) ? ids.filter((x) => x !== id) : [...ids, id]), step = (d) => setQty(String(Math.min(max, Math.max(1, n + d))));
@@ -51,10 +51,10 @@ export function GiftSheet({ to, onClose, onSent }) {
         <input inputMode="numeric" aria-label="Quantity" value={qty} onFocus={(e) => e.target.select()} onChange={(e) => setQty(e.target.value.replace(/\D/g, '').slice(0, 3))} onBlur={() => { if (!n) setQty('1'); }} />
         <button className="icon" aria-label="More" onClick={() => step(1)}><Plus /></button></div>
       <div className="chips center">{[1, 5, 10, 99, 520].map((x) => <button key={x} aria-pressed={x === n} onClick={() => setQty(String(x))}>×{x}</button>)}</div>
-      {bag && <p className="muted center">Free gifts show in the room, but bring no beans or levels.</p>}
+      {bag && <p className="muted center">Free gifts show in the room, but bring no coins or levels.</p>}
       {ids.length === 1 && ids[0] === me.id && <p className="muted center">A gift to yourself shows in the room, but doesn’t count for rankings or PK.</p>}
-      <div className="split">{bag ? <span>{g && <>In your bag: {fmt(me.bag[g.id])}</>}</span> : <span>You have <Amount kind="diamonds" n={me.diamonds} /></span>}
-        {bag ? <Go disabled={!ids.length || !n || !g || few} onClick={send}>{few ? 'Not that many' : 'Send for free'}</Go> : short ? <Link className="btn" to="/wallet">Get diamonds</Link> : <Go disabled={!ids.length || !n} onClick={send}>Send for {fmt(cost)}</Go>}</div>
+      <div className="split">{bag ? <span>{g && <>In your bag: {fmt(me.bag[g.id])}</>}</span> : <span>You have <Amount kind="coins" n={me.coins} /></span>}
+        {bag ? <Go disabled={!ids.length || !n || !g || few} onClick={send}>{few ? 'Not that many' : 'Send for free'}</Go> : short ? <Link className="btn" to="/wallet">Get coins</Link> : <Go disabled={!ids.length || !n} onClick={send}>Send for {fmt(cost)}</Go>}</div>
     </Sheet>
   );
 }
@@ -62,9 +62,9 @@ export function GiftSheet({ to, onClose, onSent }) {
 const WAIT = 5000;
 /** After a gift: keep tapping to send the same thing again. Quick taps go out together. */
 export function Combo({ combo, onEnd }) {
-  const { me, emit, say } = useApp(), [total, setTotal] = useState(combo.total), [beat, setBeat] = useState(0), waiting = useRef(0), flush = useRef(0), end = useRef(0), over = useRef(onEnd), money = useRef(me.diamonds), sending = useRef(false);
+  const { me, emit, say } = useApp(), [total, setTotal] = useState(combo.total), [beat, setBeat] = useState(0), waiting = useRef(0), flush = useRef(0), end = useRef(0), over = useRef(onEnd), money = useRef(me.coins), sending = useRef(false);
   over.current = onEnd;
-  if (!waiting.current && !sending.current) money.current = me.diamonds;
+  if (!waiting.current && !sending.current) money.current = me.coins;
   const price = combo.gift.price * combo.qty * combo.toIds.length;
   const rest = () => { clearTimeout(end.current); end.current = setTimeout(() => over.current(), WAIT); };
   const go = async () => {
@@ -80,7 +80,7 @@ export function Combo({ combo, onEnd }) {
   // Taps that haven't left the phone yet still go out when this disappears.
   useEffect(() => { rest(); return () => { clearTimeout(end.current); clearTimeout(flush.current); if (waiting.current) go(); }; }, []); // eslint-disable-line
   const tap = () => {
-    if (price > money.current) { say('Not enough diamonds', 'error'); return; }
+    if (price > money.current) { say('Not enough coins', 'error'); return; }
     if (waiting.current + combo.qty > 999) go();
     if (waiting.current + combo.qty > 999) return;
     money.current -= price; waiting.current += combo.qty; setTotal((t) => t + combo.qty); setBeat((b) => b + 1); play('combo', Math.min(6, beat)); navigator.vibrate?.(12); rest();
@@ -88,7 +88,7 @@ export function Combo({ combo, onEnd }) {
   };
   return <div className="combo"><b key={beat} className="combo-n">×{fmt(total)}</b>
     <button data-sfx="none" onClick={tap} aria-label={`Send ${combo.gift.name} again`}><svg key={beat} viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="46" /></svg><GiftIcon gift={combo.gift.id} size={54} /><small>Tap again</small></button>
-    <small className="combo-cost"><Amount kind="diamonds" n={price} size={12} /></small></div>;
+    <small className="combo-cost"><Amount kind="coins" n={price} size={12} /></small></div>;
 }
 
 const GRAND = 500;

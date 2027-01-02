@@ -17,7 +17,7 @@ export const age = (birthdate, now = new Date()) => {
 };
 export const row = (u) => ({
   ...publicUser(u), oldId: u.elu_id, banned: !!u.banned, verifyBlocked: !!u.verify_blocked, onboarded: !!u.onboarded,
-  diamonds: u.diamonds, beans: u.beans, coins: u.coins, stock: u.stock, createdAt: u.created_at,
+  coins: u.coins, stock: u.stock, createdAt: u.created_at,
 });
 
 const FILTERS = {

@@ -1,4 +1,4 @@
-// The leaderboards: rooms, gifters, receivers, diamonds bought, lucky boxes and games.
+// The leaderboards: rooms, gifters, receivers, coins bought, lucky boxes and games.
 import { RoomIcon } from '../roomicon.jsx';
 import { useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
@@ -11,8 +11,8 @@ import { flag } from '../countries.js';
 import { CAT } from './CreateRoom.jsx';
 
 const BOARDS = [
-  ['room', 'Room', 'Room leaderboard', 'Gifts received in the room', 'diamonds'], ['send', 'Send', 'Gifters leaderboard', 'Gifts you send to others', 'diamonds'], ['receive', 'Receive', 'Receivers leaderboard', 'Gifts you get from others', 'diamonds'],
-  ['recharge', 'Recharge', 'Recharge leaderboard', 'Diamonds you buy', 'diamonds'], ['lucky', 'Lucky boxes', 'Lucky box leaderboard', 'Diamonds you give away in lucky boxes', 'diamonds'], ['games', 'Games', 'Games leaderboard', 'Coins you win in games with others', 'coins'],
+  ['room', 'Room', 'Room leaderboard', 'Gifts received in the room', 'coins'], ['send', 'Send', 'Gifters leaderboard', 'Gifts you send to others', 'coins'], ['receive', 'Receive', 'Receivers leaderboard', 'Gifts you get from others', 'coins'],
+  ['recharge', 'Recharge', 'Recharge leaderboard', 'Coins you buy', 'coins'], ['lucky', 'Lucky boxes', 'Lucky box leaderboard', 'Coins you give away in lucky boxes', 'coins'], ['games', 'Games', 'Games leaderboard', 'Games you win against others', 'wins'],
 ];
 const PERIODS = [['day', 'Daily'], ['week', 'Weekly'], ['month', 'Monthly']];
 const at = (place) => <b className={`rank r${place}`}>{place}</b>;
@@ -43,7 +43,7 @@ export function Leaderboard() {
           : <Link className="row" to={`/u/${x.user.id}`}><span className="row-main"><Avatar user={x.user} /><span className="whose"><Name user={{ ...x.user, family: null }} /><small><Flag c={x.user.country} />{x.user.profession && ` ${x.user.profession}`}</small></span></span><Hidden /></Link>}</li>)}</ol>}
         {!list.length && <p className="muted center">Nobody is here yet. You could be the first.</p>}
       </>}</Loaded>
-      {load.data && <div className="own-place"><b className="rank">{mine?.rank ?? '–'}</b><Avatar user={me} size={42} /><span><b translate="no">{me.name}</b><small>{mine ? 'Only you see your number' : kind === 'room' ? 'Your room isn’t on the list yet' : 'You aren’t on the list yet'}</small></span>{mine && <Amount kind={cur} n={mine.score} />}</div>}
+      {load.data && <div className="own-place"><b className="rank">{mine?.rank ?? '–'}</b><Avatar user={me} size={42} /><span><b translate="no">{me.name}</b><small>{mine ? 'Only you see your number' : kind === 'room' ? 'Your room isn’t on the list yet' : 'You aren’t on the list yet'}</small></span>{mine && (cur === 'wins' ? <b className="score">{mine.score}</b> : <Amount kind={cur} n={mine.score} />)}</div>}
       {rules && <Sheet title="Rules" onClose={() => setRules(false)}><dl className="rule-dl">{BOARDS.map(([id, l, , what]) => <div key={id}><dt>{l}</dt><dd>{what}</dd></div>)}</dl>
         <p className="muted">Each day, week and month starts at midnight in India, and weeks start on Monday. Nobody sees anyone else’s numbers. Locked rooms, gifts to yourself and free gifts don’t count. People who hide their SVIP level aren’t on the recharge list.</p></Sheet>}
     </main>

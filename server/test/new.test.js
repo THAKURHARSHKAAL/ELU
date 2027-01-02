@@ -1,4 +1,4 @@
-// Room admins, gifts to many, photos and videos in Moments, things added in the admin panel, and diamonds in games.
+// Room admins, gifts to many, photos and videos in Moments, things added in the admin panel, and coins in games.
 import test, { after } from 'node:test';
 import assert from 'node:assert/strict';
 import { io } from 'socket.io-client';
@@ -6,6 +6,7 @@ import { setTimeout as sleep } from 'node:timers/promises';
 
 process.env.DB_PATH = ':memory:'; process.env.PORT = '3196'; process.env.NODE_ENV = 'test';
 await import('../src/index.js');
+(await import('../src/config.js')).economy.welcomeCoins = 0; // so the sums below are easy to read
 const { all, one, run } = await import('../src/db.js');
 const { move } = await import('../src/wallet.js');
 const slash = await import('../src/games/slash.js'), match = await import('../src/games/match.js');
@@ -17,7 +18,7 @@ async function person(name) {
   const { body: { token } } = await call('', 'POST', '/auth/dev', { name }), { body: me } = await call(token, 'PUT', '/me', { name, avatar: 'c:meera', birthdate: '1995-01-01' });
   const s = io('http://localhost:3196', { auth: { token }, transports: ['websocket'] }); await new Promise((ok, no) => { s.on('connect', ok); s.on('connect_error', no); });
   const seen = {}, msgs = []; s.onAny((e, d) => { seen[e] = d; if (e === 'room:message') msgs.push(d); });
-  return { id: me.id, token, seen, msgs, get: (p) => call(token, 'GET', p), post: (p, b) => call(token, 'POST', p, b || {}), del: (p) => call(token, 'DELETE', p), emit: (e, d = {}) => new Promise((ok) => s.emit(e, d, ok)), bal: () => one('SELECT diamonds, beans, coins FROM users WHERE id = ?', me.id) };
+  return { id: me.id, token, seen, msgs, get: (p) => call(token, 'GET', p), post: (p, b) => call(token, 'POST', p, b || {}), del: (p) => call(token, 'DELETE', p), emit: (e, d = {}) => new Promise((ok) => s.emit(e, d, ok)), bal: () => one('SELECT coins FROM users WHERE id = ?', me.id) };
 }
 const [ana, ben, cy, dee, admin] = await Promise.all(['Ana', 'Ben', 'Cy', 'Dee', 'admin'].map(person));
 const { body: { id: roomId } } = await ana.post('/rooms', { title: 'Team' });
@@ -43,15 +44,15 @@ test('room admins: made by the host only, with powers over guests but not over t
 });
 
 test('gifts: any quantity, several people at once, yourself, and all or nothing', async () => {
-  move(ana.id, 'diamonds', 1000, 'admin');
+  move(ana.id, 'coins', 1000, 'admin');
   const gift = (toIds, qty, giftId = 'rose') => ana.emit('room:gift', { toIds, giftId, qty });
   for (const q of [0, -1, 1.5, 1000, '3', null]) assert.match((await gift([ben.id], q)).error, /quantity/);
   assert.match((await gift([], 1)).error, /who gets/); assert.match((await gift([ben.id, admin.id], 1)).error, /left the room/);
   assert.equal((await gift([ben.id, cy.id], 7)).data.total, 7);
-  assert.deepEqual([ana.bal().diamonds, ben.bal().beans, cy.bal().beans], [860, 35, 35]);
+  assert.deepEqual([ana.bal().coins, ben.bal().coins, cy.bal().coins], [860, 35, 35]);
   // More than she can pay for everyone: nobody gets anything.
   assert.match((await gift([ben.id, cy.id, dee.id], 40)).error, /Not enough/);
-  assert.deepEqual([ana.bal().diamonds, ben.bal().beans], [860, 35]);
+  assert.deepEqual([ana.bal().coins, ben.bal().coins], [860, 35]);
   // The same thing again grows one line in the chat.
   assert.equal((await gift([ben.id, cy.id], 3)).data.total, 10);
   await sleep(30);
@@ -59,7 +60,7 @@ test('gifts: any quantity, several people at once, yourself, and all or nothing'
   assert.deepEqual([a.id === b.id, b.gift.qty, b.gift.add, b.others], [true, 10, 3, 1]);
   const before = one('SELECT gift_sent AS n FROM users WHERE id = ?', ana.id).n, board = (await ana.get('/top/send/day')).body.mine.score;
   assert.ok((await gift([ana.id], 10)).ok);
-  assert.deepEqual([ana.bal().diamonds, ana.bal().beans], [700, 50]);
+  assert.deepEqual([ana.bal().coins], [750]);
   assert.deepEqual([one('SELECT gift_sent AS n FROM users WHERE id = ?', ana.id).n, (await ana.get('/top/send/day')).body.mine.score, all('SELECT 1 FROM gifts WHERE from_id = to_id').length], [before, board, 0], 'gifts to yourself don’t count');
 });
 
@@ -120,26 +121,26 @@ test('games run on coins alone, and extras never pay more coins', async () => {
   const start = async (type) => (await ana.post('/arcade/start', { type })).body, boost = (id) => ana.post('/arcade/boost', { id });
   const g = await start('match'), d = ana.bal();
   for (let i = 0; i < 3; i++) assert.equal((await boost(g.id)).body.boosts, i + 1);
-  assert.match((await boost(g.id)).body.error, /all the extras/); assert.deepEqual([ana.bal().diamonds, ana.bal().coins], [d.diamonds, d.coins - 150]);
+  assert.match((await boost(g.id)).body.error, /all the extras/); assert.equal(ana.bal().coins, d.coins - 15);
   assert.match((await ben.post('/arcade/boost', { id: g.id })).body.error, /over/);
   const b = newBoard(g.seed), moves = []; b.left += 3 * MORE; let free = 0;
   while (b.left) { if (moves.length === MOVES) free = b.score; const m = hint(b.cells); swap(b, ...m); moves.push(m); }
   assert.equal(moves.length, MOVES + 15); assert.equal(match.tally(g.seed, moves), null, 'not without the extras');
   run('UPDATE arcade SET created_at = created_at - 60000 WHERE id = ?', g.id);
   const coins = ana.bal().coins, r = (await ana.post('/arcade/finish', { id: g.id, moves })).body;
-  assert.deepEqual([r.score, r.coins], [b.score, Math.min(60, Math.floor(free / 40))]); assert.equal(ana.bal().coins, coins + r.coins);
+  assert.deepEqual([r.score, r.coins], [b.score, Math.min(6, Math.floor(free / 400))]); assert.equal(ana.bal().coins, coins + r.coins);
   // Slash: with one more heart, the fourth cloud ends the run. The free score stops at the third.
   const list = slash.flights(7), clouds = list.filter((f) => f.kind === 'cloud'), fruit = list.find((f) => f.kind !== 'cloud' && f.t0 > clouds[2].t0);
   const cuts = [...clouds.slice(0, 3), fruit].map((f, i) => [f.i, f.t0 + 1, i]);
   assert.equal(slash.tally(7, cuts), null); const t = slash.tally(7, cuts, 1); assert.deepEqual([t.hearts, t.free, t.score > 0], [1, 0, true]);
   // Things thrown for fun in a table game.
-  const id = (await ana.emit('game:create', { type: 'ludo', stake: 0, size: 2, practice: true })).data, had = ana.bal();
+  const id = (await ana.emit('game:create', { type: 'ludo', size: 2, practice: true })).data, had = ana.bal();
   assert.ok((await ana.emit('game:toss', { id, to: -1, what: 'tomato' })).ok); await sleep(30);
-  assert.equal(ana.seen['game:toss'].icon, '🍅'); assert.deepEqual([ana.bal().diamonds, ana.bal().coins], [had.diamonds, had.coins - 10]);
+  assert.equal(ana.seen['game:toss'].icon, '🍅'); assert.equal(ana.bal().coins, had.coins - 1);
   assert.match((await ana.emit('game:toss', { id, to: ana.id, what: 'rose' })).error, /Pick a player/); assert.match((await ben.emit('game:toss', { id, to: -1, what: 'rose' })).error, /over/);
   await ana.emit('game:leave', { id });
 });
 
 test('every balance equals the sum of its ledger', () => {
-  for (const c of ['diamonds', 'beans', 'coins']) for (const u of all(`SELECT id, ${c} AS bal FROM users`)) assert.equal(one('SELECT COALESCE(SUM(delta), 0) AS n FROM ledger WHERE user_id = ? AND currency = ?', u.id, c).n, u.bal);
+  for (const c of ['coins']) for (const u of all(`SELECT id, ${c} AS bal FROM users`)) assert.equal(one('SELECT COALESCE(SUM(delta), 0) AS n FROM ledger WHERE user_id = ? AND currency = ?', u.id, c).n, u.bal);
 });

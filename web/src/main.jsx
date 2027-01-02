@@ -17,6 +17,7 @@ import { Login, Setup } from './screens/Login.jsx';
 import { Home } from './screens/Home.jsx';
 import { RoomScreen } from './screens/Room.jsx';
 import { Games, Spin } from './screens/Games.jsx';
+import { watchPlay } from './play.js';
 import { Play } from './games/Play.jsx';
 import { Moments } from './screens/Moments.jsx';
 import { Chats, Chat, Alerts } from './screens/Chats.jsx';
@@ -74,7 +75,7 @@ function MicSheet() {
 function BoxOffer() {
   const { offer, setOffer } = useApp(), nav = useNavigate();
   if (!offer) return null;
-  return <div className="box-offer" role="status"><BoxArt /><span><b>{`${offer.name} put ${offer.total} diamonds in a lucky box`}</b><small translate="no">{offer.title}</small></span><button className="btn small" onClick={() => { setOffer(null); nav(`/room/${offer.roomId}`); }}>Go</button><button className="icon" aria-label="Close" onClick={() => setOffer(null)}>✕</button></div>;
+  return <div className="box-offer" role="status"><BoxArt /><span><b>{`${offer.name} put ${offer.total} coins in a lucky box`}</b><small translate="no">{offer.title}</small></span><button className="btn small" onClick={() => { setOffer(null); nav(`/room/${offer.roomId}`); }}>Go</button><button className="icon" aria-label="Close" onClick={() => setOffer(null)}>✕</button></div>;
 }
 // Popovers sit above open sheets.
 const showOnTop = (el) => { el?.showPopover?.(); };
@@ -104,6 +105,8 @@ function Shell() {
     const t = setInterval(() => { if (!document.hidden && new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' }) !== me.today) refreshMe().catch(() => {}); }, 20_000);
     return () => clearInterval(t);
   }, [me?.today, refreshMe]);
+  const buyer = me?.onboarded && me.id;
+  useEffect(() => buyer ? watchPlay(() => refreshMe().catch(() => {})) : undefined, [buyer, refreshMe]);
   let body;
   if (PAPERS[pathname]) return <Fragment key={lang}><Paper page={PAPERS[pathname]} contact={config?.contact} /></Fragment>;
   if (fatal) body = <main className="page"><Empty title="Can’t reach ELU"><p>{fatal}</p><button className="btn" onClick={boot}>Try again</button></Empty></main>;

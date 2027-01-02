@@ -40,7 +40,7 @@ You need a server (2 GB is enough to start) and a domain. Point `example.com` an
 3. **Admin.** Put your Google email in `ADMIN_EMAILS` and log in.
 4. **Backups.** The server makes a copy every day in `/data/backups` and keeps the last 7. Copy that folder to another place too: it holds everyone's balance.
 
-Gifts, packs and cash-out rates are in `server/src/config.js`. Store items, VIP levels and the ELU Pass are in `server/src/catalog.js`. Money is in paise: `8900` is ₹89.
+Gifts and packs are in `server/src/config.js`. Store items, VIP levels and the ELU Pass are in `server/src/catalog.js`. Money is in paise: `8900` is ₹89.
 
 ### Go live on AWS
 
@@ -58,14 +58,23 @@ Every night the database copy goes to the bucket too, and stays 30 days. Deletin
 
 | | How you get it | What it does | Turns into |
 | --- | --- | --- | --- |
-| Diamonds | Bought by card or from a seller | Gifts, VIP, store items, Pass Plus | Beans for the person you gift |
-| Free gifts | Tasks, treasure boxes, first purchase | Sent in rooms from the bag | Nothing: no beans, no levels |
-| Beans | Received gifts (half the diamond price) | Cash out or swap to diamonds | Money, after an admin pays it |
-| Coins | Free: daily, tasks, solo games, the ELU Pass | Everything in games: entry, extras, things to throw, Fruit Spin | Nothing, ever |
+| Coins | Bought, or free: daily, tasks, games, invitations. Half of a gift's price goes to the person who gets it | Gifts, VIP, store items, Pass Plus, lucky boxes, extras in games | Nothing outside ELU |
+| Free gifts | Tasks, treasure boxes, first purchase | Sent in rooms from the bag | Nothing: no coins, no levels |
 
-Coins stay separate on purpose. If bought tokens could be staked in games and winnings cashed out, that is gambling and is illegal or licensed in many countries. Don't connect them without a lawyer.
+Coins are the only currency, and they never turn back into money. So games must never take coins as an entry or a bet, and nothing with a random prize may be sold: people pay for coins, and India bans online money games. Entry is free, ELU pays small fixed prizes with a limit per day (`win`, `spin` and `arcadeDaily` in `server/src/config.js`), and extras never change a prize.
 
-**Sellers:** Admin panel > People > a person > Make seller, then add Seller stock. The seller collects payment outside the app and sends diamonds by ELU ID. Payouts are also paid by hand: Admin panel > Payouts shows the details, and Mark as paid closes the request.
+An older database is changed by itself on the first start: a diamond becomes 1 coin, 2 beans become 1, and 10 old play coins become 1. Cash-outs that were waiting go back as coins. Make a copy of the database first, and settle open cash-outs before you update.
+
+**On the website** people pay with Razorpay. **In the Play Store app** they pay with Google Play. Both are checked by the server, each payment adds coins once, and a refund takes them back.
+
+**Sellers:** Admin panel > People > a person > Make seller, then add Seller stock. The seller collects payment outside the app and sends coins by ELU ID. The Play Store app doesn't show sellers.
+
+### Google Play payments
+
+1. In the Play Console, under one-time products, make one for every pack in `server/src/config.js`: `coins_100`, `coins_520`, `coins_1080`, `coins_2800`, `coins_5800`, `coins_12500`, with the same rupee prices.
+2. In Google Cloud turn on the Google Play Android Developer API, make a service account and a JSON key for it. In the Play Console under Users and permissions invite its email, with permission to view financial data and to manage orders.
+3. Put the JSON key on one line in `PLAY_SERVICE_ACCOUNT`.
+4. Add yourself as a license tester and buy from a test track before you publish: test cards cost nothing.
 
 ## Android app
 
@@ -80,7 +89,7 @@ npx cap sync android
 cd android && ./gradlew assembleDebug
 ```
 
-For Google Play add `VITE_PLAY_BUILD=1` to the build line. It hides card payments and sellers, because Play requires Google Play Billing for digital goods. Play Billing itself is not built yet.
+For Google Play add `VITE_PLAY_BUILD=1` to the build line. Coins are then sold through Google Play only, as Play requires for digital goods, and sellers are hidden.
 
 The Play Store wants a signed bundle. Make a key once with `keytool -genkeypair -keystore elu.jks -alias elu -keyalg RSA -keysize 2048 -validity 10000`, and keep the file and its password safe, outside this folder. Put `ELU_KEY_FILE` (full path) and `ELU_KEY_PASSWORD` in `~/.gradle/gradle.properties`, then run `./gradlew bundleRelease`. The file is `app/build/outputs/bundle/release/app-release.aab`.
 
@@ -99,13 +108,13 @@ Run `npx cap sync android` afterwards to go back to the normal app. For voice on
 
 ## Admin panel
 
-At `/panel`, only for accounts with the admin role; the server checks this on every request. People (search by name or ELU ID, VIP days, verified badge, pass, inventory, balances, suspend), Inventory (prices, on sale or not, and Add new for gifts, frames, entries, chat bubbles and room themes), Rooms, Posts, Reports, Feedback (read and answer) and Payouts. Everything admins do is logged.
+At `/panel`, only for accounts with the admin role; the server checks this on every request. People (search by name or ELU ID, VIP days, verified badge, pass, inventory, balances, suspend), Inventory (prices, on sale or not, and Add new for gifts, frames, entries, chat bubbles and room themes), Rooms, Posts, Reports, Agencies and Feedback (read and answer). Everything admins do is logged.
 
 It is in the app for testing. To leave it out of the app, build with `VITE_PANEL=0`; the server can keep serving it on the website. In the on-phone demo everyone is an admin of their own demo.
 
 ## Rankings and CP
 
-`/top` has six leaderboards (room, send, receive, recharge, lucky boxes, games), each by day, week and month. Periods follow India time and weeks start on Monday (`server/src/periods.js`, `server/src/top.js`). People see places, never other people's numbers, and only their own. Locked rooms, gifts to yourself and free gifts don't count, and people who hide their SVIP level aren't on the recharge list. The games board counts coins won, never money or diamonds.
+`/top` has six leaderboards (room, send, receive, recharge, lucky boxes, games), each by day, week and month. Periods follow India time and weeks start on Monday (`server/src/periods.js`, `server/src/top.js`). People see places, never other people's numbers, and only their own. Locked rooms, gifts to yourself and free gifts don't count, and people who hide their SVIP level aren't on the recharge list. The games board counts games won, never coins spent.
 
 `/cp` has the love journey (five steps), the couple ranking and the weekly rewards. The top three couples get fixed rewards when the week ends; the server closes the week by itself. Steps and rewards are in `CP` in `server/src/catalog.js`.
 
@@ -113,19 +122,19 @@ It is in the app for testing. To leave it out of the app, build with `VITE_PANEL
 
 The host taps someone and picks Make room admin (up to 10). Room admins can mute, take people off seats, remove guests, start PK and play music. Only the host can act on an admin.
 
-A gift can go to one person, several, everyone on seats, everyone in the room, or yourself, 1 to 999 at a time. After sending, tapping the round button sends it again. A gift to yourself pays beans like any other, but doesn't count for rankings, levels or PK.
+A gift can go to one person, several, everyone on seats, everyone in the room, or yourself, 1 to 999 at a time. After sending, tapping the round button sends it again. A gift to yourself gives half back like any other, but doesn't count for rankings, levels or PK.
 
 The room menu has the rest: lucky boxes, PK, the video hall, the Super Player wheel, music, sound effects, seats (5 to 15), seat styles, wallpapers, asking for a seat, the block list and more. The code is in `server/src/roomfun.js` and `web/src/room/`.
 
-- **Lucky box**: the sender gives diamonds, the first people to open it share them, and openers never pay. What is left after two minutes goes back.
+- **Lucky box**: the sender gives coins, the first people to open it share them, and openers never pay. What is left after two minutes goes back.
 - **Super Player** is free and the prize is a crown for ten minutes.
-- **Room rocket**: gifts of 2,000, 8,000 and 20,000 diamonds a day launch it, and everyone in the room gets an item for a day.
+- **Room rocket**: gifts of 2,000, 8,000 and 20,000 coins a day launch it, and everyone in the room gets an item for a day.
 - **Video hall** plays YouTube through YouTube's own player, in step for everyone. Nothing is downloaded or copied.
 
 ## Me: levels, SVIP, badges, bag, tasks
 
-- **Levels** (`server/src/ranks.js`): Wealth grows with diamonds gifted to others, Charm with diamonds received. Every ten levels bring something to wear, at 60, 70 and 80 a rare one.
-- **SVIP 1 to 6**: from all diamonds someone ever bought, so it doesn't run out; a refund lowers it. People can hide it.
+- **Levels** (`server/src/ranks.js`): Wealth grows with coins gifted to others, Charm with coins received. Every ten levels bring something to wear, at 60, 70 and 80 a rare one.
+- **SVIP 1 to 6**: from all coins someone ever bought, so it doesn't run out; a refund lowers it. People can hide it.
 - **VIP 1 to 5**: bought for a number of days.
 - **Special IDs**: short numbers in the store. They replace the 8-digit ID while they last.
 - **Badges** (`medals.js`, `badges.js`) come by themselves. **Tasks** (`tasks.js`) pay coins, free gifts and treasure boxes; the lucky star is for the first 30 people a day.
@@ -137,9 +146,9 @@ Treasure boxes come only from free tasks. Don't sell them: a paid box with a ran
 
 People ask to open an agency under Me, and an admin approves it in the panel (Agencies). ELU pays the owner 10% on top of what the hosts earn from gifts, and 2% to the person who brought the agency (BD). Both rates are in `server/src/config.js`. Hosts keep everything they earn.
 
-## Diamonds in games
+## Coins in games
 
-Games run on free coins alone, extras included, and coins are only paid for the part of a run played without extras. Diamonds stay out of games. Keep it that way: India bans online money games, so nothing people pay for may be staked or won.
+Every game is free to enter. Winning against other people pays 10 coins, up to 50 a day; practice pays nothing. Solo games pay up to 30 a day, only for the part of a run played without extras. Fruit Spin has five free spins a day. Keep it that way: nothing people pay for may be staked or won.
 
 Daily tasks, the lucky stars, the game of the day and the daily coins change by themselves at midnight in India. The lists are in `server/src/tasks.js`, and the daily coins in `server/src/config.js`.
 
