@@ -67,8 +67,8 @@ export function createRoutes({ io, rooms, games }) {
     res.end(mediaPart(m.id, from, to - from + 1));
   });
   const loginLimit = rateLimit(20, 60_000, (req) => req.ip);
-  r.post('/auth/firebase', loginLimit, async (req, res) => res.json(await loginWithFirebase(parse({ idToken: z.string().max(5000) }, req.body).idToken)));
-  r.post('/auth/dev', loginLimit, async (req, res) => res.json(await loginDev(parse({ name: text(24, 'Name') }, req.body).name)));
+  r.post('/auth/firebase', loginLimit, async (req, res) => { const b = parse({ idToken: z.string().max(5000), admin: z.boolean().optional() }, req.body); res.json(await loginWithFirebase(b.idToken, b.admin)); });
+  r.post('/auth/dev', loginLimit, async (req, res) => { const b = parse({ name: text(24, 'Name'), admin: z.boolean().optional() }, req.body); res.json(await loginDev(b.name, b.admin)); });
 
   r.use(async (req, res, next) => { req.user = await userFromToken((req.headers.authorization || '').replace(/^Bearer /, '')); next(); });
   r.use(rateLimit(300, 60_000, (req) => req.user.id));
@@ -85,7 +85,7 @@ export function createRoutes({ io, rooms, games }) {
     };
   };
   r.post('/photos', rateLimit(15, 600_000, (req) => `photo:${req.user.id}`), (req, res) => res.json({ id: addPhoto(req.user.id, req.body?.data) }));
-  r.post('/media', rateLimit(20, 600_000, (req) => `media:${req.user.id}`), (req, res) => { if (!req.user.onboarded) throw new AppError('Finish your profile first', 403); res.json(addMedia(req.user.id, req.body?.data)); });
+  r.post('/media', rateLimit(20, 600_000, (req) => `media:${req.user.id}`), (req, res) => { if (!req.user.onboarded && req.user.role !== 'admin') throw new AppError('Finish your profile first', 403); res.json(addMedia(req.user.id, req.body?.data)); });
   r.get('/me', (req, res) => res.json(me(req.user.id)));
   r.put('/me', (req, res) => {
     const b = parse({ name: text(24, 'Name'), avatar: text(40, 'Avatar'), bio: z.string().trim().max(160).default(''), country: z.string().trim().max(40).default(''), birthdate: z.iso.date('Enter your date of birth').optional(),
@@ -139,7 +139,8 @@ export function createRoutes({ io, rooms, games }) {
   });
 
   // Everything below needs a finished, age-checked profile.
-  r.use((req, res, next) => { if (!req.user.onboarded) throw new AppError('Finish your profile first', 403); next(); });
+  // Admins work in the panel without making a profile. The panel's own check is in admin.js.
+  r.use((req, res, next) => { if (!req.user.onboarded && !(req.user.role === 'admin' && req.path.startsWith('/admin/'))) throw new AppError('Finish your profile first', 403); next(); });
   r.post('/me/daily', (req, res) => { const coins = wallet.claimDaily(req.user.id); progress(req.user.id, 'daily'); res.json({ coins }); });
 
   /** Numbers for people with a professional account. */

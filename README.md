@@ -18,7 +18,7 @@ npm install
 npm run dev
 ```
 
-Open http://localhost:3000 and type any name. Type `admin` to get the admin panel (Me > Admin panel, or /panel). Buying is free in this test mode.
+Open http://localhost:3000 and type any name. Tap Admin login at the bottom (or open /panel) for the admin side; the test admin is filled in. Buying is free in this test mode.
 Open a second private window to be a second person.
 
 For voice, download the LiveKit server for your computer from https://github.com/livekit/livekit/releases, set `LIVEKIT_BIN` to the program (or put it in `~/dev/tools/livekit/`), then:
@@ -37,7 +37,7 @@ You need a server (2 GB is enough to start) and a domain. Point `example.com` an
 
 1. **Login.** In the Firebase console open Authentication and turn on Google, Facebook, Phone, Email/Password and Twitter (X). Add your domain to Authorized domains. Facebook needs an app from developers.facebook.com, X needs one from developer.x.com. SMS needs the paid Blaze plan; restrict SMS to the countries you serve, or strangers can run up your bill.
 2. **Payments.** Create a Razorpay account and finish KYC. Start with the test keys. Add a webhook to `https://example.com/api/pay/razorpay-webhook` for `payment.captured`, `refund.processed` and `payment.dispute.created`, with the same secret as `RAZORPAY_WEBHOOK_SECRET`. Razorpay reviews your website before going live. Give it `/terms`, `/privacy`, `/refunds` and `/contact`; they are first drafts in `web/src/legal.jsx`, so have a lawyer read them. The contact page shows `CONTACT_EMAIL`, `COMPANY_NAME` and `COMPANY_ADDRESS`. Google Play also asks for `/delete-account`.
-3. **Admin.** Put your Google email in `ADMIN_EMAILS` and log in.
+3. **Admin.** Put your Google email in `ADMIN_EMAILS`, then log in through Admin login at the bottom of the login page.
 4. **Backups.** The server makes a copy every day in `/data/backups` and keeps the last 7. Copy that folder to another place too: it holds everyone's balance.
 
 Gifts and packs are in `server/src/config.js`. Store items, VIP levels and the ELU Pass are in `server/src/catalog.js`. Money is in paise: `8900` is ₹89.
@@ -106,11 +106,11 @@ cd android && ./gradlew assembleDebug -PeluTest
 
 Run `npx cap sync android` afterwards to go back to the normal app. For voice on a phone, start ELU with `LIVEKIT_URL=ws://<your computer's address>:7880`. Never publish the test APK.
 
-## Admin panel
+## Admin side
 
-At `/panel`, only for accounts with the admin role; the server checks this on every request. People (search by name or ELU ID, VIP days, verified badge, pass, inventory, balances, suspend), Inventory (prices, on sale or not, and Add new for gifts, frames, entries, chat bubbles and room themes), Rooms, Posts, Reports, Agencies and Feedback (read and answer). Everything admins do is logged.
+It has its own login: **Admin login** at the bottom of the login page, or `/panel`. Only emails in `ADMIN_EMAILS` get in, with Google or a verified email and password; anyone else is turned away and no account is made. An admin who logs in there sees the admin side and nothing else, until they log out. The normal app has no door to it, not even for admins. The server checks the admin role on every request. People (search by name or ELU ID, VIP days, verified badge, pass, inventory, balances, suspend), Inventory (prices, on sale or not, and Add new for gifts, frames, entries, chat bubbles and room themes), Rooms, Posts, Families, Events, Sales, Reports, Agencies and Feedback (read and answer). Everything admins do is logged.
 
-It is in the app for testing. To leave it out of the app, build with `VITE_PANEL=0`; the server can keep serving it on the website. In the on-phone demo everyone is an admin of their own demo.
+To leave it out of the app, build with `VITE_PANEL=0`; the server can keep serving it on the website. In the test app, which has no server, the admin login is filled in and manages that phone's own test data.
 
 ## Rankings and CP
 

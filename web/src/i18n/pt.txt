@@ -1485,3 +1485,16 @@ Jogos solo são grátis e pagam até {0} moedas por dia ({1} até agora hoje).
 Você precisa de {0} moedas
 Moedas de hoje recebidas
 agora
+Login de admin
+Só para a equipe do ELU.
+Entrar como admin
+Voltar ao login normal
+Esta conta não é admin do ELU. Use o e-mail da equipe e confirme que ele está verificado
+Versão de teste: o admin de teste já está preenchido. Toque em Entrar como admin.
+Salas de {0}. Escolha um país
+{0} salas abertas
+Nenhuma sala aberta em {0}
+Abra a primeira ou escolha outro país.
+Tente outro tipo.
+Nenhum país encontrado
+Entrando…

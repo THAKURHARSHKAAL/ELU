@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
-import { Backpack, BadgeCheck, Bell, Briefcase, ChartNoAxesColumnIncreasing, ChevronRight, Copy, Ellipsis, Coins, Footprints, Heart, LifeBuoy, Link as LinkIcon, ListChecks, Search, Settings as Cog, Share2, Shield, Ticket, Trophy, UserCog, Users } from 'lucide-react';
-import { PANEL, post } from '../api.js';
+import { Backpack, BadgeCheck, Bell, Briefcase, ChartNoAxesColumnIncreasing, ChevronRight, Copy, Ellipsis, Coins, Footprints, Heart, LifeBuoy, Link as LinkIcon, ListChecks, Search, Settings as Cog, Share2, Ticket, Trophy, UserCog, Users } from 'lucide-react';
+import { post } from '../api.js';
 import { useApp } from '../store.jsx';
 import { Amount, Avatar, Face, Go, Loaded, Medals, Name, Page, Plate, ReportSheet, Sheet, SvipMark, Tick, UserRow, VipMark, fmt, nameColor, useLoad } from '../ui.jsx';
 import { PageBits } from '../looks.jsx';
@@ -64,7 +64,6 @@ export function Me() {
       <Link className="icon me-gear" to="/settings" aria-label="Settings"><Cog /></Link>
       <header className="me-top"><Link to="/me/profile" className="row-main"><Avatar user={me} size={78} /><span><Name user={{ ...me, family: null }} /><small>See my profile and posts</small></span><ChevronRight size={20} /></Link>
         <button className={`pill ${me.nice ? 'nice-id' : ''}`} onClick={copy}>ID {me.eluId}<Copy size={14} /></button><Medals ids={me.badges} />{me.plate && <Plate id={me.plate} />}</header>
-      {PANEL && me.role === 'admin' && <Link className="p-door" to="/panel"><Shield size={24} /><span><b>Admin panel</b><small>Manage people, VIP, inventory and rooms</small></span><ChevronRight size={18} /></Link>}
       <div className="counts three">{[['friends', 'Friends'], ['following', 'Following'], ['followers', 'Followers']].map(([id, l]) => <button key={id} disabled={!c} onClick={() => setList(id)}><b>{c ? fmt(c[id]) : '–'}</b>{l}</button>)}</div>
       <Link className="member svip-door" to="/svip"><img src={`/art/svip${Math.max(1, me.mySvip)}.webp`} alt="" /><span><b>{me.mySvip ? `You’re SVIP ${me.mySvip}` : 'SVIP'}</b><small>Own frames, entries and a coloured name</small></span><span className="btn small">Enter</span></Link>
       <nav className="shortcuts" aria-label="Shortcuts">{SHORTCUTS.map(([to, l, pic]) => <Link key={to} to={to}><i className="art"><img src={`${pic}.webp`} alt="" draggable="false" /></i>{l}</Link>)}</nav>

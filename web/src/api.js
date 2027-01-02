@@ -3,16 +3,24 @@ import { io } from 'socket.io-client';
 const KEY = 'elu-token';
 // Test APK only: without a server address it runs everything on the phone.
 export const TEST_BUILD = import.meta.env.VITE_TEST_BUILD === '1';
-/** The admin panel. Build with VITE_PANEL=0 and it isn't in the app at all. */
+/** The admin side, with its own login. Build with VITE_PANEL=0 and it isn't in the app at all. */
 export const PANEL = import.meta.env.VITE_PANEL !== '0';
 // Empty for the website (same address). The Android build sets VITE_SERVER_URL.
 export const SERVER = import.meta.env.VITE_SERVER_URL || '';
 export const DEMO = TEST_BUILD && !SERVER;
 const demo = DEMO ? import('./demo/server.js') : null;
 
+const ADMIN = 'elu-admin-side', watchers = new Set();
+export const onSession = (fn) => watchers.add(fn);
 export const session = {
   get: () => localStorage.getItem(KEY),
-  set: (t) => (t ? localStorage.setItem(KEY, t) : localStorage.removeItem(KEY)),
+  /** admin: this login came from the admin login, so the app shows the admin side and nothing else. */
+  set: (t, admin = false) => {
+    if (t) localStorage.setItem(KEY, t); else localStorage.removeItem(KEY);
+    if (t && admin && PANEL) localStorage.setItem(ADMIN, '1'); else localStorage.removeItem(ADMIN);
+    for (const fn of watchers) fn();
+  },
+  admin: () => PANEL && !!localStorage.getItem(KEY) && localStorage.getItem(ADMIN) === '1',
 };
 
 /** quiet: an old login gives an error here instead of sending people to the start. */

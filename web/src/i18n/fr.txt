@@ -1485,3 +1485,16 @@ Les jeux solo sont gratuits et rapportent jusqu’à {0} pièces par jour ({1} a
 Il vous faut {0} pièces
 Pièces du jour récupérées
 à l’instant
+Connexion admin
+Réservé à l’équipe ELU.
+Se connecter en admin
+Retour à la connexion normale
+Ce compte n’est pas admin d’ELU. Utilisez l’e-mail de l’équipe et vérifiez qu’il est validé
+Version de test : l’admin de test est déjà rempli. Touchez Se connecter en admin.
+Salons de {0}. Choisissez un pays
+{0} salons ouverts
+Aucun salon ouvert pour {0}
+Ouvrez le premier ou choisissez un autre pays.
+Essayez un autre type.
+Aucun pays trouvé
+Connexion au salon…

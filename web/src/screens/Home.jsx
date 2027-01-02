@@ -1,13 +1,14 @@
 import { RoomIcon } from '../roomicon.jsx';
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
-import { Bell, DoorOpen, Flame, Lock, MessagesSquare, Plus, Search, Users } from 'lucide-react';
+import { Bell, ChevronDown, DoorOpen, Flame, Lock, MessagesSquare, Plus, Search, Users } from 'lucide-react';
 import { post } from '../api.js';
 import { useApp } from '../store.jsx';
 import { Amount, Avatar, Empty, Face, Go, Loaded, Page, Sheet, Tick, ago, nameColor, useLoad } from '../ui.jsx';
 import { photoUrl } from '../photo.js';
 import { GiftGrid, GiftIcon } from '../gifts.jsx';
 import { COUNTRIES, flag } from '../countries.js';
+import { CountryPick, codeOf, startCountry } from '../CountryPick.jsx';
 import { CAT, CreateRoom } from './CreateRoom.jsx';
 import { Events } from '../room/Events.jsx';
 import { Crest } from './Social.jsx';
@@ -64,7 +65,7 @@ function Hello({ onGifts, onKaraoke }) {
 const TABS = [['mine', 'Mine'], ['', 'All'], ['world', 'World']];
 export function Home() {
   const { me } = useApp(), nav = useNavigate(), [params, setParams] = useSearchParams(), tab = params.get('tab') || '';
-  const around = useLoad('/home'), [sheet, setSheet] = useState(''), myRoom = around.data?.myRoom;
+  const around = useLoad('/home'), [sheet, setSheet] = useState(''), [land, setLand] = useState(''), myRoom = around.data?.myRoom;
   usePoll(around);
   const mine = () => (myRoom ? nav(`/room/${myRoom}`) : setSheet('create'));
   return (
@@ -75,11 +76,11 @@ export function Home() {
         <Link className="icon" to="/search" aria-label="Search"><Search /></Link>
         <Link className="icon" to="/alerts" aria-label="Notifications"><Bell />{me.alerts > 0 && <em>{me.alerts}</em>}</Link>
       </header>
-      {tab === 'mine' ? <Mine create={() => setSheet('create')} /> : tab === 'world' ? <World /> : <All around={around} create={() => setSheet('create')} gifts={() => setSheet('gifts')} />}
+      {tab === 'mine' ? <Mine create={() => setSheet('create')} /> : tab === 'world' ? <World /> : <All around={around} create={(c = '') => { setLand(c === me.country ? '' : c); setSheet('create'); }} gifts={() => setSheet('gifts')} />}
       {around.data?.friends.length > 0 && <FriendLive friends={around.data.friends} />}
       <button className="fab" onClick={() => setSheet('together')}><MessagesSquare size={20} />Chat together</button>
       {sheet === 'gifts' && <Sheet title="Gifts" onClose={() => setSheet('')}><p>Send these in any room, to one person, to everyone, or to yourself.</p><GiftGrid /><button className="btn" onClick={() => setSheet('together')}>Find a room</button></Sheet>}
-      {sheet === 'create' && <CreateRoom onClose={() => setSheet('')} />}
+      {sheet === 'create' && <CreateRoom country={land} onClose={() => { setSheet(''); setLand(''); }} />}
       {sheet === 'together' && <Together onClose={() => setSheet('')} create={() => setSheet('create')} />}
     </Page>
   );
@@ -111,15 +112,15 @@ function Mine({ create }) {
 const SORTS = [['hot', 'Hot'], ['top', 'Top'], ['new', 'New']];
 function All({ around, create, gifts }) {
   const { me, refreshMe, say } = useApp(), nav = useNavigate(), year = newYear();
-  const [sort, setSort] = useState('hot'), [cat, setCat] = useState(''), [country, setCountry] = useState('');
-  const load = useLoad(`/rooms?${new URLSearchParams({ sort, ...(cat && { category: cat }), ...(country && { country }) })}`);
+  const [sort, setSort] = useState('hot'), [cat, setCat] = useState(''), [land, setLand] = useState(() => startCountry(me.country)), [drop, setDrop] = useState(false), here = sort === 'land', country = here ? land : '', shut = useCallback(() => setDrop(false), []);
+  const load = useLoad(`/rooms?${new URLSearchParams({ sort: here ? 'hot' : sort, ...(cat && { category: cat }), ...(country && { country }) })}`);
   usePoll(load);
   const { friends = [], countries = [], top = [], families = [], couple } = around.data || {}, star = top[0], ranked = !cat && !country && sort !== 'new', list = useRef(null);
   useEffect(() => { if (around.data) keepStar(star?.user); }, [around.data, star]);
   return <>
     <Hello onGifts={gifts} onKaraoke={() => { setCat('karaoke'); list.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }); }} />
     <Slides>
-      {year > 0 && <button key="ny" className="slide s-year" onClick={create}><span className="sparks" aria-hidden="true"><i /><i /><i /></span><span><b>Hello, {year}!</b><small>Start a New Year party room</small><span className="btn small">Open a room</span></span><i><img className="slide-man" src="/c/jay-full.webp" alt="" draggable="false" /></i></button>}
+      {year > 0 && <button key="ny" className="slide s-year" onClick={() => create()}><span className="sparks" aria-hidden="true"><i /><i /><i /></span><span><b>Hello, {year}!</b><small>Start a New Year party room</small><span className="btn small">Open a room</span></span><i><img className="slide-man" src="/c/jay-full.webp" alt="" draggable="false" /></i></button>}
       {star && <Link key="star" className="slide s-star" to={`/u/${star.user.id}`}><span><b>Star of the week</b><small translate="no">{star.user.name}</small><span className="btn small">See profile</span></span><i><Avatar user={star.user} size={104} live /></i></Link>}
       <div key="coins" className="slide s-coins"><span><b>{me.dailyReady ? 'Your daily coins are ready' : 'Coins claimed today'}</b><small>{me.dailyReady ? `${me.dailyCoins} free coins today` : 'Come back tomorrow for more'}</small>
         {me.dailyReady ? <Go className="btn small" onClick={async () => { await post('/me/daily'); await refreshMe(); say('Coins added'); }}>Claim</Go> : <Link className="btn small" to="/games">Play now</Link>}</span><i><img className="slide-art" src="/art/i_coins.webp" alt="" draggable="false" /></i></div>
@@ -135,14 +136,16 @@ function All({ around, create, gifts }) {
     </nav>
     {friends.length > 0 && <section><h2>Friends in rooms</h2><div className="friends">{friends.map((f) => (
       <button key={f.user.id} onClick={() => nav(`/room/${f.roomId}`)} aria-label={`Join ${f.user.name} in ${f.title}`}><Avatar user={f.user} size={58} live /><b translate="no">{f.user.name}</b><small translate="no">{f.title}</small></button>))}</div></section>}
-    <div className="big-tabs" ref={list}>{SORTS.map(([id, l]) => <button key={id} aria-pressed={sort === id} onClick={() => setSort(id)}>{id === 'hot' && <Flame size={20} fill="currentColor" />}{l}</button>)}</div>
+    <div className="land-bar"><div className="big-tabs" ref={list}>{SORTS.map(([id, l]) => <button key={id} aria-pressed={sort === id} onClick={() => { setSort(id); shut(); }}>{id === 'hot' && <Flame size={20} fill="currentColor" />}{l}</button>)}
+      <button className="land-tab" aria-pressed={here} aria-expanded={drop} aria-label={`Rooms in ${land}. Choose a country`} onClick={() => { setSort('land'); setDrop(!drop); }}><i aria-hidden="true">{flag(land)}</i><span translate="no">{codeOf(land)}</span><ChevronDown size={18} /></button></div>
+      {drop && <CountryPick value={here ? land : ''} mine={me.country} live={countries} onPick={(c) => { setLand(c); setSort('land'); shut(); }} onClose={shut} />}</div>
     <div className="chips">
-      <select className="country" value={country} onChange={(e) => setCountry(e.target.value)} aria-label="Country"><option value="">🌍 All countries</option>{[...new Set([country, ...countries])].filter(Boolean).map((c) => <option key={c} value={c}>{flag(c)} {c}</option>)}</select>
       {[['', 'All'], ...Object.entries(CAT)].map(([id, l]) => <button key={id} aria-pressed={cat === id} onClick={() => setCat(id)}>{l}</button>)}
     </div>
     <Loaded load={load} skeleton="covers">{(rooms) => rooms.length ? <div className="covers">{rooms.map((r, i) => <RoomCard key={r.id} r={r} place={ranked && i < 3 ? i + 1 : 0} />)}</div>
-      : cat || country ? <Empty title="No rooms match"><p>Try another country or type.</p><button className="btn" onClick={() => { setCat(''); setCountry(''); }}>Show all rooms</button></Empty>
-        : <Empty title="It’s quiet here"><p>Start a room and invite your friends.</p><button className="btn" onClick={create}>Create my room</button></Empty>}</Loaded>
+      : here ? <Empty title={`No open rooms in ${land}`}><p>Start the first one, or choose another country.</p><button className="btn" onClick={() => create(land)}>Create my room</button><button className="btn quiet" onClick={() => { setCat(''); setSort('hot'); }}>Show all rooms</button></Empty>
+      : cat ? <Empty title="No rooms match"><p>Try another type.</p><button className="btn" onClick={() => setCat('')}>Show all rooms</button></Empty>
+        : <Empty title="It’s quiet here"><p>Start a room and invite your friends.</p><button className="btn" onClick={() => create()}>Create my room</button></Empty>}</Loaded>
   </>;
 }
 

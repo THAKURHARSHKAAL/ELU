@@ -3,7 +3,6 @@ import { BrowserRouter, Link, Navigate, NavLink, Route, Routes, useLocation, use
 import { Fragment, Suspense, lazy, useEffect, useState } from 'react';
 import { Gamepad2, Mic, MicOff, PhoneOff } from 'lucide-react';
 import { winter } from './party.jsx';
-import { PageLoader } from './PageLoader.jsx';
 import { RoomIcon } from './roomicon.jsx';
 import { PAPERS, Paper } from './legal.jsx';
 import '@fontsource-variable/inter';
@@ -12,8 +11,10 @@ import './extras.css';
 import './royal.css';
 import './launch.css';
 import { AppProvider, useApp } from './store.jsx';
-import { Empty, Go, Sheet, Skeleton } from './ui.jsx';
+import { Empty, Go, Sheet } from './ui.jsx';
 import { Login, Setup } from './screens/Login.jsx';
+import { AdminLogin } from './screens/AdminLogin.jsx';
+import { PANEL, session } from './api.js';
 import { Home } from './screens/Home.jsx';
 import { RoomScreen } from './screens/Room.jsx';
 import { Games, Spin } from './screens/Games.jsx';
@@ -39,7 +40,7 @@ import { BoxArt, StoreLooks } from './looks.jsx';
 import { startLang } from './i18n/index.js';
 import './sfx.js';
 
-const Panel = import.meta.env.VITE_PANEL !== '0' ? lazy(() => import('./panel/Panel.jsx')) : null;
+const Panel = PANEL ? lazy(() => import('./panel/Panel.jsx')) : null;
 const NAV = [['/', 'Rooms', winter() ? 'nav_room' : 'nav_room2'], ['/games', 'Games', 'nav_game'], ['/moments', 'Moments', 'nav_moments'], ['/chats', 'Messages', 'nav_chats'], ['/me', 'Me', winter() ? 'nav_me' : 'nav_me2']];
 
 function Dock() {
@@ -93,27 +94,28 @@ function BackButton() {
   return null;
 }
 function Shell() {
-  const { config, me, fatal, boot, toast, online, refreshMe } = useApp(), { pathname } = useLocation(), lang = useLang();
+  const { config, me, fatal, boot, toast, online, refreshMe } = useApp(), { pathname } = useLocation(), lang = useLang(), admin = !!me && session.admin();
   useEffect(() => { window.scrollTo(0, 0); }, [pathname, me?.onboarded]);
   // The 3D opening plays after login and when the app starts on the home page.
   const [opened, setOpened] = useState(pathname !== '/');
   useEffect(() => { if (me === null) setOpened(false); }, [me]);
-  useEffect(() => { setNight(!me?.onboarded || !opened || pathname.startsWith('/room/')); }, [me?.onboarded, opened, pathname]);
+  useEffect(() => { setNight(!admin && (!me?.onboarded || !opened || pathname.startsWith('/room/'))); }, [admin, me?.onboarded, opened, pathname]);
   // A new day in India: new tasks and daily coins, without closing the app.
   useEffect(() => {
     if (!me?.today) return;
     const t = setInterval(() => { if (!document.hidden && new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' }) !== me.today) refreshMe().catch(() => {}); }, 20_000);
     return () => clearInterval(t);
   }, [me?.today, refreshMe]);
-  const buyer = me?.onboarded && me.id;
+  const buyer = !admin && me?.onboarded && me.id;
   useEffect(() => buyer ? watchPlay(() => refreshMe().catch(() => {})) : undefined, [buyer, refreshMe]);
   let body;
   if (PAPERS[pathname]) return <Fragment key={lang}><Paper page={PAPERS[pathname]} contact={config?.contact} /></Fragment>;
   if (fatal) body = <main className="page"><Empty title="Can’t reach ELU"><p>{fatal}</p><button className="btn" onClick={boot}>Try again</button></Empty></main>;
   else if (!config || me === undefined) body = <div className="splash"><img className="crew" src="/crew/crew.webp" alt="ELU" width="260" /></div>;
-  else if (!me) body = <Login />;
+  else if (!me) body = PANEL && /^\/panel(\/|$)/.test(pathname) ? <AdminLogin /> : <Login />;
+  // Someone who came in through the admin login gets the admin side and nothing else; everyone else never sees it.
+  else if (admin) body = <Suspense fallback={null}><Routes><Route path="/panel/*" element={<Panel />} /><Route path="*" element={<Navigate to="/panel" replace />} /></Routes></Suspense>;
   else if (!me.onboarded) body = <Setup />;
-  else if (Panel && /^\/panel(\/|$)/.test(pathname)) body = <Suspense fallback={<main className="page"><Skeleton /></main>}><Routes><Route path="/panel/*" element={<Panel />} /></Routes></Suspense>;
   else body = (
     <div className="shell">
       <Routes>
@@ -130,7 +132,7 @@ function Shell() {
       {!online && <div className="offline" role="status">Reconnecting…</div>}
     </div>
   );
-  return <Fragment key={lang}>{config && <StoreLooks items={config.economy.store} />}<BackButton /><Soundtrack path={pathname} />{body}{me?.onboarded && !fatal && !opened && <Opening name={me.name} onDone={() => setOpened(true)} />}<PageLoader path={pathname} off={!me?.onboarded || !!fatal || !opened} /><div aria-live="polite">{toast && <div key={toast.id} popover="manual" ref={showOnTop} className={`toast ${toast.tone}`}>{toast.text}</div>}</div></Fragment>;
+  return <Fragment key={lang}>{config && <StoreLooks items={config.economy.store} />}<BackButton />{!admin && <Soundtrack path={pathname} />}{body}{me?.onboarded && !admin && !fatal && !opened && <Opening name={me.name} onDone={() => setOpened(true)} />}<div aria-live="polite">{toast && <div key={toast.id} popover="manual" ref={showOnTop} className={`toast ${toast.tone}`}>{toast.text}</div>}</div></Fragment>;
 }
 await startLang();
 createRoot(document.getElementById('root')).render(<BrowserRouter><AppProvider><Shell /></AppProvider></BrowserRouter>);

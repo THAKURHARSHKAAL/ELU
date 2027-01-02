@@ -8,7 +8,7 @@ import { removePhotos } from './photos.js';
 import { removeFamily } from './social.js';
 import { ADD_KINDS } from './added.js';
 import { dropMoment, momentMedia } from './media.js';
-import { agencyList } from './extra.js';
+import { agencyList, dropEvent } from './extra.js';
 import { addToStore, detail, editStore, nameOf, removeFromStore, findUsers, grant, inventory, openRooms, posts } from './panel.js';
 
 export function adminRoutes({ io, rooms, notify }) {
@@ -97,6 +97,25 @@ export function adminRoutes({ io, rooms, notify }) {
     if (!x) throw new AppError('This room is closed', 404);
     if (req.body?.close) { rooms.close(x.id, 'This room was closed by the ELU team'); log(req, `Closed the room ${x.title} (${x.code})`, x.host_id); }
     else if (req.body?.clean) { rooms.clean(x.id); log(req, `Cleared the name, rules and cover of room ${x.code}`, x.host_id); }
+    res.json({ ok: true });
+  });
+  /** Every purchase that was paid, newest first. */
+  r.get('/orders', (req, res) => res.json(all("SELECT rowid AS n, * FROM orders WHERE status != 'pending' AND (? = 0 OR rowid < ?) ORDER BY rowid DESC LIMIT 30", Number(req.query.before) || 0, Number(req.query.before) || 0)
+    .map((o) => ({ n: o.n, id: o.id, coins: o.coins, price: o.price, provider: o.provider, ref: o.provider_ref, status: o.status, at: o.created_at, user: publicUser(getUser(o.user_id)) }))));
+  r.get('/families', (req, res) => res.json(all("SELECT f.*, (SELECT COUNT(*) FROM family_members m WHERE m.family_id = f.id AND m.status = 'member') AS members FROM families f ORDER BY members DESC, f.id DESC LIMIT 200")
+    .map((f) => ({ id: f.id, name: f.name, emoji: f.emoji, notice: f.notice, members: f.members, owner: publicUser(getUser(f.owner_id)) }))));
+  r.delete('/families/:id', (req, res) => {
+    const f = one('SELECT * FROM families WHERE id = ?', Number(req.params.id));
+    if (!f) throw new AppError('This family is already gone', 404);
+    removeFamily(f.id); log(req, `Closed the family ${f.name}`, f.owner_id); notify(f.owner_id, `Your family ${f.name} was closed by the ELU team`);
+    res.json({ ok: true });
+  });
+  r.get('/events', (req, res) => res.json(all('SELECT e.*, r.title AS room FROM events e LEFT JOIN rooms r ON r.id = e.room_id ORDER BY e.starts_at DESC LIMIT 100')
+    .map((e) => ({ id: e.id, title: e.title, about: e.about, poster: e.poster, startsAt: e.starts_at, room: e.room || '', user: publicUser(getUser(e.user_id)) }))));
+  r.delete('/events/:id', (req, res) => {
+    const e = one('SELECT * FROM events WHERE id = ?', Number(req.params.id));
+    if (!e) throw new AppError('This event is over', 404);
+    dropEvent(e.id); log(req, `Removed the event ${e.title}`, e.user_id); notify(e.user_id, `Your event ${e.title} was removed by the ELU team`);
     res.json({ ok: true });
   });
   r.get('/posts', (req, res) => res.json(posts(Number(req.query.before) || 0)));

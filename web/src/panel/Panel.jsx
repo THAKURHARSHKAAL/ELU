@@ -1,10 +1,11 @@
 /** @jsxImportSource react */
 // The admin panel stays in English.
-// The ELU team's own panel, apart from the app. Its own file in the build: VITE_PANEL=0 leaves it out completely.
+// The ELU team's own side, apart from the app and behind its own login (screens/AdminLogin.jsx). Its own file in the build: VITE_PANEL=0 leaves it out completely.
 import { useEffect, useState } from 'react';
 import { NavLink, Navigate, Route, Routes, useLocation, useNavigate, useParams } from 'react-router-dom';
-import { Building2, ArrowLeft, Flag, Gauge, House, ImagePlus, LifeBuoy, LogOut, MessageSquareText, Package, Plus, Search, Users } from 'lucide-react';
-import { api, post } from '../api.js';
+import { Building2, ArrowLeft, CalendarDays, Crown, Flag, Gauge, House, ImagePlus, IndianRupee, LifeBuoy, LogOut, MessageSquareText, Package, Plus, Search, Users } from 'lucide-react';
+import { api, post, session } from '../api.js';
+import { signOut } from '../login.js';
 import { useApp } from '../store.jsx';
 import { photoUrl } from '../photo.js';
 import { mediaUrl, uploadMedia } from '../media.js';
@@ -13,26 +14,28 @@ import { Amount, Avatar, Empty, Go, Loaded, Name, ago, day, fmt, money, useLoad 
 import { Preview, StoreLooks } from '../looks.jsx';
 import './panel.css';
 
-const NAV = [['', 'Overview', Gauge], ['people', 'People', Users], ['inventory', 'Inventory', Package], ['rooms', 'Rooms', House], ['posts', 'Posts', MessageSquareText], ['reports', 'Reports', Flag], ['feedback', 'Feedback', LifeBuoy], ['agencies', 'Agencies', Building2]];
+const NAV = [['', 'Overview', Gauge], ['people', 'People', Users], ['inventory', 'Inventory', Package], ['rooms', 'Rooms', House], ['posts', 'Posts', MessageSquareText], ['families', 'Families', Crown], ['events', 'Events', CalendarDays], ['sales', 'Sales', IndianRupee], ['reports', 'Reports', Flag], ['feedback', 'Feedback', LifeBuoy], ['agencies', 'Agencies', Building2]];
 const lasts = (d) => (d ? `${d} days` : 'For good');
 const KINDS = { frame: 'Frames', entry: 'Entries', bubble: 'Chat bubbles', theme: 'Room themes', wall: 'Wallpapers', seat: 'Seats', ring: 'Mic rings', page: 'Profile pages', card: 'CP cards', box: 'Box skins', emoji: 'Emojis', set: 'Sets', id: 'Special IDs', plate: 'Name plates' };
 const Pics = ({ list }) => (list?.length ? <div className="p-media">{list.map((m) => (m.kind === 'video' ? <video key={m.id} src={`${mediaUrl(m.id)}#t=0.1`} controls playsInline preload="metadata" /> : <a key={m.id} href={mediaUrl(m.id)} target="_blank" rel="noreferrer"><img src={mediaUrl(m.id)} alt="" /></a>))}</div> : null);
 
 export default function Panel() {
-  const { me } = useApp(), nav = useNavigate(), { pathname } = useLocation();
+  const { me, setMe } = useApp(), nav = useNavigate(), { pathname } = useLocation();
+  const out = async () => { await signOut(); session.set(null); setMe(null); nav('/', { replace: true }); };
   useEffect(() => { document.querySelector('.panel aside a.active')?.scrollIntoView({ block: 'nearest', inline: 'center' }); }, [pathname]);
-  if (me.role !== 'admin') return <main className="panel-stop"><Empty title="Only for the ELU team"><p>{me.name} isn’t an admin. Log in with an admin account to open the panel.</p><button className="btn" onClick={() => nav('/', { replace: true })}>Back to the app</button></Empty></main>;
+  if (me.role !== 'admin') return <main className="panel-stop"><Empty title="Only for the ELU team"><p>{me.name} isn’t an admin. Log in with an admin account to open this side.</p><Go onClick={out}>Log out</Go></Empty></main>;
   return (
     <div className="panel">
       <aside>
         <header><b>ELU admin</b><small>{me.name}</small></header>
         <nav aria-label="Admin">{NAV.map(([to, l, Icon]) => <NavLink key={l} to={`/panel/${to}`} end={!to}><Icon size={20} />{l}</NavLink>)}</nav>
-        <button className="leave" onClick={() => nav('/me')}><LogOut size={18} />Back to the app</button>
+        <Go className="leave" onClick={out}><LogOut size={18} />Log out</Go>
       </aside>
       <main>
         <Routes>
           <Route index element={<Overview />} /><Route path="people" element={<People />} /><Route path="people/:id" element={<Person />} /><Route path="inventory" element={<Inventory />} />
           <Route path="rooms" element={<Rooms />} /><Route path="posts" element={<Posts />} /><Route path="reports" element={<Reports />} /><Route path="agencies" element={<Agencies />} /><Route path="feedback" element={<FeedbackBox />} />
+          <Route path="families" element={<Families />} /><Route path="events" element={<Events />} /><Route path="sales" element={<Sales />} />
           <Route path="*" element={<Navigate to="/panel" replace />} />
         </Routes>
       </main>
@@ -169,6 +172,20 @@ function Posts() {
   const reload = async () => { setOlder([]); await load.reload(); };
   return <><h1>Posts</h1><Loaded load={load}>{(d) => { const l = [...d, ...older]; return l.length ? <>{l.map((m) => <section className="p-card" key={m.id}><Who user={m.user} sub={`${m.user.eluId}, ${ago(m.at)}`}><Go className="btn small danger" onClick={async () => { if (confirm('Remove this post?')) { await api('DELETE', `/admin/posts/${m.id}`); say('Post removed'); await reload(); } }}>Remove</Go></Who>{m.text && <blockquote>{m.text}</blockquote>}<Pics list={m.media} /></section>)}
     {l.length % 30 === 0 && <Go className="btn ghost" onClick={async () => setOlder([...older, ...await api('GET', `/admin/posts?before=${l.at(-1).id}`)])}>Show more</Go>}</> : <Empty title="No posts yet" />; }}</Loaded></>;
+}
+function Families() {
+  const { say } = useApp(), load = useLoad('/admin/families');
+  return <><h1>Families</h1><Loaded load={load}>{(l) => l.length ? l.map((f) => <section className="p-card" key={f.id}><div className="p-row"><span className="big">{f.emoji}</span><span className="grow"><b>{f.name}</b><small>{fmt(f.members)} {f.members === 1 ? 'member' : 'members'}</small></span><Go className="btn small danger" onClick={async () => { if (confirm(`Close the family ${f.name}? Everyone in it leaves.`)) { await api('DELETE', `/admin/families/${f.id}`); say('Family closed'); await load.reload(); } }}>Close</Go></div>{f.notice && <blockquote>{f.notice}</blockquote>}<Who user={f.owner} sub={`Leader, ${f.owner.eluId}`} /></section>) : <Empty title="No families yet" />}</Loaded></>;
+}
+function Events() {
+  const { say } = useApp(), load = useLoad('/admin/events');
+  return <><h1>Events</h1><Loaded load={load}>{(l) => l.length ? l.map((e) => <section className="p-card" key={e.id}><div className="p-row">{e.poster && <img className="p-photo" src={mediaUrl(e.poster)} alt="" />}<span className="grow"><b>{e.title}</b><small>{new Date(e.startsAt).toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' })}{e.room && `, in ${e.room}`}</small></span><Go className="btn small danger" onClick={async () => { if (confirm(`Remove the event ${e.title}?`)) { await api('DELETE', `/admin/events/${e.id}`); say('Event removed'); await load.reload(); } }}>Remove</Go></div>{e.about && <blockquote>{e.about}</blockquote>}<Who user={e.user} sub={`Planned by, ${e.user.eluId}`} /></section>) : <Empty title="No events yet" />}</Loaded></>;
+}
+const SELLERS = { razorpay: 'Razorpay', play: 'Google Play', test: 'Test, no money' };
+function Sales() {
+  const load = useLoad('/admin/orders'), [older, setOlder] = useState([]);
+  return <><h1>Sales</h1><p className="muted">Every coin pack people paid for, newest first. Refund them in the Razorpay dashboard (search the order number) or in the Play Console.</p><Loaded load={load}>{(d) => { const l = [...d, ...older.filter((o) => o.n < d.at(-1)?.n)]; return l.length ? <section className="p-card">{l.map((o) => <Who key={o.id} user={o.user} sub={`${SELLERS[o.provider] || o.provider}, ${ago(o.at)}${o.provider === 'razorpay' && o.ref ? `, ${o.ref}` : ''}`}><span className="p-marks">{o.status !== 'paid' && <i className="bad">{o.status}</i>}</span><span className="p-sum"><b>{money(o.price)}</b><Amount kind="coins" n={o.coins} size={14} /></span></Who>)}
+    {l.length % 30 === 0 && <Go className="btn ghost" onClick={async () => { const more = await api('GET', `/admin/orders?before=${l.at(-1).n}`); setOlder([...older, ...more]); }}>Show more</Go>}</section> : <Empty title="No sales yet" />; }}</Loaded></>;
 }
 function Reports() {
   const load = useLoad('/admin/reports'), close = (id, b, q) => async () => { if (!q || confirm(q)) { await post(`/admin/reports/${id}`, b); await load.reload(); } };

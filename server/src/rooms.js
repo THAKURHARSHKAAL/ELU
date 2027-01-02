@@ -138,7 +138,9 @@ export function createRooms(io) {
       const roomId = !hidden.has(id) && roomOf(id), r = roomId && getRoom(roomId);
       if (r && !r.password) friends.push({ user: live.get(roomId).members.get(id).user, roomId, title: r.title });
     }
-    const countries = [...new Set([...live.keys()].map((id) => getRoom(id)).filter(Boolean).map((r) => r.country || getUser(r.host_id).country).filter(Boolean))].sort();
+    const places = new Map();
+    for (const id of live.keys()) { const r = one(`${SELECT} WHERE r.id = ? AND r.closed = 0`, id); if (r?.place && !hidden.has(r.host_id)) places.set(r.place, (places.get(r.place) || 0) + 1); }
+    const countries = [...places].map(([name, rooms]) => ({ name, rooms })).sort((a, b) => b.rooms - a.rooms || a.name.localeCompare(b.name));
     return { friends: friends.slice(0, 30), countries, myRoom: one('SELECT id FROM rooms WHERE host_id = ? AND closed = 0 ORDER BY id DESC LIMIT 1', userId)?.id || null };
   }
 

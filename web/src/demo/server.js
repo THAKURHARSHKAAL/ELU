@@ -58,10 +58,9 @@ export async function request(method, path, body, token) {
   await routes.run(req, res);
   if (!res.sent) throw new Error('Not found');
   if (url.pathname === '/config') out.voice = 'demo';
-  // In the demo you are the admin, so the panel can be tried. A real server checks who you are.
-  // You also start with play coins, to try gifts and games.
-  if (url.pathname === '/auth/dev') {
-    const u = await userFromToken(out.token); sql("UPDATE users SET role = 'admin' WHERE id = ?", u.id);
+  // You start with play coins, to try gifts and games.
+  if (url.pathname === '/auth/dev' && !body.admin) {
+    const u = await userFromToken(out.token);
     if (!u.onboarded) sql("UPDATE users SET name = '' WHERE id = ?", u.id); // 'google' or a phone number isn't a name
     if (!one("SELECT 1 AS x FROM ledger WHERE user_id = ? AND note = 'Demo'", u.id)) { move(u.id, 'coins', 50000, 'admin', 'Demo'); headStart(u); if (out.user) out.user.coins = 50000; if (out.me) out.me.coins = 50000; }
   }
@@ -88,6 +87,9 @@ export async function openSocket(token) {
     timeout: () => ({ emit }), close: () => { listeners.clear(); s.disconnect(); },
   };
 }
+
+// Before 1.9 every login in the test app was an admin. Now only the admin login is.
+sql("UPDATE users SET role = 'user' WHERE role = 'admin' AND auth_uid != 'dev:admin'");
 
 // ---- Demo friends, so the app isn't empty ----
 const friends = [], again = !!one("SELECT 1 AS x FROM users WHERE auth_uid = 'dev:riya (demo)'"); // again: the phone kept everything from last time

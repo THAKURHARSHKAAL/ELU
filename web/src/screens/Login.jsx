@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { FlaskConical, Mail, Smartphone, Ticket, UserRound, VenetianMask } from 'lucide-react';
-import { DEMO, api, post, session } from '../api.js';
+import { Link } from 'react-router-dom';
+import { DEMO, PANEL, api, post, session } from '../api.js';
 import { useApp } from '../store.jsx';
 import * as auth from '../login.js';
 import { Avatar, Face, Go, PhotoButton, Tick, typedId } from '../ui.jsx';
@@ -14,7 +15,7 @@ import { LangPick, LangPill, MusicPill } from '../Extras.jsx';
 import { getLang, langChosen, langsOf, setLang, tr } from '../i18n/index.js';
 import { play } from '../sfx.js';
 
-const G = () => <svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true"><path fill="#4285F4" d="M45 24.5c0-1.6-.1-3.1-.4-4.5H24v8.5h11.8a10 10 0 0 1-4.4 6.6v5.5h7.1C42.700 36.800 45 31.200 45 24.500z" /><path fill="#34A853" d="M24 46c5.900 0 10.900-2 14.500-5.300l-7.100-5.500c-2 1.300-4.500 2.100-7.400 2.100-5.700 0-10.500-3.800-12.200-9H4.500v5.700A22 22 0 0 0 24 46z" /><path fill="#FBBC05" d="M11.800 28.300a13 13 0 0 1 0-8.500v-5.700H4.500a22 22 0 0 0 0 19.900z" /><path fill="#EA4335" d="M24 10.800c3.200 0 6.100 1.100 8.400 3.300l6.300-6.300A22 22 0 0 0 4.500 14.100l7.300 5.700c1.700-5.200 6.500-9 12.200-9z" /></svg>;
+export const GoogleLogo = () => <svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true"><path fill="#4285F4" d="M45 24.5c0-1.6-.1-3.1-.4-4.5H24v8.5h11.8a10 10 0 0 1-4.4 6.6v5.5h7.1C42.700 36.800 45 31.200 45 24.500z" /><path fill="#34A853" d="M24 46c5.900 0 10.900-2 14.500-5.300l-7.100-5.500c-2 1.300-4.500 2.100-7.400 2.100-5.700 0-10.500-3.800-12.200-9H4.500v5.700A22 22 0 0 0 24 46z" /><path fill="#FBBC05" d="M11.800 28.300a13 13 0 0 1 0-8.500v-5.700H4.500a22 22 0 0 0 0 19.900z" /><path fill="#EA4335" d="M24 10.800c3.200 0 6.100 1.100 8.400 3.300l6.300-6.300A22 22 0 0 0 4.500 14.100l7.300 5.700c1.700-5.200 6.500-9 12.200-9z" /></svg>;
 const F = () => <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path fill="#fff" d="M24 12a12 12 0 1 0-13.900 11.900v-8.400H7.100V12h3V9.400c0-3 1.800-4.700 4.500-4.700 1.300 0 2.700.2 2.700.2v3h-1.500c-1.500 0-2 .9-2 1.900V12h3.400l-.5 3.500h-2.900v8.400A12 12 0 0 0 24 12z" /></svg>;
 
 export function Login() {
@@ -61,7 +62,7 @@ export function Login() {
           <label>Test login (only while building)<input value={name} onChange={(e) => setName(e.target.value)} maxLength="24" placeholder="Any name, or admin" autoFocus required /></label>
           <button className="btn">Enter</button>{back}
         </form> : !fb && !config.devMode ? soon : <>
-          <Go className="btn google" onClick={run(() => auth.google(fb), 'google')}><G />Continue with Google</Go>
+          <Go className="btn google" onClick={run(() => auth.google(fb), 'google')}><GoogleLogo />Continue with Google</Go>
           <Go className="btn facebook" onClick={run(() => auth.facebook(fb), 'facebook')}><F />Continue with Facebook</Go>
           <div className="or"><span>or</span></div>
           <div className="rounds">
@@ -75,6 +76,7 @@ export function Login() {
       {DEMO && <small className="login-note">Test version: no server is connected yet, so accounts stay on this phone.</small>}
       <button className="help" onClick={() => setPage('help')}>Having problems?</button>
       <small>By continuing you confirm you are 18 or older and agree to the <button onClick={() => setPage('terms')}>Terms of Service</button> and <button onClick={() => setPage('privacy')}>Privacy Policy</button>.</small>
+      {PANEL && <Link className="help admin-door" to="/panel">Admin login</Link>}
       {page && <Legal page={page} onClose={() => setPage('')} />}
     </main>
   );

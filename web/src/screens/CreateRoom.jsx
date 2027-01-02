@@ -21,9 +21,9 @@ export const RoomCountry = ({ value, onChange }) => <label>Country<select value=
 /** Choose, change or remove a room's cover photo. */
 export const RoomPhoto = ({ value, onChange }) => <div className="room-photo">{value && <img src={photoUrl(value)} alt="Room cover" />}<PhotoButton onDone={onChange}>{value ? 'Change cover' : 'Add a cover photo'}</PhotoButton>{value && <button type="button" className="btn quiet small" onClick={() => onChange('')}>Remove</button>}</div>;
 
-export function CreateRoom({ onClose }) {
+export function CreateRoom({ onClose, country = '' }) {
   const nav = useNavigate(), { me } = useApp();
-  const [f, setF] = useState({ title: `${me.name.slice(0, 17)}’s room`, rules: '', category: 'chat', emoji: '☕', country: '', theme: 'ocean', password: '', photo: '' });
+  const [f, setF] = useState({ title: `${me.name.slice(0, 17)}’s room`, rules: '', category: 'chat', emoji: '☕', country, theme: 'ocean', password: '', photo: '' });
   const put = (k) => (v) => setF((o) => ({ ...o, [k]: v })), type = (k) => (e) => put(k)(e.target.value);
   return (
     <Sheet title="Create my room" onClose={onClose}>

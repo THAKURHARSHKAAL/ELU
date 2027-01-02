@@ -14,8 +14,9 @@ export const getUser = (id) => one('SELECT * FROM users WHERE id = ?', id);
 /** Finds someone by the ID people share. The 7-digit numbers from before hash IDs still work. */
 export const userByEluId = (text) => { const id = realId(cleanId(text)); return id ? one('SELECT * FROM users WHERE (hash_id = ? OR elu_id = ?) AND deleted = 0', id, id) : undefined; };
 
-/** Google, Facebook and phone logins all arrive as a Firebase ID token. */
-export async function loginWithFirebase(idToken) {
+const NOT_ADMIN = 'This account isn’t an ELU admin. Use the team’s email, and make sure it is verified';
+/** Google, Facebook and phone logins all arrive as a Firebase ID token. adminOnly is the app's separate admin login: it never makes an ordinary account. */
+export async function loginWithFirebase(idToken, adminOnly) {
   if (!config.firebase.projectId) throw new AppError('Login is not configured on this server', 503);
   let claims;
   try {
@@ -24,11 +25,13 @@ export async function loginWithFirebase(idToken) {
     }));
   } catch { throw new AppError('Login expired. Please try again', 401); }
   const isAdmin = !!claims.email_verified && config.adminEmails.includes(String(claims.email).toLowerCase());
+  if (adminOnly && !isAdmin) throw new AppError(NOT_ADMIN, 403);
   return startSession(`fb:${claims.sub}`, claims.name || '', isAdmin);
 }
 
-export function loginDev(name) {
+export function loginDev(name, adminOnly) {
   if (!config.devMode) throw new AppError('Not available', 404);
+  if (adminOnly && name.toLowerCase() !== 'admin') throw new AppError(NOT_ADMIN, 403);
   return startSession(`dev:${name.toLowerCase()}`, name, name.toLowerCase() === 'admin');
 }
 

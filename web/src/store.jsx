@@ -80,8 +80,8 @@ export function AppProvider({ children }) {
   const toggleMember = useCallback(async () => { const { member } = await emit('room:member'); setRoom((r) => r && { ...r, member }); return member; }, [emit]);
   const leaveRoom = useCallback(() => { emit('room:leave').catch(() => {}); cleared(); }, [emit, cleared]);
 
-  const uid = me?.onboarded ? me.id : null;
-  useEffect(() => { keepAccount(me); }, [me?.id, me?.onboarded, me?.name, me?.avatar, me?.eluId]); // eslint-disable-line
+  const admin = session.admin(), uid = me?.onboarded && !admin ? me.id : null; // the admin side has no rooms, chats or games
+  useEffect(() => { if (!admin) keepAccount(me); }, [me?.id, me?.onboarded, me?.name, me?.avatar, me?.eluId]); // eslint-disable-line
   useEffect(() => {
     if (!uid) return;
     let s, gone = false;

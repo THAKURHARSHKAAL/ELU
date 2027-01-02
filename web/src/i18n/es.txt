@@ -1485,3 +1485,16 @@ Los juegos en solitario son gratis y dan hasta {0} monedas al día ({1} hoy).
 Necesitas {0} monedas
 Monedas de hoy recibidas
 ahora
+Acceso de admin
+Solo para el equipo de ELU.
+Entrar como admin
+Volver al acceso normal
+Esta cuenta no es admin de ELU. Usa el correo del equipo y comprueba que esté verificado
+Versión de prueba: el admin de prueba ya está rellenado. Toca Entrar como admin.
+Salas de {0}. Elige un país
+{0} salas abiertas
+No hay salas abiertas en {0}
+Abre la primera o elige otro país.
+Prueba otro tipo.
+No se encontró ningún país
+Entrando…

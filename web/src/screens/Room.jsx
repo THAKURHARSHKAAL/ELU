@@ -33,7 +33,7 @@ function OneRoom() {
   if (/PASSWORD|password/.test(err)) return <Page title="Locked room" back><form className="stack" onSubmit={(e) => { e.preventDefault(); join(pw); }}>
     <label>Room password<input value={pw} onChange={(e) => setPw(e.target.value)} autoFocus autoComplete="off" /></label><button className="btn" disabled={!pw}>Join</button></form></Page>;
   if (err) return <Page title="Room" back><Empty title="You can’t join this room"><p>{err}</p><button className="btn" onClick={() => join()}>Try again</button></Empty></Page>;
-  return <div className="loading" role="status" aria-label="Joining" />;
+  return <p className="sk joining" role="status">Joining…</p>;
 }
 
 const went = []; // rooms 'Next room' already took you to

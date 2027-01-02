@@ -121,7 +121,7 @@ test('home: country, new and following lists, and friends in rooms', async () =>
   assert.deepEqual((await ivo.get('/rooms/mine')).body.following.map((r) => r.id), [open, locked]);
   const h = (await ivo.get('/home')).body;
   assert.deepEqual(h.friends.map((f) => [f.user.id, f.roomId]), [[hana.id, open]]);
-  assert.ok(h.countries.includes('Japan'));
+  assert.deepEqual(h.countries.find((c) => c.name === 'Japan'), { name: 'Japan', rooms: 1 });
   await hana.emit('room:join', { roomId: locked });
   assert.deepEqual((await ivo.get('/home')).body.friends, [], 'a locked room is not given away');
   hana.close(); ivo.close();

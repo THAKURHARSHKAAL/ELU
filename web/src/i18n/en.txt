@@ -1485,3 +1485,16 @@ Solo games are free and pay up to {0} coins a day ({1} so far today).
 You need {0} coins
 Coins claimed today
 now
+Admin login
+For the ELU team only.
+Log in as admin
+Back to the normal login
+This account isn’t an ELU admin. Use the team’s email, and make sure it is verified
+Test version: the test admin is already filled in. Tap Log in as admin.
+Rooms in {0}. Choose a country
+{0} rooms open
+No open rooms in {0}
+Start the first one, or choose another country.
+Try another type.
+No country found
+Joining…

@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { ArrowLeft, Camera, Crown, Gem, Coins, X } from 'lucide-react';
-import { get, post } from './api.js';
+import { get, onSession, post } from './api.js';
 import { useApp } from './store.jsx';
 import { character } from './characters.js';
 import { photoUrl, uploadPhoto } from './photo.js';
@@ -88,14 +88,19 @@ export function Go({ onClick, children, className = 'btn', disabled, ...p }) {
   return <button type="button" className={className} disabled={disabled || busy} aria-busy={busy} {...p}
     onClick={async (e) => { e.stopPropagation(); setBusy(true); await attempt(onClick); if (alive.current) setBusy(false); }}>{children}</button>;
 }
+// What a page showed last time is there at once when people come back; the fresh copy replaces it a moment later.
+const kept = new Map();
+onSession(() => kept.clear());
+const keep = (path, d) => { if (path.startsWith('/admin')) return; kept.delete(path); kept.set(path, d); if (kept.size > 80) kept.delete(kept.keys().next().value); };
 export function useLoad(path, deps = []) {
-  const [data, setData] = useState(null), [error, setError] = useState('');
-  const latest = useRef(''), shown = useRef('');
+  const [data, setShown] = useState(() => kept.get(path) ?? null), [error, setError] = useState('');
+  const latest = useRef(path), shown = useRef(kept.has(path) ? path : '');
+  const setData = useCallback((d) => setShown((old) => { const v = typeof d === 'function' ? d(old) : d; if (v) keep(latest.current, v); return v; }), []);
   const reload = useCallback(async () => {
     latest.current = path;
-    try { const d = await get(path); if (latest.current === path) { shown.current = path; setData(d); setError(''); } } catch (e) { if (latest.current === path) { if (shown.current !== path) setData(null); setError(e.message); } }
-  }, [path]);
-  useEffect(() => { reload(); }, [reload, ...deps]);
+    try { const d = await get(path); if (latest.current === path) { shown.current = path; setData(d); setError(''); } } catch (e) { if (latest.current === path) { if (shown.current !== path) setShown(null); setError(e.message); } }
+  }, [path, setData]);
+  useEffect(() => { if (shown.current !== path && kept.has(path)) { shown.current = path; setShown(kept.get(path)); } reload(); }, [reload, ...deps]);
   return { data, error, reload, setData };
 }
 /** Grey shapes the size of what's coming, so the page doesn't jump. */

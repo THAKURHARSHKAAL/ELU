@@ -1485,3 +1485,16 @@ Game solo gratis dan memberi hingga {0} koin sehari ({1} sejauh ini hari ini).
 Kamu perlu {0} koin
 Koin hari ini sudah diambil
 baru saja
+Login admin
+Hanya untuk tim ELU.
+Masuk sebagai admin
+Kembali ke login biasa
+Akun ini bukan admin ELU. Gunakan email tim dan pastikan sudah diverifikasi
+Versi uji: admin uji sudah terisi. Ketuk Masuk sebagai admin.
+Ruang di {0}. Pilih negara
+{0} ruang terbuka
+Belum ada ruang terbuka di {0}
+Mulai yang pertama, atau pilih negara lain.
+Coba jenis lain.
+Negara tidak ditemukan
+Bergabung…

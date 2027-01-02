@@ -1,9 +1,4 @@
-/* The two-second popup between pages, 3D icons and full-screen banners. */
-.pload { position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; border: 0; background: rgb(2 18 14 / .58); backdrop-filter: blur(5px); animation: load-in .16s; }
-.pload-card { width: 190px; display: grid; justify-items: center; gap: 12px; padding: 20px 22px 18px; border-radius: 34px 34px 34px 10px; background: linear-gradient(150deg, #0f7a59, #053a2b); color: #fff3d0; box-shadow: inset 0 0 0 2px #ffd672, 0 18px 40px rgb(0 0 0 / .4); }
-.pload-card img { width: 104px; height: 104px; object-fit: contain; animation: load-hop .62s infinite alternate ease-in-out; } .pload-card b { font: 700 1rem var(--head); }
-.pload-bar { width: 100%; height: 8px; border-radius: 4px; background: rgb(0 0 0 / .3); overflow: hidden; } .pload-bar i { display: block; height: 100%; border-radius: 4px; background: linear-gradient(90deg, #ffe89a, #f0a92a); transform-origin: left; animation: load-fill 2s linear both; } [dir=rtl] .pload-bar i { transform-origin: right; }
-@keyframes load-in { from { opacity: 0; } } @keyframes load-hop { from { transform: translateY(5px) scale(1.05, .95); } to { transform: translateY(-9px); } } @keyframes load-fill { from { transform: scaleX(0); } }
+/* 3D icons, full-screen banners, the country picker and the admin login. */
 img.r-ic { position: static; inset: auto; width: 1.12em; height: 1.12em; object-fit: contain; border-radius: 0; display: inline-block; vertical-align: -.2em; }
 .cover-art > i img.r-ic { width: 1.45em; height: 1.45em; margin-top: -.12em; } .thumb img.r-ic { width: 1.5em; height: 1.5em; } .room-name .r-ic { margin-inline-end: 2px; }
 .slide > i img.slide-art { width: 124px; height: 124px; object-fit: contain; margin: -8px -4px -8px 0; filter: drop-shadow(0 8px 10px rgb(0 0 0 / .3)); }
@@ -14,6 +9,14 @@ img.r-ic { position: static; inset: auto; width: 1.12em; height: 1.12em; object-
 .banner > img { width: 54px; height: 54px; object-fit: contain; flex: none; } .task-next { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 8px; margin: 2px 0 10px; }
 .papers { max-width: 720px; margin: auto; padding: calc(20px + var(--safe-t)) 20px 60px; display: grid; gap: 16px; } .papers header { display: flex; align-items: center; gap: 12px; } .papers header img { width: 52px; border-radius: 14px; } .papers section p { margin: 4px 0 0; } .papers nav { display: flex; flex-wrap: wrap; gap: 8px 18px; }
 .login-note { max-width: 330px; }
-@media (prefers-reduced-motion: reduce) { .pload-card img { animation: none; } }
 @media (max-width: 400px) { .banner > img { width: 42px; height: 42px; } .banner .btn { padding-inline: 14px; } }
 html:not([data-theme=dark]) .task-next .countdown b { background: #17303f; color: #fff; }
+/* Rooms by country */
+.land-bar { position: relative; } .big-tabs .land-tab { margin-inline-start: auto; gap: 6px; } .land-tab i { font: normal 1.35rem/1 var(--emoji, sans-serif); } .big-tabs .land-tab svg { color: inherit; transition: rotate .15s; } .land-tab[aria-expanded=true] svg { rotate: 180deg; }
+.land-drop { position: absolute; z-index: 12; inset-inline: -6px; top: calc(100% + 2px); padding: 12px; border-radius: 26px 26px 26px 10px; background: var(--sheet); color: var(--ink); box-shadow: inset 0 0 0 1.5px var(--line), 0 18px 44px rgb(4 20 30 / .38); max-height: min(62dvh, 470px); overflow: auto; }
+.home:has(.land-drop) { padding-bottom: 420px; }
+.land-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; } .land-grid button { display: flex; align-items: center; gap: 9px; min-width: 0; min-height: 54px; padding: 7px 10px; border-radius: 18px 18px 18px 7px; background: var(--cell); text-align: start; } .land-grid i { font: normal 1.75rem/1 sans-serif; } .land-grid b { flex: 1; min-width: 0; font-weight: 600; font-size: .94rem; line-height: 1.15; overflow-wrap: anywhere; } .land-grid em { font: 700 .8rem var(--head); min-width: 22px; padding: 2px 6px; text-align: center; border-radius: 11px; background: #1d7a5c; color: #fff; } .land-grid [aria-pressed=true] { box-shadow: inset 0 0 0 2.5px var(--deep); }
+.land-more { width: 100%; min-height: 46px; margin-top: 8px; font-weight: 700; color: var(--deep); } .land-find { position: relative; display: block; margin-bottom: 10px; } .land-find svg { position: absolute; inset-inline-start: 14px; top: 50%; translate: 0 -50%; color: var(--muted); } .land-find input { padding-inline-start: 42px; margin: 0; }
+/* The admin login */
+.welcome > .admin-door { display: grid; place-items: center; color: #b9dbe2; font-size: .92rem; } .admin-in { justify-content: center; } .admin-in > .admin-mark { color: var(--mint); margin-top: auto; } .welcome.admin-in > h1 { margin-top: 8px; font-size: 2.3rem; } .admin-in > .glass { margin-top: 22px; } .admin-in > .help { margin-bottom: auto; } .admin-in .admin-no { color: #ffc2cd; font-weight: 600; }
+.joining { min-height: 60vh; display: grid; place-items: center; font-weight: 600; }

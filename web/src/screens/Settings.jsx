@@ -16,7 +16,7 @@ import { mediaUrl, uploadMedia } from '../media.js';
 import { KIND } from './Wallet.jsx';
 import { Toggle } from './Mine.jsx';
 
-export const VERSION = '1.8';
+export const VERSION = '1.9';
 const SWITCH = 'elu-room-switch';
 export const roomSwitch = () => localStorage.getItem(SWITCH) === '1';
 function Licences({ onClose }) {

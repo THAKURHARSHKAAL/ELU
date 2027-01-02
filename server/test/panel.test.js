@@ -146,3 +146,32 @@ test('a database from before hash IDs gets them, and cartoon avatars become peop
   assert.equal(new Set(rows.map((u) => u.hash_id)).size, 3);
   assert.deepEqual(rows.map((u) => u.elu_id), ['1234567', '7654321', '1111111']);
 });
+
+test('admin login: only admins get in, and they need no profile', async () => {
+  const no = await call('', 'POST', '/auth/dev', { name: 'Sneaky', admin: true });
+  assert.equal(no.status, 403);
+  assert.equal(one("SELECT 1 FROM users WHERE auth_uid = 'dev:sneaky'"), undefined, 'no account is made');
+  run("DELETE FROM users WHERE auth_uid = 'dev:admin' AND onboarded = 0");
+  const { body: { token } } = await call('', 'POST', '/auth/dev', { name: 'admin', admin: true });
+  run("UPDATE users SET onboarded = 0 WHERE auth_uid = 'dev:admin'");
+  assert.equal((await call(token, 'GET', '/admin/stats')).status, 200);
+  assert.equal((await call(token, 'GET', '/rooms')).status, 403, 'the app itself still wants a profile');
+  const ned = await person('Ned');
+  assert.equal((await ned.get('/admin/stats')).status, 404);
+  for (const p of ['/admin/orders', '/admin/families', '/admin/events']) assert.equal((await ned.get(p)).status, 404);
+
+  run("INSERT INTO orders (id, user_id, pack_id, coins, price, currency, provider, provider_ref, status, created_at) VALUES ('o-paid', ?, 'p1', 100, 8900, 'INR', 'razorpay', 'order_1', 'paid', 1), ('o-wait', ?, 'p1', 100, 8900, 'INR', 'razorpay', 'order_2', 'pending', 2)", ned.id, ned.id);
+  const sales = (await call(token, 'GET', '/admin/orders')).body;
+  assert.ok(sales.some((o) => o.id === 'o-paid' && o.user.id === ned.id)); assert.ok(!sales.some((o) => o.id === 'o-wait'));
+
+  run('UPDATE users SET coins = 500 WHERE id = ?', ned.id);
+  const fam = (await ned.post('/family/create', { name: 'Ned Clan', emoji: '⭐' })).body.id, room = (await ned.post('/rooms', { title: 'Ned room', emoji: '🎵' })).body.id;
+  const evs = (await ned.post('/events', { roomId: room, title: 'Ned party', about: '', at: Date.now() + 2 * 864e5 })).body;
+  assert.ok((await call(token, 'GET', '/admin/families')).body.some((f) => f.id === fam && f.members === 1));
+  assert.ok((await call(token, 'GET', '/admin/events')).body.some((e) => e.title === 'Ned party' && e.room === 'Ned room'));
+  assert.equal((await call(token, 'DELETE', `/admin/families/${fam}`)).status, 200);
+  assert.equal((await call(token, 'DELETE', `/admin/events/${evs[0].id}`)).status, 200);
+  assert.equal((await ned.get('/family/mine')).body?.id, undefined);
+  assert.deepEqual((await ned.get('/events')).body, []);
+  ned.close();
+});
